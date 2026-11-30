@@ -1,0 +1,221 @@
+# SPEC — VidTube interface specification
+
+## How to read this file
+
+The brief asked for measurements taken from the live reference through a
+headless browser. **That was not possible here** — `youtube.com` is
+unreachable from this sandbox at the network edge, from both `curl` and
+Chromium, and no reference screenshots were attached to the request. See
+`STATUS.md` for the probe output.
+
+So every value below carries its provenance, and nothing is dressed up as a
+measurement that is not one:
+
+| Tag | Means |
+|---|---|
+| **[locked]** | Measured and frozen in this project's fidelity contract during earlier work, and asserted by the test suite. A real measurement, taken when it could be taken. |
+| **[built]** | Measured just now off this project's own running build with Playwright (`tools/ui-audit.mjs` → `reference/measured.json`). Tells you what the code actually does, not what the reference does. |
+| **[judgement]** | Design knowledge, no live measurement behind it. Correct these first if anyone gets network access. |
+
+Values marked **[built]** and **[locked]** together mean the code was verified
+to produce the locked number.
+
+---
+
+## 1. Foundations
+
+### Typography
+
+| Token | Value | Provenance |
+|---|---|---|
+| Family | `"Roboto", "Tajawal", Arial, sans-serif` | [locked] |
+| Source | Google Fonts, `css2?family=Roboto:wght@400;500;700` | [locked] — required by the brief |
+| Body base | `14px / 20px`, weight 400, applied to `body` **only** | [locked] [built] |
+| Video title (grid) | `16px / 22px`, weight 500, 2-line clamp | [locked] [built] |
+| Metadata (channel, views, age) | `14px / 20px`, weight 400 | [locked] [built] |
+| Watch-page title | `20px / 28px`, weight 700 | [locked] [built] |
+| Duration badge | `12px`, weight 500, letter-spacing `0.5px` | [locked] [built] |
+| Guide entry | `14px / 20px`, weight 400; active row 500 | [locked] [built] |
+| Chip | `14px / 20px`, weight 500 | [locked] [built] |
+| Mini-guide label | `10px / 14px` | [locked] |
+
+**Never set `font-size` on `html`.** Tailwind's spacing scale is rem-based, so
+a root font-size change rescales the whole layout — `h-14` stops being 56px.
+Body copy goes on `body`. [locked]
+
+### Colour — dark
+
+| Token | Value | Used for |
+|---|---|---|
+| `--color-yt-bg` | `#0f0f0f` | page, masthead, guide |
+| `--color-yt-raised` | `#282828` | menus, dialogs, popups |
+| `--color-yt-surface` | `#272727` | chips, action pills |
+| `--color-yt-hover` | `#3f3f3f` | pill/chip hover |
+| `--color-yt-border` | `#303030` | dividers |
+| `--color-yt-text` | `#f1f1f1` | primary text |
+| `--color-yt-sub` | `#aaaaaa` | secondary text |
+| `--color-yt-dim` | `#717171` | guide footer, tertiary |
+| `--color-yt-search` | `#121212` | search field fill |
+| `--color-yt-btn` | `#222222` | search submit |
+| `--color-yt-blue` | `#3ea6ff` | links, sign-in |
+| `--color-yt-placeholder` | `#1f1f1f` | thumbnail before image load |
+
+All [locked] except `--color-yt-placeholder`, which is [judgement].
+
+### Colour — light
+
+| Token | Value |
+|---|---|
+| `--color-yt-bg` | `#ffffff` |
+| `--color-yt-raised` | `#ffffff` (separated by shadow, not fill) |
+| `--color-yt-surface` | `#f2f2f2` |
+| `--color-yt-hover` | `#e5e5e5` |
+| `--color-yt-border` | `#e5e5e5` |
+| `--color-yt-text` | `#0f0f0f` |
+| `--color-yt-sub` | `#606060` |
+| `--color-yt-dim` | `#909090` |
+| `--color-yt-search` | `#ffffff` with `1px` border `#cccccc` |
+| `--color-yt-btn` | `#f8f8f8` |
+| `--color-yt-blue` | `#065fd4` |
+| `--color-yt-placeholder` | `#e5e5e5` |
+
+All **[judgement]** — this palette could not be measured. It is the one place
+in this document where a whole section is unverified, and it is also the
+section most likely to contain an error.
+
+Two values must invert with the theme rather than being flat colours:
+
+| Token | Dark | Light |
+|---|---|---|
+| `--yt-hover-wash` (guide row hover) | `rgb(255 255 255 / 10%)` | `rgb(0 0 0 / 5%)` |
+| `--color-yt-chip-active-hover` | `#ffffff` | `#000000` |
+
+### Radii, shadows, motion
+
+| Thing | Value | Provenance |
+|---|---|---|
+| Thumbnail | `12px` | [judgement] — note `rounded-xl` is **14px** in this project (`--radius` is `10px`), so thumbnails use an explicit `.yt-thumb` class |
+| Duration badge | `4px` | [locked] |
+| Chip | `8px` | [locked] |
+| Action pill | `18px` (fully round at 36px tall) | [locked] |
+| Guide entry | `10px` | [locked] |
+| Search field | fully rounded (pill) | [locked] |
+| Menus / dialogs | `12px` | [locked] |
+| Menu shadow | `0 4px 32px rgb(0 0 0 / 50%)` dark, `/ 20%` light | [locked] dark, [judgement] light |
+| Hover transition | `background-color 0.1s ease` | [locked] |
+| Grid item entry | `opacity` fade `0.12s linear`, **no transform, no stagger** | [locked] |
+
+Explicitly removed and not to be reintroduced: `hover:scale-*`,
+`active:scale-*`, gradient avatars, image zoom on hover, stacked shadows,
+frosted glass / `backdrop-blur`, translate-based entry animation. [locked]
+
+---
+
+## 2. Layout
+
+### Masthead
+
+| Property | Value | Provenance |
+|---|---|---|
+| Height | `56px` | [locked] [built] |
+| Position | `fixed`, `z-index: 50` | [built] |
+| Background | `--color-yt-bg` | [locked] [built] |
+| Search field max-width | `732px` | [locked] |
+| Search field height | `40px` | [locked] |
+| Mic button | `40px` circle, `--color-yt-surface` | [judgement] |
+| Logo slot | 26px mark + wordmark, `20px/700`, tracking `-0.6px` | original work |
+
+### Guide (sidebar)
+
+| Property | Value | Provenance |
+|---|---|---|
+| Expanded width | `240px` | [locked] [built] |
+| Collapsed (mini) width | `72px` | [locked] |
+| Entry height | `40px` | [locked] [built] |
+| Entry radius | `10px` | [locked] [built] |
+| Entry icon / gap | `24px` icon, `24px` gap | [locked] [built] |
+| Entry padding | `0 12px` | [locked] |
+| Mini entry | `64px` wide, `74px` tall, label `10px/14px` | [locked] |
+| Divider | `1px` `--color-yt-border`, `12px 0` margin | [locked] |
+
+### Grid
+
+The reference sizes columns off a **minimum item width**, not off
+breakpoint-counted columns — which is why it reflows smoothly instead of
+jumping 1 → 2 → 3. Reproduced with `auto-fill`: [locked]
+
+```css
+grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+column-gap: 16px;
+row-gap: 40px;
+```
+
+| Viewport | Content width | Columns | Column width | Provenance |
+|---|---|---|---|---|
+| 1440 (guide open) | `1152px` | 3 | `373.33px` | [locked] [built] |
+| 768 | — | 2 | — | [built] |
+| 390 | — | 1 (`--yt-grid-item-min: 100%`) | — | [locked] [built] |
+
+At `≤656px` the grid switches to one full-width column and row-gap drops to
+`24px`. [locked]
+
+### Video card
+
+| Part | Value | Provenance |
+|---|---|---|
+| Thumbnail | 16:9, `12px` radius | [judgement] |
+| Duration badge | bottom-right, `4px` inset, `3px 4px` padding, `rgb(0 0 0 / 80%)`, white | [locked] [built] |
+| Avatar | `36px` circle, flat colour (no gradient) | [locked] |
+| Title | `16/22/500`, 2 lines, clamped | [locked] [built] |
+| Meta | `14/20/400` `--color-yt-sub` | [locked] [built] |
+| Compact variant | `flex gap-2`, thumb `168px` fixed, title `14px/20px/500`, channel `12px/18px`, **no avatar** | [locked] |
+
+### Watch page
+
+| Property | Value | Provenance |
+|---|---|---|
+| Total content width | `1754px` max | [locked] |
+| Related column | `402px` | [locked] |
+| Title | `20/28/700` | [locked] [built] |
+| Action pill | `36px` tall, `18px` radius, `0 16px` padding | [locked] [built] |
+| Related item thumb | `168px` wide | [locked] |
+
+---
+
+## 3. Behaviour
+
+| Behaviour | Spec | Provenance |
+|---|---|---|
+| Guide collapse | Hamburger toggles 240px ↔ 72px mini guide on desktop; drawer overlay below `md` | [locked] |
+| Mobile masthead | **No hamburger** — the bottom tab bar owns navigation on a phone | [judgement] |
+| Chips row | Horizontally scrollable, sticky under the masthead at `top: 56px` | [locked] |
+| Active chip | Inverted — `--color-yt-text` fill, `--color-yt-bg` text | [locked] [built] |
+| Hover | Background-only change, `0.1s ease`. No scale, no lift, no shadow growth | [locked] |
+| Theme | Three states — Device / Light / Dark. Device follows `prefers-color-scheme` **live**, via a `matchMedia` listener | [judgement] |
+| Theme flash | Resolved in an inline `<head>` script before first paint; a `<body>` script is already too late | [judgement] |
+| Skeletons | Opacity fade only, `0.12s`, no shimmer sweep, no stagger | [locked] |
+| Player | Never reparented; iframe `src` and `key` must not change on re-render, or playback restarts | [locked] — asserted by `tools/capture-test.mjs` |
+
+---
+
+## 4. Brand
+
+Original to this project, and deliberately unlike the reference:
+
+- **Name** — VidTube, in `brandName` (en + ar), the document title, OG tags,
+  the apple-touch title and the policies pages.
+- **Mark** — a downward chevron (the "V") in a soft squircle, violet
+  (`#8B5CF6`) → cyan (`#22B8F5`). It points **down, not right**, so it cannot
+  read as a play triangle, and it is not red.
+- **Shorts glyph** — a stack of portrait cards, not the reference's bolt.
+- **Favicon** — the same mark, `public/favicon.svg`.
+
+No asset, font, stylesheet or markup was taken from the reference site;
+nothing could be, since it is unreachable. Roboto is loaded from Google
+Fonts, as the brief requires.
+
+One name remains in the codebase and is not branding: the Firestore database
+id in `src/lib/firebase.ts`, which is infrastructure and cannot be renamed
+without breaking the backend. Hostnames (`youtube.com`,
+`youtube-nocookie.com`) also remain in the playback diagnostic, because they
+are the literal strings a user needs in order to fix a DNS setting.

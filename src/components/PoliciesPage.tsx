@@ -38,7 +38,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
           <span className="hidden sm:inline">{isAr ? "الرئيسية" : "Home"}</span>
         </button>
         <span className="text-yt-sub">/</span>
-        <h1 className="text-xl md:text-2xl font-bold font-display text-white">
+        <h1 className="text-xl md:text-2xl font-bold text-white">
           {isAr ? "حقوق الاستخدام والسياسات" : "Terms of Service & Policies"}
         </h1>
       </div>
@@ -76,7 +76,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
                 isActive
                   ? "bg-white text-black font-semibold shadow-md"
-                  : "bg-yt-surface/60 text-yt-sub hover:text-white hover:bg-yt-surface"
+                  : "bg-yt-surface text-yt-sub hover:text-white hover:bg-yt-surface"
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -89,7 +89,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
       {/* Content Area */}
       <div className="space-y-6">
         {activeTab === "terms" && (
-          <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-2xl p-6 md:p-8">
+          <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-xl p-6 md:p-8">
             <div className="border-b border-yt-border pb-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
                 <Scale className="w-5 h-5 text-yt-red" />
@@ -101,18 +101,18 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
             </div>
 
             <div className="space-y-4 text-sm leading-relaxed text-yt-text/90">
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5">
                   {isAr ? "1. طبيعة المنصة والتطبيق" : "1. Nature of the Service"}
                 </h3>
                 <p>
                   {isAr
-                    ? "منصة Youtubiy هي واجهة عرض ويب تفاعلية خفيفة تم تصميمها لتوفير تجربة استعراض وبحث متطورة وتشغيل في الخلفية لمحتوى الفيديو. المنصة لا تستضيف أي ملفات فيديو على خوادم خاصة، بل تعتمد على تقنيات التشغيل الرسمية المعتمدة."
-                    : "Youtubiy is an enhanced interactive web client providing an ad-free viewing experience, search, and background playback. It does not host video files on its own servers and relies on authorized playback mechanisms."}
+                    ? "منصة VidTube هي واجهة عرض ويب تفاعلية خفيفة تم تصميمها لتوفير تجربة استعراض وبحث متطورة وتشغيل في الخلفية لمحتوى الفيديو. المنصة لا تستضيف أي ملفات فيديو على خوادم خاصة، بل تعتمد على تقنيات التشغيل الرسمية المعتمدة."
+                    : "VidTube is an enhanced interactive web client providing an ad-free viewing experience, search, and background playback. It does not host video files on its own servers and relies on authorized playback mechanisms."}
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5">
                   {isAr ? "2. الاستخدام المسموح به" : "2. Permitted Use"}
                 </h3>
@@ -135,7 +135,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 </ul>
               </div>
 
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5">
                   {isAr ? "3. شروط أطراف ثالثة (YouTube)" : "3. Third-Party Terms"}
                 </h3>
@@ -170,7 +170,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
         )}
 
         {activeTab === "privacy" && (
-          <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-2xl p-6 md:p-8">
+          <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-xl p-6 md:p-8">
             <div className="border-b border-yt-border pb-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
                 <Lock className="w-5 h-5 text-blue-400" />
@@ -184,7 +184,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
             </div>
 
             <div className="space-y-4 text-sm leading-relaxed text-yt-text/90">
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   <span>{isAr ? "البيانات المخزنة محلياً" : "Locally Stored Data"}</span>
@@ -196,7 +196,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   <span>{isAr ? "بيانات الحساب والمزامنة السحابية" : "Account & Cloud Sync"}</span>
@@ -208,7 +208,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   <span>{isAr ? "انعدام التتبع والإعلانات التجسسية" : "No Ad Tracking"}</span>
@@ -224,7 +224,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
         )}
 
         {activeTab === "copyright" && (
-          <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-2xl p-6 md:p-8">
+          <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-xl p-6 md:p-8">
             <div className="border-b border-yt-border pb-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
                 <FileText className="w-5 h-5 text-amber-400" />
@@ -238,7 +238,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
             </div>
 
             <div className="space-y-4 text-sm leading-relaxed text-yt-text/90">
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5">
                   {isAr ? "حقوق صانعي الفيديو والقنوات" : "Content Creators Ownership"}
                 </h3>
@@ -249,14 +249,14 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5">
                   {isAr ? "العلامات التجارية" : "Trademark Notice"}
                 </h3>
                 <p className="text-yt-sub">
                   {isAr
                     ? "YouTube وشعار YouTube هما علامتان تجاريتان مملوكتان لشركة Google LLC. هذا التطبيق مستقل ولا يرتبط بشكل رسمي أو تعاقدي حصري مع شركة Google LLC."
-                    : "YouTube and the YouTube logo are trademarks of Google LLC. Youtubiy is an independent client interface and is not endorsed by or affiliated with Google LLC."}
+                    : "YouTube and the YouTube logo are trademarks of Google LLC. VidTube is an independent client interface and is not endorsed by or affiliated with Google LLC."}
                 </p>
               </div>
 
@@ -268,7 +268,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 <p>
                   {isAr
                     ? "نظراً لعدم استضافة مقاطع الفيديو على خوادمنا، فإن إزالة أي مقطع من منصة YouTube الأساسية يؤدي فورياً وتلقائياً إلى إزالته من العرض في هذا التطبيق."
-                    : "Because no content is hosted on Youtubiy infrastructure, deleting or making a video private on YouTube instantly prevents it from rendering inside this client."}
+                    : "Because no content is hosted on VidTube infrastructure, deleting or making a video private on YouTube instantly prevents it from rendering inside this client."}
                 </p>
               </div>
             </div>
@@ -276,7 +276,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
         )}
 
         {activeTab === "google" && (
-          <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-2xl p-6 md:p-8">
+          <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-xl p-6 md:p-8">
             <div className="border-b border-yt-border pb-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-emerald-400" />
@@ -292,7 +292,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
             </div>
 
             <div className="space-y-4 text-sm leading-relaxed text-yt-text/90">
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5">
                   {isAr ? "نطاقات الصلاحيات المطلوبة (OAuth Scopes)" : "Requested OAuth Scopes"}
                 </h3>
@@ -307,14 +307,14 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-yt-surface/50 border border-yt-border">
+              <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5">
                   {isAr ? "استخدام البيانات الحصري" : "Limited Use Policy"}
                 </h3>
                 <p className="text-yt-sub">
                   {isAr
                     ? "يلتزم التطبيق بسياسة الاستخدام المحدود (Google API Services User Data Policy)، بما في ذلك متطلبات الاستخدام المحدود. لا يتم نقل أو بيع أو مشاركة بيانات المستخدم الواردة من Google مع أي نماذج ذكاء اصطناعي أو شركات طرف ثالث."
-                    : "Youtubiy's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."}
+                    : "VidTube's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."}
                 </p>
                 <div className="mt-3">
                   <a
@@ -339,7 +339,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
 
       {/* Footer Info */}
       <div className="mt-12 pt-6 border-t border-yt-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-yt-sub">
-        <p>© 2026 Youtubiy. {isAr ? "جميع الحقوق محفوظة." : "All rights reserved."}</p>
+        <p>© 2026 VidTube. {isAr ? "جميع الحقوق محفوظة." : "All rights reserved."}</p>
         <button onClick={onBackToHome} className="text-white hover:underline font-medium">
           {isAr ? "العودة إلى الصفحة الرئيسية" : "Return to Home Feed"}
         </button>

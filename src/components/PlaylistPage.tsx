@@ -114,7 +114,7 @@ export default function PlaylistPage(props: Props) {
   return (
     <div className="max-w-[1400px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6 flex flex-col lg:flex-row gap-6">
       <aside className="lg:w-80 shrink-0">
-        <div className="rounded-2xl p-5 text-white relative overflow-hidden bg-yt-raised">
+        <div className="rounded-xl p-5 text-white relative overflow-hidden bg-yt-raised">
           {thumbnail && (
             <img
               src={thumbnail}
@@ -125,7 +125,7 @@ export default function PlaylistPage(props: Props) {
           )}
           <div className="relative">
             <ListVideo className="w-9 h-9 mb-4" />
-            <h1 className="font-display font-black text-2xl leading-tight line-clamp-3">{title}</h1>
+            <h1 className="font-bold text-2xl leading-tight line-clamp-3">{title}</h1>
             <p className="text-sm text-white/80 mt-2">
               {uploader ? `${uploader} · ` : ""}
               {videoCount} {isAr ? "فيديو" : "videos"}
@@ -134,7 +134,7 @@ export default function PlaylistPage(props: Props) {
               <button
                 onClick={() => list[0] && props.onOpen(list[0])}
                 disabled={!list.length}
-                className="flex-1 h-9 rounded-full bg-white text-black text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 active:scale-95 transition-transform"
+                className="flex-1 h-9 rounded-full bg-white text-black text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-transform"
               >
                 <PlayCircle className="w-4 h-4" /> {isAr ? "تشغيل الكل" : "Play all"}
               </button>

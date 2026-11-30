@@ -18,8 +18,12 @@ import {
   Play,
   Square,
   Keyboard,
+  Camera,
+  Check,
+  ArrowUpDown,
 } from "lucide-react";
 import KeyboardShortcutsModal from "./KeyboardShortcutsModal";
+import ScreenshotDialog from "./ScreenshotDialog";
 import { getCommentsPage, getStreams, searchPaged } from "../lib/api";
 import { appStore, useAppStore } from "../lib/appStore";
 import {
@@ -155,7 +159,7 @@ function QueuePanel({ onOpen }: { onOpen: (v: PipedVideo) => void }) {
   return (
     <div className="mb-4 rounded-xl border border-yt-border bg-yt-raised shadow-md overflow-hidden animate-in fade-in duration-200">
       {/* Queue Header */}
-      <div className="flex items-center justify-between px-3.5 py-2.5 bg-yt-surface/80 border-b border-yt-border/60">
+      <div className="flex items-center justify-between px-3.5 py-2.5 bg-yt-surface border-b border-yt-border/60">
         <div className="flex items-center gap-2">
           <ListVideo className="w-4 h-4 text-yt-blue shrink-0" />
           <h3 className="text-xs sm:text-sm font-bold text-yt-text">
@@ -194,7 +198,7 @@ function QueuePanel({ onOpen }: { onOpen: (v: PipedVideo) => void }) {
               <div
                 key={`${id}-${idx}`}
                 className={`group flex items-center gap-2 p-1.5 rounded-lg transition-colors ${
-                  isPlaying ? "bg-yt-blue/15 border border-yt-blue/30" : "hover:bg-yt-surface/60"
+                  isPlaying ? "bg-yt-blue/15 border border-yt-blue/30" : "hover:bg-yt-surface"
                 }`}
               >
                 {/* Index / Playing icon */}
@@ -217,11 +221,11 @@ function QueuePanel({ onOpen }: { onOpen: (v: PipedVideo) => void }) {
                   <div className="relative w-16 aspect-video rounded overflow-hidden bg-black shrink-0">
                     <img
                       src={item.thumbnail || `https://i.ytimg.com/vi/${id}/mqdefault.jpg`}
-                      alt={item.title}
+                      alt=""
                       className="w-full h-full object-cover"
                     />
                     {item.duration > 0 && (
-                      <span className="absolute bottom-0.5 end-0.5 text-[9px] bg-black/80 px-1 rounded text-white font-mono">
+                      <span className="absolute bottom-0.5 end-0.5 text-[9px] bg-black/60 px-1 rounded text-white font-mono">
                         {fmtDuration(item.duration)}
                       </span>
                     )}
@@ -288,12 +292,23 @@ export default function Watch({
   const { playbackTimes } = useAppStore();
   const id = videoIdFromUrl(video.url);
   const currentTime = playbackTimes[id] || 0;
+  // Stable reader for the screenshot dialog: the share prompt sits open for
+  // seconds, so the frame it photographs is the one playing *then*. A ref
+  // keeps the callback identity fixed, which the dialog relies on.
+  const currentTimeRef = useRef(currentTime);
+  useEffect(() => {
+    currentTimeRef.current = currentTime;
+  }, [currentTime]);
+  const readCurrentTime = useCallback(() => currentTimeRef.current, []);
   const [attempt, setAttempt] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [disliked, setDisliked] = useState(false);
   const [mobileCommentsOpen, setMobileCommentsOpen] = useState(false);
   const [showInlineComments, setShowInlineComments] = useState(false);
-  const [chaptersCollapsed, setChaptersCollapsed] = useState(false);
+  // Collapsed by default: YouTube keeps chapters tucked into the description
+  // and under the scrubber, never as an expanded ~200px list pushing the
+  // description and comments below the fold.
+  const [chaptersCollapsed, setChaptersCollapsed] = useState(true);
 
   // Theater Mode State (persisted in localStorage key 'yt.theater')
   const [theater, setTheater] = useState(() => {
@@ -322,6 +337,16 @@ export default function Watch({
   const [isMuted, setIsMuted] = useState(false);
   const [videoDuration, setVideoDuration] = useState(video.duration || 0);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
+  const [screenshot, setScreenshot] = useState<{ at: number } | null>(null);
+
+  // Overflow ("More actions") menu in the watch action row
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  // Comment sort ("Top comments" / "Newest first")
+  const [commentSort, setCommentSort] = useState<"top" | "newest">("top");
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortMenuRef = useRef<HTMLDivElement>(null);
 
   // Comments state & pagination
   const [commentsList, setCommentsList] = useState<PipedComment[]>([]);
@@ -368,6 +393,17 @@ export default function Watch({
   });
 
   const chapters = useMemo(() => parseChapters(data?.description || ""), [data?.description]);
+
+  /*
+   * InnerTube hands comments back in YouTube's own "top" order, so that branch is
+   * the identity. "Newest first" reverses what we have paged in — YouTube refetches
+   * with a different continuation token, which we cannot do, so this orders the
+   * loaded set rather than the whole thread.
+   */
+  const sortedComments = useMemo(
+    () => (commentSort === "newest" ? [...commentsList].reverse() : commentsList),
+    [commentsList, commentSort],
+  );
 
   const activeChapterIndex = useMemo(() => {
     if (!chapters || chapters.length === 0) return -1;
@@ -563,6 +599,41 @@ export default function Watch({
     return () => window.removeEventListener("yt:player-info", handlePlayerInfo);
   }, []);
 
+  // Dismiss the overflow menu on outside click or Escape
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!moreMenuRef.current?.contains(e.target as Node)) setMoreOpen(false);
+    };
+
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMoreOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onEsc);
+    };
+  }, [moreOpen]);
+
+  // Dismiss the comment-sort menu the same way
+  useEffect(() => {
+    if (!sortOpen) return undefined;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!sortMenuRef.current?.contains(e.target as Node)) setSortOpen(false);
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSortOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onEsc);
+    };
+  }, [sortOpen]);
+
   // Keyboard Shortcuts Handler (YouTube style)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -615,6 +686,13 @@ export default function Watch({
           "*",
         );
         setIsCurrentlyPlaying((prev) => !prev);
+        return;
+      }
+
+      // 's' / 'S' -> Capture the frame currently on screen
+      if (key === "s" || key === "S") {
+        e.preventDefault();
+        setScreenshot({ at: currentTime });
         return;
       }
 
@@ -785,7 +863,7 @@ export default function Watch({
 
   if (error) {
     return (
-      <div className="max-w-[1720px] mx-auto px-3 sm:px-6 pt-6">
+      <div className="max-w-[1754px] mx-auto px-3 sm:px-6 pt-6">
         <ErrorState onRetry={() => void refetch()} message={t("watchError")} />
       </div>
     );
@@ -793,7 +871,7 @@ export default function Watch({
 
   if (!data) {
     return (
-      <div className="max-w-[1720px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6 flex flex-col lg:flex-row gap-6">
+      <div className="max-w-[1754px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6 flex flex-col lg:flex-row gap-6">
         <div className="flex-1 min-w-0">
           <div className="relative aspect-video rounded-none lg:rounded-xl overflow-hidden bg-black group">
             <div id="watch-player-slot" className="w-full h-full" />
@@ -816,13 +894,24 @@ export default function Watch({
 
   return (
     <div
-      className={`max-w-[1720px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6 flex flex-col gap-6 ${
+      className={`max-w-[1754px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6 flex flex-col lg:gap-6 ${
         theater ? "lg:max-w-none lg:px-4" : "lg:flex-row"
       }`}
     >
       <KeyboardShortcutsModal
         open={showShortcutsModal}
         onClose={() => setShowShortcutsModal(false)}
+      />
+
+      <ScreenshotDialog
+        open={!!screenshot}
+        onClose={() => setScreenshot(null)}
+        videoId={id}
+        time={screenshot?.at ?? currentTime}
+        getTime={readCurrentTime}
+        title={data?.title || video.title}
+        channel={data?.uploader || video.uploaderName}
+        notify={notify}
       />
 
       <div className={`flex-1 min-w-0 ${theater ? "lg:px-0" : ""}`}>
@@ -837,28 +926,22 @@ export default function Watch({
         </div>
 
         {/* Video Title & Actions */}
-        <h1 className="font-display font-bold text-lg sm:text-xl mt-3 leading-snug">
-          {data.title}
-        </h1>
+        <h1 className="mt-3 text-[20px] leading-[28px] font-bold text-yt-text">{data.title}</h1>
 
         <div className="flex flex-wrap items-center gap-3 mt-3">
           <div className="flex items-center gap-3 me-auto">
-            <button
-              onClick={() => onChannel(channelId, data.uploader)}
-              className="transition-transform hover:scale-105"
-              aria-label={data.uploader}
-            >
+            <button onClick={() => onChannel(channelId, data.uploader)} aria-label={data.uploader}>
               <Avatar src={data.uploaderAvatar} name={data.uploader} size="w-10 h-10 text-base" />
             </button>
             <button
               onClick={() => onChannel(channelId, data.uploader)}
               className="leading-tight text-start"
             >
-              <div className="flex items-center gap-1 font-bold text-[15px]">
+              <div className="flex items-center gap-1 text-[16px] leading-[22px] font-medium text-yt-text">
                 {data.uploader}
                 {data.uploaderVerified && <BadgeCheck className="w-4 h-4 text-yt-sub" />}
               </div>
-              <div className="text-xs text-yt-sub">
+              <div className="text-[12px] leading-[18px] text-yt-sub">
                 {fmtViews(data.uploaderSubscriberCount, lang)} {t("subscribers")}
               </div>
             </button>
@@ -866,10 +949,10 @@ export default function Watch({
               onClick={() =>
                 onToggleSub({ channelId, name: data.uploader, avatar: data.uploaderAvatar })
               }
-              className={`ms-2 h-9 px-4 rounded-full text-sm font-bold transition-all active:scale-95 ${
+              className={`ms-2 h-9 px-4 rounded-full text-sm font-medium transition-colors ${
                 isSubscribed(channelId)
-                  ? "bg-yt-surface text-yt-text"
-                  : "bg-yt-text text-yt-bg hover:bg-white/80"
+                  ? "bg-yt-surface text-yt-text hover:bg-yt-hover"
+                  : "bg-yt-text text-yt-bg hover:bg-white"
               }`}
             >
               {isSubscribed(channelId) ? t("subscribed") : t("subscribe")}
@@ -883,7 +966,7 @@ export default function Watch({
                   onToggleLike();
                   setDisliked(false);
                 }}
-                className={`flex items-center gap-2 h-9 ps-4 pe-3 text-sm font-medium hover:bg-yt-hover transition-colors ${
+                className={`flex items-center gap-1.5 h-9 ps-4 pe-3 text-sm font-medium hover:bg-yt-hover transition-colors ${
                   liked ? "text-yt-blue" : ""
                 }`}
               >
@@ -904,7 +987,7 @@ export default function Watch({
                   setDisliked((d) => !d);
                   if (liked) onToggleLike();
                 }}
-                className={`h-9 px-3.5 hover:bg-yt-hover transition-colors ${
+                className={`h-9 px-4 hover:bg-yt-hover transition-colors ${
                   disliked ? "text-yt-blue" : ""
                 }`}
                 aria-label={t("dislike")}
@@ -912,57 +995,92 @@ export default function Watch({
                 <ThumbsDown className={`w-5 h-5 ${disliked ? "fill-current pop" : ""}`} />
               </button>
             </div>
-            <button
-              onClick={() => notify(t("linkCopied"))}
-              className="flex items-center gap-2 h-9 px-3.5 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium"
-            >
-              <Share2 className="w-5 h-5" /> {t("share")}
+            <button onClick={() => notify(t("linkCopied"))} className="yt-pill cursor-pointer">
+              <Share2 className="w-6 h-6" /> {t("share")}
             </button>
-            <button
-              onClick={() => onAddToPlaylist(video)}
-              className="flex items-center gap-2 h-9 px-3.5 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium"
-            >
-              <ListVideo className="w-5 h-5" />
+            <button onClick={() => onAddToPlaylist(video)} className="yt-pill cursor-pointer">
+              <ListVideo className="w-6 h-6" />
               <span className="hidden sm:inline">{t("save")}</span>
             </button>
             <button
               type="button"
-              onClick={toggleTheater}
-              className={`flex items-center gap-2 h-9 px-3.5 rounded-full text-sm font-medium transition-colors ${
-                theater
-                  ? "bg-yt-blue text-black font-bold shadow-xs"
-                  : "bg-yt-surface hover:bg-yt-hover text-yt-text"
-              }`}
-              title={isAr ? "وضع المسرح (t)" : "Theater mode (t)"}
+              onClick={() => setScreenshot({ at: currentTime })}
+              className="yt-pill cursor-pointer"
+              title={isAr ? "لقطة من الفيديو (s)" : "Screenshot this frame (s)"}
             >
-              <Square className="w-5 h-5" />
-              <span className="hidden sm:inline">{isAr ? "وضع المسرح" : "Theater"}</span>
+              <Camera className="w-6 h-6" />
+              <span className="hidden sm:inline">{t("screenshot")}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setShowShortcutsModal(true)}
-              className="flex items-center gap-2 h-9 px-3.5 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium text-yt-text transition-colors"
-              title={isAr ? "اختصارات لوحة المفاتيح (?)" : "Keyboard shortcuts (?)"}
-            >
-              <Keyboard className="w-5 h-5" />
-              <span className="hidden sm:inline">{isAr ? "الاختصارات" : "Shortcuts"}</span>
-            </button>
-            {onMinimize && (
+
+            {/*
+              YouTube keeps only Like / Share / Save (+ Download) inline and files
+              everything else under a 36px circular overflow button. Theater,
+              shortcuts and miniplayer live there instead of in the pill row.
+            */}
+            <div className="relative" ref={moreMenuRef}>
               <button
-                onClick={onMinimize}
-                className="flex items-center gap-2 h-9 px-3.5 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium"
-                title={isAr ? "تصغير الفيديو (i)" : "Miniplayer (i)"}
+                type="button"
+                onClick={() => setMoreOpen((o) => !o)}
+                className="w-9 h-9 grid place-items-center rounded-full bg-yt-surface hover:bg-yt-hover cursor-pointer"
+                aria-label={isAr ? "المزيد من الإجراءات" : "More actions"}
+                aria-haspopup="menu"
+                aria-expanded={moreOpen}
               >
-                <PictureInPicture2 className="w-5 h-5" />
-                <span className="hidden sm:inline">{isAr ? "تصغير" : "Miniplayer"}</span>
+                <MoreHorizontal className="w-5 h-5" />
               </button>
-            )}
+              {moreOpen && (
+                <div
+                  role="menu"
+                  className="absolute end-0 top-11 z-50 min-w-[200px] rounded-xl bg-yt-raised py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)]"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      toggleTheater();
+                    }}
+                    className="flex w-full items-center gap-4 px-4 py-2.5 text-start text-sm hover:bg-yt-hover cursor-pointer"
+                  >
+                    <Square className="w-6 h-6 shrink-0" />
+                    <span>{isAr ? "وضع المسرح" : "Theater mode"}</span>
+                    {theater && <Check className="w-4 h-4 ms-auto text-yt-sub" />}
+                  </button>
+                  {onMinimize && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        onMinimize();
+                      }}
+                      className="flex w-full items-center gap-4 px-4 py-2.5 text-start text-sm hover:bg-yt-hover cursor-pointer"
+                    >
+                      <PictureInPicture2 className="w-6 h-6 shrink-0" />
+                      <span>{isAr ? "المشغّل المصغّر" : "Miniplayer"}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      setShowShortcutsModal(true);
+                    }}
+                    className="flex w-full items-center gap-4 px-4 py-2.5 text-start text-sm hover:bg-yt-hover cursor-pointer"
+                  >
+                    <Keyboard className="w-6 h-6 shrink-0" />
+                    <span>{isAr ? "اختصارات لوحة المفاتيح" : "Keyboard shortcuts"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Video Chapters Box (Collapsible) */}
         {chapters.length > 0 && (
-          <div className="mt-4 rounded-xl border border-yt-border bg-yt-surface/90 overflow-hidden shadow-xs">
+          <div className="mt-4 rounded-xl border border-yt-border bg-yt-surface overflow-hidden shadow-xs">
             <button
               type="button"
               onClick={() => setChaptersCollapsed((c) => !c)}
@@ -1025,44 +1143,47 @@ export default function Watch({
         )}
 
         {/* Video Description & Metadata Box */}
+        {/*
+          YouTube's description is one #272727 surface at 12px radius. Collapsed
+          it shows the bold "views · date" line, three lines of text, and an
+          inline "...more"; the whole box is the hit target. Expanded it grows in
+          place and ends with "Show less". Hover only lightens when collapsed —
+          an expanded box is not clickable chrome.
+        */}
         <div
-          onClick={() => setExpanded((e) => !e)}
-          className="mt-4 p-3.5 sm:p-4 rounded-xl bg-yt-surface/80 hover:bg-yt-surface transition-colors cursor-pointer text-sm select-text"
+          onClick={() => {
+            if (!expanded) setExpanded(true);
+          }}
+          className={`mt-3 rounded-xl bg-yt-surface p-3 text-sm leading-5 text-yt-text ${
+            expanded ? "" : "cursor-pointer hover:bg-[#3f3f3f]"
+          }`}
         >
-          <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-yt-text flex-wrap">
+          <div className="flex flex-wrap items-center gap-x-2 font-medium text-yt-text">
             <span>
               {data.views ? fmtViews(data.views, lang) : "0"} {t("views")}
             </span>
-            <span>•</span>
             <span>{displayRelativeDate || cleanUploadDate}</span>
-            {data.category && (
-              <>
-                <span>•</span>
-                <span className="text-yt-sub font-medium">#{data.category}</span>
-              </>
-            )}
+            {data.category && <span className="text-yt-sub">#{data.category}</span>}
           </div>
 
           {data.description ? (
-            <div className="mt-2 text-yt-text leading-relaxed">
-              <p
-                className={`whitespace-pre-line ${expanded ? "" : "line-clamp-2 sm:line-clamp-3"}`}
-              >
+            <>
+              <div className={`mt-2 whitespace-pre-line ${expanded ? "" : "line-clamp-3"}`}>
                 <TextWithTimestamps text={data.description} />
-              </p>
+              </div>
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setExpanded((x) => !x);
                 }}
-                className="mt-1 font-bold text-xs sm:text-sm text-yt-sub hover:text-yt-text block cursor-pointer"
+                className="mt-2 block font-medium text-yt-text hover:text-yt-text cursor-pointer"
               >
                 {expanded ? (isAr ? "إظهار أقل" : "Show less") : isAr ? "...المزيد" : "...more"}
               </button>
-            </div>
+            </>
           ) : (
-            <p className="mt-2 text-xs sm:text-sm text-yt-sub italic">{t("noDescription")}</p>
+            <p className="mt-2 text-yt-sub">{t("noDescription")}</p>
           )}
         </div>
 
@@ -1070,7 +1191,7 @@ export default function Watch({
         <div className="lg:hidden mt-3">
           <div
             onClick={() => setMobileCommentsOpen(true)}
-            className="p-3 sm:p-4 rounded-xl bg-yt-surface/90 hover:bg-yt-surface border border-yt-border/40 transition-all cursor-pointer active:scale-[0.99] select-none shadow-xs"
+            className="p-3 sm:p-4 rounded-xl bg-yt-surface hover:bg-yt-surface border border-yt-border transition-all cursor-pointer select-none shadow-xs"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -1090,7 +1211,7 @@ export default function Watch({
 
             {/* Top comment preview */}
             {commentsList.length > 0 ? (
-              <div className="flex items-start gap-2.5 mt-2.5 pt-2 border-t border-yt-border/30">
+              <div className="flex items-start gap-2.5 mt-2.5 pt-2 border-t border-yt-border">
                 <Avatar
                   src={commentsList[0].thumbnail}
                   name={commentsList[0].author}
@@ -1104,7 +1225,7 @@ export default function Watch({
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-yt-sub mt-2 pt-2 border-t border-yt-border/30">
+              <p className="text-xs text-yt-sub mt-2 pt-2 border-t border-yt-border">
                 {isAr
                   ? "انقر لإضافة تعليق أو قراءة التعليقات..."
                   : "Tap to add or read comments..."}
@@ -1138,9 +1259,9 @@ export default function Watch({
 
           {/* Inline comments for mobile/tablet when toggled */}
           {showInlineComments && (
-            <div className="mt-3 p-3.5 sm:p-4 rounded-xl bg-yt-raised border border-yt-border/40 space-y-4 animate-in fade-in duration-200">
+            <div className="mt-3 p-3.5 sm:p-4 rounded-xl bg-yt-raised border border-yt-border space-y-4 animate-in fade-in duration-200">
               <div className="flex gap-2.5 items-center">
-                <span className="w-8 h-8 rounded-full grid place-items-center text-xs font-bold bg-gradient-to-br from-yt-blue to-teal-400 text-black shrink-0">
+                <span className="w-8 h-8 rounded-full grid place-items-center text-xs font-bold bg-yt-blue text-[#0f0f0f] shrink-0">
                   {isAr ? "أ" : "U"}
                 </span>
                 <input
@@ -1168,7 +1289,7 @@ export default function Watch({
                     <button
                       onClick={loadMoreComments}
                       disabled={loadingComments}
-                      className="px-6 py-2 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium transition-all active:scale-95 inline-flex items-center gap-2"
+                      className="px-6 py-2 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium transition-all inline-flex items-center gap-2"
                     >
                       {loadingComments ? (
                         <>
@@ -1188,16 +1309,58 @@ export default function Watch({
 
         {/* Desktop Comments (Shows all comments with real count and pagination) */}
         <section className="hidden lg:block mt-6">
-          <div className="flex items-center gap-3">
-            <h2 className="font-display font-bold text-lg">
+          {/* YouTube: "N Comments" at 20px/700, then a text-only "Sort by" control. */}
+          <div className="flex items-center gap-8">
+            <h2 className="text-[20px] leading-[28px] font-bold text-yt-text">
               {totalCommentsCount > 0
-                ? `${formattedCommentsCount} ${isAr ? "تعليق" : "comments"}`
+                ? `${formattedCommentsCount} ${isAr ? "تعليق" : "Comments"}`
                 : t("comments")}
             </h2>
+            <div className="relative" ref={sortMenuRef}>
+              <button
+                type="button"
+                onClick={() => setSortOpen((o) => !o)}
+                className="flex items-center gap-1.5 py-2 text-sm font-medium text-yt-text cursor-pointer"
+                aria-haspopup="menu"
+                aria-expanded={sortOpen}
+              >
+                <ArrowUpDown className="w-5 h-5" />
+                <span>{isAr ? "الترتيب حسب" : "Sort by"}</span>
+              </button>
+              {sortOpen && (
+                <div
+                  role="menu"
+                  className="absolute start-0 top-10 z-50 min-w-[180px] rounded-xl bg-yt-raised py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)]"
+                >
+                  {(["top", "newest"] as const).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setCommentSort(k);
+                        setSortOpen(false);
+                      }}
+                      className={`flex w-full items-center px-4 py-2.5 text-start text-sm hover:bg-yt-hover cursor-pointer ${
+                        commentSort === k ? "bg-yt-hover" : ""
+                      }`}
+                    >
+                      {k === "top"
+                        ? isAr
+                          ? "أهم التعليقات"
+                          : "Top comments"
+                        : isAr
+                          ? "الأحدث أولاً"
+                          : "Newest first"}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex gap-3 mt-4">
-            <span className="w-10 h-10 rounded-full grid place-items-center text-sm font-bold bg-gradient-to-br from-yt-blue to-teal-400 text-black shrink-0">
+            <span className="w-10 h-10 rounded-full grid place-items-center text-sm font-bold bg-yt-blue text-[#0f0f0f] shrink-0">
               {isAr ? "أ" : "U"}
             </span>
             <input
@@ -1214,7 +1377,7 @@ export default function Watch({
 
           <div className="mt-6 space-y-6">
             {!commentsList.length && <p className="text-sm text-yt-sub py-4">{t("noComments")}</p>}
-            {commentsList.map((c, i) => (
+            {sortedComments.map((c, i) => (
               <CommentRow key={i} c={c} />
             ))}
 
@@ -1224,7 +1387,7 @@ export default function Watch({
                 <button
                   onClick={loadMoreComments}
                   disabled={loadingComments}
-                  className="px-6 py-2 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium transition-all active:scale-95 inline-flex items-center gap-2"
+                  className="px-6 py-2 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium transition-all inline-flex items-center gap-2"
                 >
                   {loadingComments ? (
                     <>
@@ -1242,7 +1405,7 @@ export default function Watch({
       </div>
 
       {/* Related / Suggested Videos Column (Infinite Scrolling) */}
-      <aside className={`shrink-0 ${theater ? "w-full" : "lg:w-[400px] xl:w-[420px]"}`}>
+      <aside className={`shrink-0 ${theater ? "w-full" : "lg:w-[402px]"}`}>
         <QueuePanel onOpen={onOpen} />
 
         <div className="flex gap-2 mb-4 overflow-x-auto no-scrollbar">
@@ -1269,7 +1432,7 @@ export default function Watch({
               key={r.url}
               video={r}
               index={i}
-              layout={theater ? "grid" : "list"}
+              layout={theater ? "grid" : "compact"}
               onOpen={onOpen}
               onChannel={onChannel}
               notify={notify}
@@ -1308,19 +1471,19 @@ export default function Watch({
           />
 
           {/* Sheet panel */}
-          <div className="relative z-10 w-full max-h-[84vh] h-[84vh] bg-yt-raised border-t border-yt-border/60 rounded-t-2xl shadow-2xl flex flex-col animate-in slide-in-from-bottom duration-200">
+          <div className="relative z-10 w-full max-h-[84vh] h-[84vh] bg-yt-raised border-t border-yt-border/60 rounded-t-2xl shadow-[0_4px_32px_rgba(0,0,0,0.5)] flex flex-col animate-in slide-in-from-bottom duration-200">
             {/* Grab handle */}
             <div className="w-10 h-1 rounded-full bg-yt-sub/40 mx-auto mt-2.5 mb-1 shrink-0" />
 
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-yt-border/40 shrink-0">
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-yt-border shrink-0">
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-base text-yt-text">{t("comments")}</h3>
                 <span className="text-xs text-yt-sub tabular-nums">{formattedCommentsCount}</span>
               </div>
               <button
                 onClick={() => setMobileCommentsOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-yt-hover grid place-items-center text-yt-text transition-colors active:scale-95"
+                className="w-8 h-8 rounded-full hover:bg-yt-hover grid place-items-center text-yt-text transition-colors"
                 aria-label={t("close")}
               >
                 <X className="w-5 h-5" />
@@ -1328,8 +1491,8 @@ export default function Watch({
             </div>
 
             {/* Write comment input */}
-            <div className="px-4 py-3 border-b border-yt-border/30 shrink-0 flex gap-3 items-center">
-              <span className="w-8 h-8 rounded-full grid place-items-center text-xs font-bold bg-gradient-to-br from-yt-blue to-teal-400 text-black shrink-0">
+            <div className="px-4 py-3 border-b border-yt-border shrink-0 flex gap-3 items-center">
+              <span className="w-8 h-8 rounded-full grid place-items-center text-xs font-bold bg-yt-blue text-[#0f0f0f] shrink-0">
                 {isAr ? "أ" : "U"}
               </span>
               <input
@@ -1358,7 +1521,7 @@ export default function Watch({
                   <button
                     onClick={loadMoreComments}
                     disabled={loadingComments}
-                    className="px-6 py-2 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium transition-all active:scale-95 inline-flex items-center gap-2"
+                    className="px-6 py-2 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium transition-all inline-flex items-center gap-2"
                   >
                     {loadingComments ? (
                       <>
@@ -1410,7 +1573,9 @@ function CommentRow({
             className="flex items-center gap-1.5 text-xs hover:text-yt-text"
           >
             <ThumbsUp className={`w-4 h-4 ${liked ? "fill-current text-yt-blue pop" : ""}`} />
-            {c.likeCount + (liked ? 1 : 0)}
+            {/* Compact-formatted like every other count on the site — this was
+                printing the raw integer (e.g. "48211" instead of "48K"). */}
+            {fmtViews(c.likeCount + (liked ? 1 : 0)) || null}
           </button>
           <button className="hover:text-yt-text" aria-label={t("dislike")}>
             <ThumbsDown className="w-4 h-4" />

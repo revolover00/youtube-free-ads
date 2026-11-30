@@ -133,7 +133,7 @@ export default function Header({
         const list = await getNotifications();
         setNotifs(list);
         setUnreadCount(list.filter((n) => !n.read).length);
-      } catch (err) {
+      } catch {
         setNotifsErr(true);
       }
     };
@@ -145,12 +145,11 @@ export default function Header({
   }, []);
 
   useEffect(() => {
-    if (user) {
-      // Initial refresh then every 15 mins
-      refreshNotifications();
-      const timer = setInterval(refreshNotifications, 15 * 60 * 1000);
-      return () => clearInterval(timer);
-    }
+    if (!user) return undefined;
+    // Initial refresh then every 15 mins
+    refreshNotifications();
+    const timer = setInterval(refreshNotifications, 15 * 60 * 1000);
+    return () => clearInterval(timer);
   }, [user]);
 
   const submit = (q: string) => {
@@ -194,7 +193,7 @@ export default function Header({
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 h-14 z-50 bg-yt-bg flex items-center justify-between gap-2 px-2 sm:px-4">
+      <header className="fixed top-0 inset-x-0 h-14 z-50 bg-yt-bg flex items-center justify-between gap-2 px-2 sm:px-4 lg:ps-4 lg:pe-4">
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {inWatch ? (
             <button
@@ -216,28 +215,21 @@ export default function Header({
           )}
           <button
             onClick={onHome}
-            className="flex items-center gap-1.5 px-1.5 h-10 rounded-lg hover:bg-yt-surface/60 transition-colors"
-            aria-label="YouTube"
+            className="flex items-center gap-1.5 px-1.5 h-10 rounded-lg hover:bg-yt-surface transition-colors"
+            aria-label="VidTube"
           >
-            <LogoIcon className="w-7 h-5" />
-            <span className="font-display font-extrabold text-lg tracking-tight leading-none">
+            <LogoIcon className="h-[26px] w-[26px]" />
+            <span className="text-[20px] font-bold leading-none tracking-[-0.6px] text-yt-text">
               {t("brandName")}
             </span>
             <sup className="text-[9px] text-yt-sub font-sans font-medium -mt-2 hidden sm:inline">
               {t("countryCode")}
             </sup>
           </button>
-          <button
-            onClick={onToggleSidebar}
-            className="md:hidden w-10 h-10 rounded-full hover:bg-yt-surface flex items-center justify-center"
-            aria-label={t("menu")}
-          >
-            <Menu className="w-5 h-5" />
-          </button>
         </div>
 
         {/* desktop search */}
-        <div className="hidden sm:flex flex-1 max-w-[640px] items-center gap-3 mx-2 relative">
+        <div className="relative mx-2 hidden min-w-0 flex-1 items-center gap-2 sm:flex md:max-w-[732px]">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -245,7 +237,7 @@ export default function Header({
             }}
             className="flex flex-1 h-10 items-center relative"
           >
-            <div className="flex flex-1 items-center h-full rounded-full border border-yt-border bg-yt-bg focus-within:border-yt-blue/70 px-4 transition-colors">
+            <div className="flex flex-1 items-center h-full rounded-s-full border border-yt-border bg-yt-search ps-4 pe-1 focus-within:border-yt-blue">
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -258,7 +250,7 @@ export default function Header({
                 }}
                 onKeyDown={onKeyDown}
                 placeholder={t("searchPlaceholder")}
-                className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-yt-sub"
+                className="flex-1 bg-transparent outline-none text-[16px] leading-6 placeholder:text-yt-dim"
               />
               {query && (
                 <button
@@ -273,14 +265,14 @@ export default function Header({
             </div>
             <button
               type="submit"
-              className="h-full w-16 grid place-items-center rounded-e-full border border-s-0 border-yt-border bg-yt-raised hover:bg-yt-surface transition-colors"
+              className="h-full w-16 grid place-items-center rounded-e-full border border-s-0 border-yt-border bg-yt-btn hover:bg-yt-hover transition-colors"
               aria-label={t("searchTooltip")}
             >
               <Search className="w-5 h-5" />
             </button>
 
             {showSuggestions && (
-              <div className="dropdown-in absolute top-11 inset-x-0 z-50 bg-yt-raised rounded-xl border border-yt-border py-2 shadow-2xl shadow-black/70">
+              <div className="dropdown-in absolute top-11 inset-x-0 z-50 bg-yt-raised rounded-xl border border-yt-border py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/70">
                 {sugg.map((s, i) => (
                   <button
                     key={i}
@@ -300,7 +292,7 @@ export default function Header({
           </form>
           <button
             onClick={startListening}
-            className="w-10 h-10 rounded-full bg-yt-raised hover:bg-yt-surface grid place-items-center shrink-0 transition-colors"
+            className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-yt-surface text-yt-text transition-colors hover:bg-yt-hover lg:grid"
             aria-label={t("voiceSearchTooltip")}
           >
             <Mic className="w-5 h-5" />
@@ -320,14 +312,15 @@ export default function Header({
           <div className="relative">
             <button
               onClick={() => setPopover(popover === "create" ? null : "create")}
-              className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-full bg-yt-raised hover:bg-yt-surface text-sm font-medium transition-colors"
+              className="hidden h-9 items-center gap-1.5 rounded-full bg-yt-surface px-2.5 text-sm font-medium transition-colors hover:bg-yt-hover sm:flex lg:ps-3 lg:pe-4"
             >
-              <Plus className="w-5 h-5" /> {t("create")}
+              <Plus className="w-5 h-5" />
+              <span className="hidden lg:inline">{t("create")}</span>
             </button>
             {popover === "create" && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setPopover(null)} />
-                <div className="dropdown-in absolute end-0 top-12 z-50 w-56 rounded-xl bg-yt-raised border border-yt-border py-2 shadow-2xl shadow-black/60">
+                <div className="dropdown-in absolute end-0 top-12 z-50 w-56 rounded-xl bg-yt-raised border border-yt-border py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/60">
                   {[
                     { icon: VideoIcon, label: t("uploadVideo") },
                     { icon: Radio, label: t("goLive") },
@@ -362,9 +355,9 @@ export default function Header({
             {popover === "bell" && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setPopover(null)} />
-                <div className="dropdown-in absolute end-0 top-12 z-50 w-[340px] max-w-[90vw] rounded-xl bg-yt-raised border border-yt-border shadow-2xl shadow-black/60 overflow-hidden">
+                <div className="dropdown-in absolute end-0 top-12 z-50 w-[340px] max-w-[90vw] rounded-xl bg-yt-raised border border-yt-border shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/60 overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-yt-border">
-                    <span className="font-display font-bold text-[15px]">{t("notifications")}</span>
+                    <span className="font-bold text-[15px]">{t("notifications")}</span>
                     <button
                       className="w-8 h-8 rounded-full hover:bg-yt-surface grid place-items-center"
                       aria-label="More"
@@ -462,7 +455,7 @@ export default function Header({
             {!user && (
               <button
                 onClick={() => signIn().catch(() => {})}
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-yt-blue/40 text-yt-blue hover:bg-yt-blue/10 text-xs sm:text-sm font-semibold transition-colors"
+                className="hidden sm:flex h-9 items-center gap-1.5 ps-3 pe-4 rounded-full border border-yt-border text-yt-blue hover:bg-yt-blue/10 text-sm font-medium transition-colors"
                 title={t("signInWithGoogle")}
               >
                 <LogIn className="w-4 h-4" />
@@ -472,7 +465,7 @@ export default function Header({
 
             <button
               onClick={() => setPopover(popover === "account" ? null : "account")}
-              className="w-8 h-8 rounded-full ms-1 grid place-items-center text-sm font-bold bg-gradient-to-br from-yt-blue to-teal-400 text-black hover:opacity-90 active:scale-95 transition-transform overflow-hidden"
+              className="w-8 h-8 rounded-full ms-2 grid place-items-center text-sm font-medium bg-[#3ea6ff] text-[#0f0f0f] overflow-hidden"
               aria-label={t("account")}
             >
               {user?.photoURL ? (
@@ -496,9 +489,9 @@ export default function Header({
             {popover === "account" && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setPopover(null)} />
-                <div className="dropdown-in absolute end-0 top-12 z-50 w-72 rounded-xl bg-yt-raised border border-yt-border py-2 shadow-2xl shadow-black/70 overflow-hidden text-yt-text">
+                <div className="dropdown-in absolute end-0 top-12 z-50 w-72 rounded-xl bg-yt-raised border border-yt-border py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/70 overflow-hidden text-yt-text">
                   <div className="flex items-center gap-3 px-4 py-3 border-b border-yt-border">
-                    <div className="w-10 h-10 rounded-full grid place-items-center font-bold bg-gradient-to-br from-yt-blue to-teal-400 text-black shrink-0 overflow-hidden">
+                    <div className="w-10 h-10 rounded-full grid place-items-center font-bold bg-yt-blue text-[#0f0f0f] shrink-0 overflow-hidden">
                       {user?.photoURL ? (
                         <img
                           src={user.photoURL}
@@ -527,7 +520,7 @@ export default function Header({
                   </div>
 
                   {/* Cloud status banner */}
-                  <div className="px-4 py-2 bg-yt-surface/50 text-xs border-b border-yt-border flex items-center justify-between">
+                  <div className="px-4 py-2 bg-yt-surface text-xs border-b border-yt-border flex items-center justify-between">
                     <div className="flex items-center gap-2 text-yt-sub">
                       <Cloud className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       <span>{t("firebaseCloud")}</span>
@@ -558,7 +551,7 @@ export default function Header({
                         setPopover(null);
                         setShowImportModal(true);
                       }}
-                      className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white text-xs font-medium transition-all"
+                      className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium transition-all"
                     >
                       <Youtube className="w-3.5 h-3.5" />
                       <span>{t("importYouTubeSubs")}</span>
@@ -708,14 +701,14 @@ export default function Header({
       )}
 
       {listening && (
-        <div className="fixed inset-0 z-[70] bg-yt-bg/98 backdrop-blur flex flex-col items-center justify-center gap-6">
+        <div className="fixed inset-0 z-[70] bg-yt-bg/98 flex flex-col items-center justify-center gap-6">
           <span className="relative">
             <span className="absolute inset-0 rounded-full bg-yt-red/30 animate-ping" />
             <span className="relative w-20 h-20 rounded-full bg-yt-red grid place-items-center">
               <Mic className="w-9 h-9 text-white" />
             </span>
           </span>
-          <p className="font-display font-bold text-lg">{t("listening")}</p>
+          <p className="font-bold text-lg">{t("listening")}</p>
           <p className="text-yt-sub text-sm">{t("speakNow")}</p>
           <button
             onClick={() => setListening(false)}

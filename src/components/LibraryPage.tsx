@@ -57,6 +57,8 @@ interface Props {
   onClearHistory: () => void;
   isSaved: (id: string) => boolean;
   onSaveLater: (id: string, video?: PipedVideo) => void;
+  /** Open the "add to playlist" dialog for a video. */
+  onAddToPlaylist?: (v: PipedVideo) => void;
 }
 
 function normalizeKey(page: string): string {
@@ -239,6 +241,7 @@ export default function LibraryPage(props: Props) {
     onChannel: props.onChannel,
     saved: props.isSaved(v.url.split("v=")[1]),
     onSaveLater: () => props.onSaveLater(v.url.split("v=")[1], v),
+    onAddToPlaylist: props.onAddToPlaylist,
   });
 
   // ---- Playlists overview ----
@@ -274,12 +277,12 @@ export default function LibraryPage(props: Props) {
     return (
       <div className="max-w-[1400px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="font-display font-black text-2xl flex items-center gap-3">
+          <h1 className="font-bold text-2xl flex items-center gap-3">
             <ListVideo className="w-7 h-7" /> {t("playlists")}
           </h1>
           <button
             onClick={() => setShowCreate(true)}
-            className="flex items-center gap-2 h-9 px-4 rounded-full bg-yt-blue text-black font-bold text-sm active:scale-95 transition-transform"
+            className="flex items-center gap-2 h-9 px-4 rounded-full bg-yt-blue text-black font-bold text-sm transition-transform"
           >
             <Plus className="w-4 h-4" />
             {t("newPlaylist")}
@@ -302,7 +305,7 @@ export default function LibraryPage(props: Props) {
               <button
                 onClick={handleCreate}
                 disabled={!newTitle.trim()}
-                className="bg-white text-black px-4 py-2 rounded-lg font-bold disabled:opacity-50"
+                className="rounded-lg bg-yt-text px-4 py-2 font-medium text-yt-bg disabled:opacity-50"
               >
                 {t("create")}
               </button>
@@ -316,7 +319,7 @@ export default function LibraryPage(props: Props) {
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-4 gap-y-8">
+        <div className="yt-grid">
           {allLists.map((pl, i) => (
             <button
               key={pl.key}
@@ -343,7 +346,7 @@ export default function LibraryPage(props: Props) {
                     <ListVideo className="w-10 h-10 text-yt-sub opacity-20" />
                   </div>
                 )}
-                <div className="absolute inset-y-0 end-0 w-2/5 bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center text-white border-s border-white/10">
+                <div className="absolute inset-y-0 end-0 w-2/5 bg-black/70 flex flex-col items-center justify-center text-white border-s border-white/10">
                   <ListVideo className="w-5 h-5 mb-1" />
                   <span className="font-bold">{pl.count}</span>
                 </div>
@@ -365,7 +368,7 @@ export default function LibraryPage(props: Props) {
   if (normalized === "videos") {
     return (
       <div className="max-w-[1400px] mx-auto px-3 sm:px-6 pt-6">
-        <h1 className="font-display font-black text-2xl mb-6 flex items-center gap-3">
+        <h1 className="font-bold text-2xl mb-6 flex items-center gap-3">
           <meta.icon className="w-7 h-7" /> {meta.title}
         </h1>
         <EmptyState message={meta.empty} />
@@ -377,7 +380,7 @@ export default function LibraryPage(props: Props) {
   if (remoteKey) {
     return (
       <div className="max-w-[1600px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6">
-        <h1 className="font-display font-black text-2xl mb-6 flex items-center gap-3">
+        <h1 className="font-bold text-2xl mb-6 flex items-center gap-3">
           <meta.icon className="w-7 h-7" /> {meta.title}
         </h1>
         {remoteErr ? (
@@ -387,7 +390,7 @@ export default function LibraryPage(props: Props) {
         ) : remote.length === 0 ? (
           <EmptyState message={meta.empty} />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-4 gap-y-8">
+          <div className="yt-grid">
             {remote.map((v, i) => (
               <VideoCard key={v.url} {...cardProps(v, i)} />
             ))}
@@ -411,7 +414,7 @@ export default function LibraryPage(props: Props) {
       <div className="max-w-[1400px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6 flex flex-col lg:flex-row gap-6">
         <aside className="lg:w-80 shrink-0">
           <div
-            className="rounded-2xl p-5 text-white relative overflow-hidden"
+            className="rounded-xl p-5 text-white relative overflow-hidden"
             style={{
               background:
                 normalized === "liked"
@@ -421,7 +424,7 @@ export default function LibraryPage(props: Props) {
           >
             <div className="absolute inset-0 opacity-20 [background:radial-gradient(circle_at_top,white,transparent_60%)]" />
             <meta.icon className="w-9 h-9 mb-4" />
-            <h1 className="font-display font-black text-2xl leading-tight">{meta.title}</h1>
+            <h1 className="font-bold text-2xl leading-tight">{meta.title}</h1>
             <p className="text-sm text-white/80 mt-2">
               {list.length} {t("videosSavedOnDevice")}
             </p>
@@ -429,7 +432,7 @@ export default function LibraryPage(props: Props) {
               <button
                 onClick={() => list[0] && props.onOpen(list[0])}
                 disabled={!list.length}
-                className="flex-1 h-9 rounded-full bg-white text-black text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 active:scale-95 transition-transform"
+                className="flex h-9 flex-1 items-center justify-center gap-2 rounded-full bg-yt-text text-sm font-medium text-yt-bg transition-transform disabled:opacity-50"
               >
                 <PlayCircle className="w-4 h-4" /> {t("playAll")}
               </button>
@@ -484,7 +487,7 @@ export default function LibraryPage(props: Props) {
   return (
     <div className="max-w-[1600px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <h1 className="font-display font-black text-2xl flex items-center gap-3">
+        <h1 className="font-bold text-2xl flex items-center gap-3">
           <meta.icon className="w-7 h-7" /> {meta.title}
         </h1>
         {list.length > 0 && (
@@ -493,7 +496,7 @@ export default function LibraryPage(props: Props) {
               props.onClearHistory();
               props.notify(t("historyClearedToast"));
             }}
-            className="h-9 px-4 rounded-full bg-yt-surface hover:bg-yt-hover text-sm font-medium flex items-center gap-2"
+            className="yt-pill flex items-center gap-2"
           >
             <Trash2 className="w-4 h-4" /> {t("clearHistory")}
           </button>

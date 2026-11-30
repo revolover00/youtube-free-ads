@@ -5,7 +5,7 @@ import {
   ThumbsDown,
   MessageCircle,
   Share2,
-  MoreVertical,
+  Maximize2,
   Music2,
   Volume2,
   VolumeX,
@@ -24,9 +24,11 @@ interface Props {
   startIndex: number;
   onClose: () => void;
   notify: (m: string) => void;
+  /** Open the current short in the full watch page. */
+  onOpenWatch?: (v: PipedVideo) => void;
 }
 
-export default function ShortsViewer({ items, startIndex, onClose, notify }: Props) {
+export default function ShortsViewer({ items, startIndex, onClose, notify, onOpenWatch }: Props) {
   const { t } = useLanguage();
   const [active, setActive] = useState(startIndex);
   const [likes, setLikes] = useState<Record<string, boolean>>({});
@@ -61,7 +63,7 @@ export default function ShortsViewer({ items, startIndex, onClose, notify }: Pro
       <div className="h-14 shrink-0 flex items-center justify-between px-3 text-white">
         <div className="flex items-center gap-2">
           <ShortsIcon className="w-7 h-7 text-yt-red" />
-          <span className="font-display font-extrabold text-lg">{t("shorts")}</span>
+          <span className="font-bold text-lg">{t("shorts")}</span>
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -98,6 +100,7 @@ export default function ShortsViewer({ items, startIndex, onClose, notify }: Pro
               setLikes((p) => ({ ...p, [id]: !p[id] }));
             }}
             notify={notify}
+            onOpenWatch={onOpenWatch}
           />
         ))}
       </div>
@@ -121,6 +124,7 @@ function ShortItem({
   liked,
   onLike,
   notify,
+  onOpenWatch,
 }: {
   video: PipedVideo;
   active: boolean;
@@ -128,6 +132,7 @@ function ShortItem({
   liked: boolean;
   onLike: () => void;
   notify: (m: string) => void;
+  onOpenWatch?: (v: PipedVideo) => void;
 }) {
   const { t, lang } = useLanguage();
   const id = videoIdFromUrl(video.url);
@@ -169,7 +174,7 @@ function ShortItem({
             title={video.title}
           />
         ) : (
-          <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover" />
+          <img src={video.thumbnail} alt="" className="w-full h-full object-cover" />
         )}
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
 
@@ -212,11 +217,13 @@ function ShortItem({
             onClick={() => notify(t("linkCopied"))}
             label={t("share")}
           />
-          <RailBtn
-            icon={<MoreVertical className="w-6 h-6" />}
-            onClick={() => {}}
-            label={t("more")}
-          />
+          {onOpenWatch && (
+            <RailBtn
+              icon={<Maximize2 className="w-6 h-6" />}
+              onClick={() => onOpenWatch(video)}
+              label={t("watchFullVideo")}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -239,10 +246,8 @@ function RailBtn({
   return (
     <button onClick={onClick} className="flex flex-col items-center gap-1 group" aria-label={label}>
       <span
-        className={`w-12 h-12 rounded-full grid place-items-center transition-all group-active:scale-90 ${
-          active
-            ? "bg-white/20 text-yt-blue"
-            : "bg-black/40 backdrop-blur-sm hover:bg-black/60 text-white"
+        className={`w-12 h-12 rounded-full grid place-items-center transition-all group- ${
+          active ? "bg-white/20 text-yt-blue" : "bg-black/40 hover:bg-black/60 text-white"
         }`}
       >
         {icon}

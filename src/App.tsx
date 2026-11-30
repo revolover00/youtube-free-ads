@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { RefObject } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   useInfiniteQuery,
@@ -90,6 +99,7 @@ import {
   dismissVideo,
   dismissChannel,
   undoDismiss,
+  setMeta,
 } from "./lib/store";
 import { useAuth } from "./lib/AuthContext";
 import type {
@@ -129,24 +139,99 @@ const LIBRARY_KEYS: LibraryKey[] = [
   "Sports",
 ];
 
+/**
+ * Live column count of a CSS grid that uses `repeat(auto-fill, ...)`.
+ *
+ * The track count is decided by the browser, so it can only be read back off
+ * the computed style. Kept in sync with a ResizeObserver so the Shorts shelf
+ * stays on a row boundary while the window is being resized.
+ */
+function useGridColumns(ref: RefObject<HTMLDivElement | null>): number {
+  const [columns, setColumns] = useState(4);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => {
+      const tracks = getComputedStyle(el).gridTemplateColumns;
+      const n = tracks.split(" ").filter((t) => t.trim() !== "" && t !== "none").length;
+      if (n > 0) setColumns(n);
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+
+  return columns;
+}
+
 export default function App() {
   const { lang, t, isAr } = useLanguage();
   const { user } = useAuth();
   const routerNav = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const urlSearch = useRouterState({ select: (s) => s.location.search as Record<string, unknown> });
-  const urlVideoId = pathname === "/watch" ? String(urlSearch?.["v"] ?? "") : "";
+  const urlParams = useRouterState({ select: (s) => s.matches.at(-1)?.params ?? {} }) as Record<
+    string,
+    string | undefined
+  >;
 
-  const urlSearchQ = typeof urlSearch?.["q"] === "string" ? urlSearch["q"] : undefined;
-  const urlSearchId = typeof urlSearch?.["id"] === "string" ? urlSearch["id"] : undefined;
-  const urlSearchK = typeof urlSearch?.["k"] === "string" ? urlSearch["k"] : undefined;
-  const urlSearchV = typeof urlSearch?.["v"] === "string" ? urlSearch["v"] : undefined;
+  /*
+   * YouTube's URL contract. The app originally invented its own scheme
+   * (/search?q=, /channel?id=, /subscriptions, /shorts), which meant any real
+   * YouTube link with the domain swapped 404'd. We now serve YouTube's paths
+   * and keep the originals working as aliases.
+   */
+  const urlVideoId =
+    pathname === "/watch" || pathname.startsWith("/shorts/")
+      ? String(urlParams["id"] ?? urlSearch?.["v"] ?? "")
+      : "";
+
+  const str = (v: unknown): string | undefined => (typeof v === "string" && v ? v : undefined);
+  // /results?search_query= is YouTube's; /search?q= is ours.
+  const urlSearchQ = str(urlSearch?.["search_query"]) ?? str(urlSearch?.["q"]);
+  // /channel/UC... and /@handle are YouTube's; /channel?id= is ours.
+  const urlSearchId =
+    str(urlParams["id"]) ??
+    (str(urlParams["handle"]) ? `@${str(urlParams["handle"])}` : undefined) ??
+    str(urlSearch?.["id"]);
+  const urlSearchK = str(urlSearch?.["k"]);
+  const urlSearchV = str(urlSearch?.["v"]);
+  // /playlist?list= is YouTube's; ?id= is ours.
+  const urlPlaylistId = str(urlSearch?.["list"]) ?? str(urlSearch?.["id"]);
+  // /feed/subscriptions, /feed/you, /feed/history, /feed/playlists
+  const urlFeedName = pathname.startsWith("/feed/") ? str(urlParams["name"]) : undefined;
+  const isHandlePath = pathname.startsWith("/@");
 
   const { route } = useAppStore();
   const setRoute = appStore.setRoute;
 
   const [mainDragY, setMainDragY] = useState(0);
   const [expanded, setExpanded] = useState(true);
+
+  /*
+   * The guide is only pinned open on a wide desktop. Below that the
+   * reference falls back to the 72px mini guide and gives the width back to
+   * the grid — without this the 240px guide stays pinned at 768px and the
+   * feed is squeezed down to a single column.
+   *
+   * Only act when the breakpoint is actually crossed, so that a manual
+   * collapse is not undone by any stray resize event.
+   */
+  useEffect(() => {
+    const PIN_GUIDE_AT = 1313;
+    let wide: boolean | null = null;
+    const apply = () => {
+      const next = window.innerWidth >= PIN_GUIDE_AT;
+      if (next === wide) return;
+      wide = next;
+      setExpanded(next);
+    };
+    apply();
+    window.addEventListener("resize", apply);
+    return () => window.removeEventListener("resize", apply);
+  }, []);
   const [drawer, setDrawer] = useState(false);
   const [activeNav, setActiveNav] = useState("home");
   const [chip, setChip] = useState("All");
@@ -301,7 +386,7 @@ export default function App() {
 
   // URL Sync and Page Title management
   useEffect(() => {
-    const brand = "youtubiy";
+    const brand = "VidTube";
     let title = brand;
 
     if (route.type === "watch" && route.video.title) {
@@ -323,27 +408,32 @@ export default function App() {
 
   // Initial URL -> State sync
   useEffect(() => {
-    if (pathname === "/watch" && urlVideoId) {
+    if ((pathname === "/watch" || pathname.startsWith("/shorts/")) && urlVideoId) {
       // Handled by the other useEffect
-    } else if (pathname === "/subscriptions") {
+    } else if (pathname === "/subscriptions" || urlFeedName === "subscriptions") {
       if (route.type !== "subs") setRoute({ type: "subs" });
-    } else if (pathname === "/library") {
-      if (urlSearchK && (route.type !== "library" || route.key !== urlSearchK))
-        setRoute({ type: "library", key: urlSearchK as LibraryKey });
-    } else if (pathname === "/shorts") {
+    } else if (pathname === "/library" || urlFeedName === "you") {
+      const key = urlSearchK ?? (urlFeedName === "you" ? "Library" : undefined);
+      if (key && (route.type !== "library" || route.key !== key))
+        setRoute({ type: "library", key: key as LibraryKey });
+    } else if (urlFeedName === "history" || urlFeedName === "playlists") {
+      const key = urlFeedName === "history" ? "History" : "Playlists";
+      if (route.type !== "library" || route.key !== key)
+        setRoute({ type: "library", key: key as LibraryKey });
+    } else if (pathname === "/shorts" || urlFeedName === "trending") {
       if (route.type !== "home") setRoute({ type: "home" });
       requestAnimationFrame(() =>
         document.getElementById("shorts-shelf")?.scrollIntoView({ behavior: "smooth" }),
       );
     } else if (pathname === "/") {
       if (route.type !== "home") setRoute({ type: "home" });
-    } else if (pathname === "/channel") {
+    } else if (pathname === "/channel" || pathname.startsWith("/channel/") || isHandlePath) {
       if (urlSearchId && (route.type !== "channel" || route.id !== urlSearchId))
         setRoute({ type: "channel", id: urlSearchId });
     } else if (pathname === "/playlist") {
-      if (urlSearchId && (route.type !== "playlist" || route.id !== urlSearchId))
-        setRoute({ type: "playlist", id: urlSearchId });
-    } else if (pathname === "/search") {
+      if (urlPlaylistId && (route.type !== "playlist" || route.id !== urlPlaylistId))
+        setRoute({ type: "playlist", id: urlPlaylistId });
+    } else if (pathname === "/search" || pathname === "/results") {
       if (urlSearchQ && urlSearchQ !== searchQ) setSearchQ(urlSearchQ);
       if (route.type !== "home") setRoute({ type: "home" });
     } else if (pathname === "/policies") {
@@ -355,6 +445,9 @@ export default function App() {
     urlSearchId,
     urlSearchK,
     urlSearchQ,
+    urlPlaylistId,
+    urlFeedName,
+    isHandlePath,
     setRoute,
     setSearchQ,
     route,
@@ -764,7 +857,7 @@ export default function App() {
         const prev: string[] = JSON.parse(localStorage.getItem("yt.searches") || "[]");
         const next = [q.trim(), ...prev.filter((x) => x !== q.trim())].slice(0, 50);
         localStorage.setItem("yt.searches", JSON.stringify(next));
-        void routerNav({ to: "/search", search: { q: q.trim() } });
+        void routerNav({ to: "/results", search: { search_query: q.trim() } });
       } else {
         if (pathname !== "/") void routerNav({ to: "/" });
       }
@@ -830,6 +923,8 @@ export default function App() {
     fromQueue: boolean;
   } | null>(null);
   const countdownTimerRef = useRef<number | null>(null);
+
+  const feedGridRef = useRef<HTMLDivElement>(null);
 
   const shortsItems = useMemo(
     () => (feed || []).filter((v) => isShortsVideo(v)).slice(0, 10),
@@ -1004,6 +1099,7 @@ export default function App() {
         appStore.setMiniplayer({ video: r.video, time });
         return { type: "home" };
       });
+      return undefined;
     }
   }, [urlVideoId, setRoute]);
 
@@ -1012,7 +1108,7 @@ export default function App() {
     if (!id) return;
     setRoute({ type: "channel", id });
     setActiveNav("");
-    void routerNav({ to: "/channel", search: { id } });
+    void routerNav({ to: "/channel/$id", params: { id } });
     window.scrollTo({ top: 0 });
   };
 
@@ -1020,7 +1116,7 @@ export default function App() {
     if (!id) return;
     setRoute({ type: "playlist", id });
     setActiveNav("");
-    void routerNav({ to: "/playlist", search: { id } });
+    void routerNav({ to: "/playlist", search: { list: id } });
     window.scrollTo({ top: 0 });
   };
 
@@ -1098,7 +1194,7 @@ export default function App() {
       }
     } else if (label === "subscriptions" || label === t("subscriptions")) {
       setSearchQ("");
-      void routerNav({ to: "/subscriptions" });
+      void routerNav({ to: "/feed/$name", params: { name: "subscriptions" } });
       setRoute({ type: "subs" });
       window.scrollTo({ top: 0 });
     } else if (
@@ -1291,8 +1387,11 @@ export default function App() {
     };
   };
 
-  const first = filteredVideos.slice(0, 4);
-  const rest = filteredVideos.slice(4);
+  // YouTube drops the Shorts shelf in after a complete row of videos. The
+  // column count comes from `auto-fill`, so it has to be measured instead of
+  // assumed; a hardcoded 4 only lined up on a 4-column viewport.
+  const feedColumns = useGridColumns(feedGridRef);
+  const shortsShelfIndex = Math.min(feedColumns, filteredVideos.length);
 
   // Search filter chips definition requested by the user:
   // "All", "Shorts", "Unwatched", "Watched", "Videos", "Recently uploaded", "Live"
@@ -1504,6 +1603,10 @@ export default function App() {
             onToggleSub={doToggleSub}
             onDismiss={(id) => setHidden((h) => [...h, id])}
             onOpenShort={(items, index) => setShorts({ items, index })}
+            onAddToPlaylist={(v) => {
+              setPlaylistTargetVideo(v);
+              setPlaylistDialogOpen(true);
+            }}
           />
         )}
 
@@ -1516,7 +1619,7 @@ export default function App() {
             onDismiss={(id) => setHidden((h) => [...h, id])}
             isSaved={(id) => watchLater.includes(id)}
             onSaveLater={toggleLater}
-            onAddToPlaylist={(v) => {
+            onAddToPlaylist={(v: PipedVideo) => {
               setPlaylistTargetVideo(v);
               setPlaylistDialogOpen(true);
             }}
@@ -1597,7 +1700,7 @@ export default function App() {
                 </p>
                 <button
                   onClick={() => setImportModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-semibold transition-all shadow-lg shadow-red-600/20"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-all shadow-lg shadow-red-600/20"
                 >
                   <span>
                     {isAr
@@ -1631,7 +1734,7 @@ export default function App() {
 
                 {/* Search Playlists Results */}
                 {showPlaylistsInSearch && playlists.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-4 gap-y-8 mb-8 mt-2">
+                  <div className="yt-grid mb-8 mt-2">
                     {playlists.map((p, i) => (
                       <PlaylistCard
                         key={p.id}
@@ -1652,20 +1755,26 @@ export default function App() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-4 gap-y-8 mt-2">
-                  {first.map((v, i) => (
-                    <VideoCard key={v.url} {...cardProps(v, i)} />
-                  ))}
-                </div>
-                {showShorts && (
-                  <ShortsShelf
-                    items={shortsItems}
-                    onOpen={(i) => setShorts({ items: shortsItems, index: i })}
-                  />
-                )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-4 gap-y-8">
-                  {rest.map((v, i) => (
-                    <VideoCard key={v.url} {...cardProps(v, i + 4)} />
+                {/*
+                  One single grid for the whole feed. Rendering the pre-shelf
+                  and post-shelf videos as two separate grids used to restart
+                  auto-placement, so a 4-item first batch left a hole in every
+                  layout that is not exactly 4 columns wide (at 1920px/5 cols
+                  the first row showed 4 cards and one empty cell). The shelf
+                  is now a full-width child, and the split index is a whole
+                  number of rows, so the rhythm never breaks.
+                */}
+                <div ref={feedGridRef} className="yt-grid mt-2">
+                  {filteredVideos.map((v, i) => (
+                    <Fragment key={v.url}>
+                      {showShorts && i === shortsShelfIndex && (
+                        <ShortsShelf
+                          items={shortsItems}
+                          onOpen={(i2) => setShorts({ items: shortsItems, index: i2 })}
+                        />
+                      )}
+                      <VideoCard {...cardProps(v, i)} />
+                    </Fragment>
                   ))}
                 </div>
 
@@ -1695,7 +1804,7 @@ export default function App() {
 
       {/* mobile bottom nav */}
       {!inWatch && (
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-yt-bg/95 backdrop-blur border-t border-yt-border flex items-stretch h-14 pb-[env(safe-area-inset-bottom)]">
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-yt-bg border-t border-yt-border flex items-stretch h-14 pb-[env(safe-area-inset-bottom)]">
           <BottomItem
             icon={<Home className="w-6 h-6" />}
             label={t("home")}
@@ -1712,7 +1821,7 @@ export default function App() {
             className="flex-1 grid place-items-center"
             aria-label={t("create")}
           >
-            <span className="w-11 h-8 rounded-xl bg-yt-surface hover:bg-yt-hover active:scale-90 transition-all grid place-items-center">
+            <span className="w-11 h-8 rounded-xl bg-yt-surface hover:bg-yt-hover transition-all grid place-items-center">
               <Plus className="w-6 h-6" />
             </span>
           </button>
@@ -1735,9 +1844,9 @@ export default function App() {
       {createOpen && (
         <div className="fixed inset-0 z-[60] flex items-end md:items-center md:justify-center">
           <div className="absolute inset-0 bg-black/60" onClick={() => setCreateOpen(false)} />
-          <div className="dropdown-in relative w-full md:w-80 bg-yt-raised rounded-t-2xl md:rounded-2xl border border-yt-border p-3 pb-6 md:pb-3">
+          <div className="dropdown-in relative w-full md:w-80 bg-yt-raised rounded-t-2xl md:rounded-xl border border-yt-border p-3 pb-6 md:pb-3">
             <div className="flex items-center justify-between px-2 py-2">
-              <span className="font-display font-bold">{t("create")}</span>
+              <span className="font-bold">{t("create")}</span>
               <button
                 onClick={() => setCreateOpen(false)}
                 className="w-9 h-9 rounded-full hover:bg-yt-surface grid place-items-center"
@@ -1817,9 +1926,10 @@ export default function App() {
       {shorts && (
         <ShortsViewer
           items={shorts.items}
-          initialIndex={shorts.index}
+          startIndex={shorts.index}
           onClose={() => setShorts(null)}
-          onOpenWatch={(v) => openVideo(v, true)}
+          onOpenWatch={(v: PipedVideo) => openVideo(v, true)}
+          notify={notify}
         />
       )}
 
@@ -1876,20 +1986,20 @@ export default function App() {
           />
 
           {autoplayCountdown && (
-            <div className="absolute inset-0 z-40 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-4 text-white text-center animate-in fade-in duration-200 select-none">
+            <div className="absolute inset-0 z-40 bg-black/85 flex flex-col items-center justify-center p-4 text-white text-center animate-in fade-in duration-200 select-none">
               <div className="text-xs font-bold uppercase tracking-wider text-yt-sub mb-1">
                 {isAr ? "الفيديو التالي خلال" : "Up Next in"}
               </div>
               <div className="text-4xl font-extrabold text-yt-blue font-mono mb-3">
                 {autoplayCountdown.secondsLeft}
               </div>
-              <div className="flex items-center gap-3 max-w-sm w-full bg-yt-surface/80 p-2.5 rounded-xl border border-yt-border/50 text-start mb-4 shadow-lg">
+              <div className="flex items-center gap-3 max-w-sm w-full bg-yt-surface p-2.5 rounded-xl border border-yt-border/50 text-start mb-4 shadow-lg">
                 <img
                   src={
                     autoplayCountdown.nextVideo.thumbnail ||
                     `https://i.ytimg.com/vi/${videoIdFromUrl(autoplayCountdown.nextVideo.url)}/mqdefault.jpg`
                   }
-                  alt={autoplayCountdown.nextVideo.title}
+                  alt=""
                   className="w-20 aspect-video rounded object-cover shrink-0"
                 />
                 <div className="min-w-0 flex-1">
@@ -1904,13 +2014,13 @@ export default function App() {
               <div className="flex items-center gap-3">
                 <button
                   onClick={cancelAutoplay}
-                  className="px-4 py-2 rounded-full bg-yt-surface hover:bg-yt-hover text-xs font-bold transition-all active:scale-95 cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-yt-surface hover:bg-yt-hover text-xs font-bold transition-all cursor-pointer"
                 >
                   {isAr ? "إلغاء" : "Cancel"}
                 </button>
                 <button
                   onClick={playAutoplayNow}
-                  className="px-5 py-2 rounded-full bg-yt-blue text-black hover:bg-opacity-90 text-xs font-bold transition-all active:scale-95 flex items-center gap-1.5 shadow-lg shadow-yt-blue/20 cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-yt-blue text-black hover:bg-opacity-90 text-xs font-bold transition-all flex items-center gap-1.5 shadow-lg shadow-yt-blue/20 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>{isAr ? "تشغيل الآن" : "Play now"}</span>
@@ -1923,7 +2033,7 @@ export default function App() {
 
       {/* Floating Notification Toast */}
       {toast && (
-        <div className="fixed bottom-16 md:bottom-6 start-1/2 -translate-x-1/2 z-[70] bg-yt-raised border border-yt-border px-5 py-2.5 rounded-full shadow-2xl shadow-black text-sm font-medium flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-16 md:bottom-6 start-1/2 -translate-x-1/2 z-[70] bg-yt-raised border border-yt-border px-5 py-2.5 rounded-full shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black text-sm font-medium flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
           <span>{typeof toast === "string" ? toast : toast.message}</span>
           {typeof toast !== "string" && toast.actionLabel && toast.onAction && (
             <button
@@ -1953,7 +2063,12 @@ export default function App() {
       />
 
       {/* Debug Panel */}
-      <DebugPanel />
+      {/*
+        Developer tool. It renders a floating button with an unread badge over
+        the bottom-right of every page, which is not something YouTube has and
+        not something a visitor should ever see. Dev builds only.
+      */}
+      {import.meta.env.DEV && <DebugPanel />}
     </div>
   );
 }
@@ -1973,7 +2088,7 @@ function BottomItem({
     <button
       onClick={onClick}
       className={`flex-1 flex flex-col items-center justify-center gap-1 text-[10px] transition-colors ${
-        active ? "text-white font-bold" : "text-yt-sub"
+        active ? "font-medium text-yt-text" : "text-yt-sub"
       }`}
     >
       {icon}

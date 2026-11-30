@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getStreams } from "../lib/api";
-import { useAppStore } from "../lib/appStore";
+import { appStore, useAppStore } from "../lib/appStore";
 import {
   Clock,
   Share2,
@@ -104,22 +104,16 @@ export function ChipsBar({
     : defaultChips;
 
   return (
-    <div className="sticky top-14 z-40 bg-yt-bg/95 backdrop-blur-sm py-3 -mx-1 px-1">
-      <div className="flex gap-2.5 overflow-x-auto no-scrollbar px-1 items-center">
+    <div className="sticky top-14 z-40 bg-yt-bg py-3">
+      <div className="flex gap-3 overflow-x-auto no-scrollbar items-center">
         {onOpenAIAlgorithm && (
           <button
             onClick={onOpenAIAlgorithm}
-            className={`shrink-0 h-8 px-3 rounded-lg text-xs font-bold transition-all duration-200 active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-sm ${
-              isAIActive
-                ? "bg-gradient-to-r from-purple-600 to-red-600 hover:from-purple-500 hover:to-red-500 text-white shadow-purple-900/30"
-                : "bg-purple-600/15 text-purple-300 border border-purple-500/30 hover:bg-purple-600/25"
-            }`}
+            className="yt-chip flex items-center gap-1.5"
+            data-selected={isAIActive ? "true" : "false"}
           >
-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
-            <span>{isAr ? "خوارزمية الذكاء الاصطناعي" : "AI Algorithm"}</span>
-            {isAIActive && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0" />
-            )}
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>{isAr ? "خوارزمية الذكاء" : "AI feed"}</span>
           </button>
         )}
 
@@ -129,11 +123,8 @@ export function ChipsBar({
             <button
               key={c.id}
               onClick={() => onChange(c.id)}
-              className={`shrink-0 h-8 px-3.5 rounded-lg text-sm font-medium transition-all duration-200 active:scale-95 whitespace-nowrap ${
-                isSelected
-                  ? "bg-yt-text text-yt-bg font-bold shadow"
-                  : "bg-yt-surface text-yt-text hover:bg-yt-hover"
-              }`}
+              className="yt-chip"
+              data-selected={isSelected ? "true" : "false"}
             >
               {c.label}
             </button>
@@ -259,7 +250,7 @@ function CardMenu({
           align="end"
           side="bottom"
           sideOffset={6}
-          className="z-[999] w-56 rounded-xl bg-yt-raised border border-yt-border py-1.5 shadow-2xl shadow-black/80 text-yt-text backdrop-blur-none animate-in fade-in zoom-in-95 duration-150"
+          className="z-[999] w-56 rounded-xl bg-yt-raised border border-yt-border py-1.5 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/80 text-yt-text backdrop-blur-none animate-in fade-in zoom-in-95 duration-150"
           onClick={(e) => e.stopPropagation()}
         >
           {items.map((it) => (
@@ -270,7 +261,7 @@ function CardMenu({
               className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg cursor-pointer text-sm outline-none transition-colors select-none ${
                 it.danger
                   ? "text-red-400 hover:text-red-300 hover:bg-yt-surface focus:bg-yt-surface focus:text-red-300"
-                  : "text-yt-text hover:text-white hover:bg-yt-surface focus:bg-yt-surface focus:text-white"
+                  : "text-yt-text hover:bg-yt-surface hover:text-yt-text focus:bg-yt-surface focus:text-yt-text"
               }`}
             >
               <it.icon className="w-4 h-4 shrink-0" />
@@ -304,9 +295,9 @@ export function VideoCard({
   notify: (m: string) => void;
   onChannel?: (channelId: string, name: string) => void;
   onSaveLater?: () => void;
-  onAddToPlaylist?: () => void;
+  onAddToPlaylist?: (v: PipedVideo) => void;
   saved?: boolean;
-  layout?: "grid" | "list";
+  layout?: "grid" | "list" | "compact";
 }) {
   const { lang, t } = useLanguage();
   const id = videoIdFromUrl(video.url);
@@ -356,7 +347,7 @@ export function VideoCard({
       saved={!!saved}
       videoUrl={video.url}
       onSaveLater={() => onSaveLater?.()}
-      onAddToPlaylist={() => onAddToPlaylist?.()}
+      onAddToPlaylist={() => onAddToPlaylist?.(video)}
       onDismiss={() => {
         onDismiss?.(id);
       }}
@@ -380,30 +371,35 @@ export function VideoCard({
     : undefined;
 
   const thumb = (
-    <div className="relative aspect-video rounded-xl overflow-hidden bg-yt-raised transition-all duration-300 ease-out group-hover:scale-[1.02] group-hover:shadow-lg group-hover:shadow-black/25">
+    <div className="yt-thumb aspect-video">
       <img
         src={thumbSrc}
         srcSet={srcSet}
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-        alt={video.title}
+        /*
+          Decorative: the title is rendered as text right below this image, so
+          a duplicate alt would be announced twice and a failed load would
+          paint the whole title across the thumbnail.
+        */
+        alt=""
         loading={index < 4 ? "eager" : "lazy"}
         fetchPriority={index < 4 ? "high" : "low"}
         decoding="async"
         referrerPolicy="no-referrer"
-        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+        className="w-full h-full object-cover"
       />
       {isLive ? (
-        <span className="absolute bottom-1.5 end-1.5 bg-yt-red text-white text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded flex items-center gap-1.5 shadow-md z-10">
+        <span className="yt-badge-time flex items-center gap-1.5 !bg-yt-red">
           <span className="w-2 h-2 rounded-full bg-white live-dot" />
           <span>{lang === "ar" ? "مباشر" : "LIVE"}</span>
         </span>
       ) : isShort ? (
-        <span className="absolute bottom-1.5 end-1.5 bg-black/85 text-white text-[11px] sm:text-xs font-semibold px-1.5 py-0.5 rounded flex items-center gap-1 z-10">
+        <span className="yt-badge-time flex items-center gap-1">
           <ShortsIcon className="w-3.5 h-3.5 text-yt-red" />
           <span>{durationStr || (lang === "ar" ? "شورتس" : "Shorts")}</span>
         </span>
       ) : durationStr ? (
-        <span className="absolute bottom-1.5 end-1.5 text-white text-xs font-semibold px-1.5 py-0.5 rounded bg-black/80 z-10">
+        <span className="yt-badge-time">
           {pct >= 2 && pct < 90 && remainingStr ? (
             <>
               <span className="group-hover:hidden">{durationStr}</span>
@@ -417,17 +413,17 @@ export function VideoCard({
         </span>
       ) : null}
       {isWatched && (
-        <span className="absolute top-2 start-2 bg-black/80 text-white text-[11px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 z-10">
+        <span className="absolute top-2 start-2 z-10 rounded bg-black/60 px-1 py-[3px] text-[12px] font-medium leading-3 text-white">
           {lang === "ar" ? "تمت المشاهدة" : "Watched"}
         </span>
       )}
       {saved && (
-        <span className="absolute top-2 end-2 bg-black/75 text-white text-[11px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 z-10">
+        <span className="absolute top-2 end-2 z-10 flex items-center gap-1 rounded bg-black/60 px-1 py-[3px] text-[12px] font-medium leading-3 text-white">
           <Clock className="w-3 h-3" /> {lang === "ar" ? "محفوظ" : "Saved"}
         </span>
       )}
       {pct >= 2 && (
-        <div className="absolute bottom-0 inset-x-0 h-[3px] bg-white/30 z-10">
+        <div className="absolute bottom-0 inset-x-0 h-1 bg-white/30 z-10">
           <div
             className="h-full bg-yt-red transition-all duration-300"
             style={{ width: `${pct}%` }}
@@ -437,29 +433,67 @@ export function VideoCard({
     </div>
   );
 
+  // YouTube's "compact" renderer — the one in the watch page's right rail.
+  // It is a genuinely different component from the wide list row: a fixed
+  // 168px thumbnail, 14px title and 12px metadata, and no channel avatar.
+  // The wide `list` layout cannot stand in for it, because its `sm:w-64`
+  // thumbnail is a *viewport* breakpoint and so stayed 256px wide inside the
+  // 402px rail, starving the title column down to ~130px.
+  if (layout === "compact") {
+    return (
+      <article
+        ref={cardRef}
+        onMouseEnter={handlePrefetch}
+        className="rise group flex cursor-pointer gap-2"
+        style={{ contentVisibility: "auto", containIntrinsicSize: "0 94px" }}
+        onClick={() => onOpen(video)}
+      >
+        <div className="w-[168px] shrink-0">{thumb}</div>
+        <div className="min-w-0 flex-1">
+          <h3
+            className={`line-clamp-2 text-sm font-medium leading-5 ${
+              isWatched ? "opacity-60" : ""
+            }`}
+          >
+            {video.title}
+          </h3>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onChannel?.(video.uploaderUrl || "", video.uploaderName);
+            }}
+            className="mt-1 flex max-w-full items-center gap-1 text-xs leading-[18px] text-yt-sub hover:text-yt-text"
+          >
+            <span className="truncate">{video.uploaderName}</span>
+            {video.uploaderVerified && <BadgeCheck className="h-3 w-3 shrink-0 text-yt-sub" />}
+          </button>
+          <div className="text-xs leading-[18px] text-yt-sub">
+            {fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")} · `}
+            {timeAgo(video.uploaded, video.uploadedDate, lang)}
+          </div>
+        </div>
+        <div className="self-start">{menu}</div>
+      </article>
+    );
+  }
+
   if (layout === "list") {
     return (
       <article
         ref={cardRef}
         onMouseEnter={handlePrefetch}
         className="rise group cursor-pointer flex gap-3 sm:gap-4"
-        style={{
-          contentVisibility: "auto",
-          containIntrinsicSize: "0 140px",
-          ...(index < 12 ? { animationDelay: `${index * 40}ms` } : {}),
-        }}
+        style={{ contentVisibility: "auto", containIntrinsicSize: "0 140px" }}
         onClick={() => onOpen(video)}
       >
         <div className="w-40 sm:w-64 shrink-0">{thumb}</div>
         <div className="flex-1 min-w-0 py-0.5">
           <h3
-            className={`text-[15px] sm:text-lg font-medium leading-snug line-clamp-2 ${
-              isWatched ? "opacity-60" : ""
-            }`}
+            className={`yt-title sm:text-[18px] sm:leading-[26px] ${isWatched ? "opacity-60" : ""}`}
           >
             {video.title}
           </h3>
-          <div className="text-[13px] text-yt-sub mt-1">
+          <div className="yt-meta mt-1">
             {fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")} · `}
             {timeAgo(video.uploaded, video.uploadedDate, lang)}
           </div>
@@ -468,7 +502,7 @@ export function VideoCard({
               e.stopPropagation();
               onChannel?.(video.uploaderUrl || "", video.uploaderName);
             }}
-            className="mt-2 flex items-center gap-2 text-[13px] text-yt-sub hover:text-yt-text"
+            className="yt-meta mt-2 flex items-center gap-2 hover:text-yt-text"
           >
             <Avatar
               src={video.uploaderAvatar}
@@ -489,11 +523,7 @@ export function VideoCard({
       ref={cardRef}
       onMouseEnter={handlePrefetch}
       className="rise group cursor-pointer"
-      style={{
-        contentVisibility: "auto",
-        containIntrinsicSize: "0 300px",
-        ...(index < 12 ? { animationDelay: `${index * 50}ms` } : {}),
-      }}
+      style={{ contentVisibility: "auto", containIntrinsicSize: "0 300px" }}
       onClick={() => onOpen(video)}
     >
       {thumb}
@@ -503,30 +533,24 @@ export function VideoCard({
             e.stopPropagation();
             onChannel?.(video.uploaderUrl || "", video.uploaderName);
           }}
-          className="mt-0.5 transition-transform hover:scale-105 shrink-0"
+          className="shrink-0"
           aria-label={video.uploaderName}
         >
           <Avatar src={video.uploaderAvatar} name={video.uploaderName} />
         </button>
         <div className="flex-1 min-w-0">
-          <h3
-            className={`text-[15px] font-medium leading-snug line-clamp-2 text-yt-text group-hover:text-white ${
-              isWatched ? "opacity-60" : ""
-            }`}
-          >
-            {video.title}
-          </h3>
+          <h3 className={`yt-title ${isWatched ? "opacity-60" : ""}`}>{video.title}</h3>
           <button
             onClick={(e) => {
               e.stopPropagation();
               onChannel?.(video.uploaderUrl || "", video.uploaderName);
             }}
-            className="mt-1 text-[13px] text-yt-sub flex items-center gap-1 hover:text-yt-text truncate"
+            className="yt-meta mt-1 flex max-w-full items-center gap-1 truncate hover:text-yt-text"
           >
             <span className="truncate">{video.uploaderName}</span>
             {video.uploaderVerified && <BadgeCheck className="w-3.5 h-3.5 shrink-0 text-yt-sub" />}
           </button>
-          <div className="text-[13px] text-yt-sub">
+          <div className="yt-meta">
             {fmtViews(video.views, lang) && (
               <>
                 {fmtViews(video.views, lang)} {t("views")} ·{" "}
@@ -589,7 +613,7 @@ export function ChannelResultCard({
           e.stopPropagation();
           onToggleSub();
         }}
-        className={`h-9 px-4 rounded-full text-sm font-bold shrink-0 active:scale-95 transition-all ${
+        className={`h-9 px-4 rounded-full text-sm font-bold shrink-0 transition-all ${
           subscribed
             ? "bg-yt-surface text-yt-text hover:bg-yt-hover"
             : "bg-yt-text text-yt-bg hover:bg-white/85"
@@ -618,28 +642,26 @@ export function PlaylistCard({
       style={{ animationDelay: `${Math.min(index, 11) * 50}ms` }}
       onClick={() => onOpen(playlist)}
     >
-      <div className="relative aspect-video rounded-xl overflow-hidden bg-yt-raised">
+      <div className="yt-thumb aspect-video">
         {playlist.thumbnail ? (
           <img
             src={playlist.thumbnail}
-            alt={playlist.title}
+            alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+            className="w-full h-full object-cover"
           />
         ) : (
           <div className="w-full h-full bg-yt-surface" />
         )}
-        <div className="absolute inset-y-0 end-0 w-2/5 bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center text-white">
+        <div className="absolute inset-y-0 end-0 w-2/5 bg-black/70 flex flex-col items-center justify-center text-white">
           <ListVideo className="w-5 h-5 mb-1" />
           <span className="font-bold text-sm">{playlist.videoCount || ""}</span>
           <span className="text-[11px]">{lang === "ar" ? "فيديو" : "videos"}</span>
         </div>
       </div>
-      <h3 className="text-[15px] font-medium leading-snug line-clamp-2 mt-3 text-yt-text group-hover:text-white">
-        {playlist.title}
-      </h3>
-      <p className="text-[13px] text-yt-sub mt-1">
+      <h3 className="yt-title mt-3">{playlist.title}</h3>
+      <p className="yt-meta mt-1">
         {playlist.uploaderName || (lang === "ar" ? "قائمة تشغيل" : "Playlist")}
       </p>
     </article>
@@ -657,10 +679,14 @@ export function ShortsShelf({
   if (!items.length) return null;
 
   return (
-    <section id="shorts-shelf" className="rise my-8 py-4 border-y border-yt-border">
+    <section
+      id="shorts-shelf"
+      /* Full-width child of the feed grid, so it breaks the row cleanly. */
+      className="rise col-span-full my-2 py-4 border-y border-yt-border"
+    >
       <div className="flex items-center gap-2.5 mb-4 px-0.5">
         <ShortsIcon className="w-7 h-7 text-yt-red" />
-        <h2 className="font-display font-extrabold text-xl">{t("shorts")}</h2>
+        <h2 className="font-bold text-xl">{t("shorts")}</h2>
       </div>
       <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x pb-1">
         {items.map((s, i) => (
@@ -669,10 +695,10 @@ export function ShortsShelf({
             onClick={() => onOpen(i)}
             className="group shrink-0 w-[168px] sm:w-[190px] snap-start text-start"
           >
-            <div className="relative aspect-[9/16] rounded-xl overflow-hidden bg-yt-raised">
+            <div className="yt-thumb aspect-[9/16]">
               <img
                 src={s.thumbnail}
-                alt={s.title}
+                alt=""
                 loading="lazy"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -696,9 +722,9 @@ export function ShortsShelf({
 
 export function SkeletonGrid({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-4 gap-y-8 mt-2">
+    <div className="yt-grid mt-2">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="animate-pulse" style={{ animationDelay: `${i * 60}ms` }}>
+        <div key={i} className="animate-pulse">
           <div className="aspect-video rounded-xl bg-yt-surface" />
           <div className="flex gap-3 mt-3">
             <div className="w-9 h-9 rounded-full bg-yt-surface shrink-0" />
@@ -721,11 +747,15 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry: ()
       <div className="w-20 h-20 rounded-full bg-yt-surface grid place-items-center mb-5">
         <AlertTriangle className="w-9 h-9 text-red-400" />
       </div>
-      <h3 className="font-display font-bold text-lg">{t("loadError")}</h3>
-      <p className="text-yt-sub text-sm mt-1 max-w-sm">{message || t("loadError")}</p>
+      <h3 className="text-lg font-medium">{t("loadError")}</h3>
+      {/* Only show the detail line when it actually says something new —
+          falling back to t("loadError") printed the heading twice. */}
+      {message && message !== t("loadError") && (
+        <p className="mt-1 max-w-sm text-sm text-yt-sub">{message}</p>
+      )}
       <button
         onClick={onRetry}
-        className="mt-5 h-10 px-6 rounded-full bg-yt-text text-yt-bg font-bold text-sm flex items-center gap-2 hover:bg-white/85 active:scale-95 transition-all"
+        className="mt-5 flex h-10 items-center gap-2 rounded-full bg-yt-text px-6 text-sm font-medium text-yt-bg hover:bg-white/85"
       >
         <RefreshCw className="w-4 h-4" /> {t("retry")}
       </button>
@@ -749,7 +779,7 @@ export function EmptyState({ message }: { message?: string }) {
           <path d="m20 20-3.5-3.5" strokeLinecap="round" />
         </svg>
       </div>
-      <h3 className="font-display font-bold text-lg">{t("noResults")}</h3>
+      <h3 className="font-bold text-lg">{t("noResults")}</h3>
       <p className="text-yt-sub text-sm mt-1 max-w-xs">{message || t("noResultsSuggestion")}</p>
     </div>
   );

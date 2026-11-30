@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   X,
   Globe,
@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useLanguage, type Language } from "../lib/i18n";
+import { setTheme, storedChoice, type ThemeChoice } from "../lib/theme";
 import { clearHistory, setBackgroundPlay as persistBackgroundPlay } from "../lib/store";
 import { useAppStore, appStore } from "../lib/appStore";
 import { usePWA } from "../lib/usePWA";
@@ -34,6 +35,12 @@ export default function SettingsDialog({
 }: Props) {
   const { lang, setLang, t, dir, isAr } = useLanguage();
   const [confirmClear, setConfirmClear] = useState(false);
+  // Read once on mount rather than during render: localStorage is not
+  // available on the server and reading it in render desyncs hydration.
+  const [themeChoice, setThemeChoice] = useState<ThemeChoice>("device");
+  useEffect(() => {
+    setThemeChoice(storedChoice());
+  }, []);
   const { backgroundPlay, autoplayNext } = useAppStore();
   const { isInstallable, isInstalled, isIOS, install } = usePWA();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
@@ -69,14 +76,14 @@ export default function SettingsDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 animate-in fade-in duration-150">
       <div
-        className="w-full max-w-lg bg-yt-raised border border-yt-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg bg-yt-raised border border-yt-border rounded-xl shadow-[0_4px_32px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col max-h-[90vh]"
         dir={dir}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-yt-border bg-yt-raised shrink-0">
-          <h2 className="text-lg font-bold font-display text-yt-text">{t("settingsTitle")}</h2>
+          <h2 className="text-lg font-bold text-yt-text">{t("settingsTitle")}</h2>
           <button
             onClick={onClose}
             className="w-9 h-9 rounded-full hover:bg-yt-surface grid place-items-center text-yt-sub hover:text-yt-text transition-colors"
@@ -141,11 +148,43 @@ export default function SettingsDialog({
               <Moon className="w-5 h-5 text-yt-blue" />
               <span>{t("settingsAppearance")}</span>
             </div>
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-yt-bg border border-yt-border">
-              <span className="text-sm">{t("settingsDarkTheme")}</span>
-              <span className="text-xs text-yt-sub font-mono bg-yt-surface px-2 py-1 rounded">
-                Dark
-              </span>
+            <div className="space-y-2 rounded-xl border border-yt-border bg-yt-bg p-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm">{t("settingsDarkTheme")}</span>
+                <div
+                  role="radiogroup"
+                  aria-label={t("settingsAppearance")}
+                  className="flex items-center gap-1 rounded-full bg-yt-surface p-1"
+                >
+                  {(
+                    [
+                      ["device", t("settingsThemeDevice")],
+                      ["light", t("settingsThemeLight")],
+                      ["dark", t("settingsThemeDark")],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={themeChoice === value}
+                      data-theme-option={value}
+                      onClick={() => {
+                        setThemeChoice(value);
+                        setTheme(value);
+                      }}
+                      className={`h-7 rounded-full px-3 text-xs font-medium transition-colors ${
+                        themeChoice === value
+                          ? "bg-yt-text text-yt-bg"
+                          : "text-yt-sub hover:text-yt-text"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="text-xs leading-relaxed text-yt-sub">{t("settingsThemeDesc")}</p>
             </div>
           </div>
 

@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { registerSW } from "virtual:pwa-register";
 import { useEffect, type ReactNode } from "react";
@@ -13,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { useLanguage } from "../lib/i18n";
+import { applyTheme, storedChoice, THEME_BOOT_SCRIPT } from "../lib/theme";
 import { AuthProvider } from "../lib/AuthContext";
 import App from "../App";
 
@@ -38,11 +40,15 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  console.error(error);
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
+  // TanStack hands the boundary an `unknown`; normalise before anything reads
+  // `.message` off it, otherwise a thrown string renders as "undefined".
+  const err = error instanceof Error ? error : new Error(String(error));
+  console.error(err);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportLovableError(err, { boundary: "tanstack_root_error_component" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
 
   return (
@@ -55,7 +61,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
         <p className="mt-4 p-4 bg-red-500/10 text-red-500 text-xs rounded text-left break-all font-mono">
-          {error?.message || String(error)}
+          {err.message || String(error)}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -87,17 +93,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "viewport",
         content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0",
       },
-      { title: "Youtubiy" },
-      { name: "description", content: "YouTube client with background playback and search" },
-      { name: "author", content: "Youtubiy" },
-      { property: "og:title", content: "Youtubiy" },
-      { property: "og:description", content: "YouTube client with background playback and search" },
+      { title: "VidTube" },
+      { name: "description", content: "VidTube - watch, search and queue video without the noise" },
+      { name: "author", content: "VidTube" },
+      { property: "og:title", content: "VidTube" },
+      {
+        property: "og:description",
+        content: "VidTube - watch, search and queue video without the noise",
+      },
       { property: "og:type", content: "website" },
       { name: "theme-color", content: "#0f0f0f" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Youtubiy" },
+      { name: "apple-mobile-web-app-title", content: "VidTube" },
     ],
     links: [
       {
@@ -117,7 +126,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Cairo:wght@400;700;900&family=Tajawal:wght@400;500;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Tajawal:wght@400;500;700&display=swap",
       },
     ],
     scripts: [
@@ -134,13 +143,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+/*
+ * Applies the saved language to <html lang/dir> before first paint.
+ * useLanguage() can only read localStorage in an effect (reading it during
+ * render would desync SSR hydration), so without this the first frame is
+ * always LTR English and Arabic users see a flash plus a layout jump.
+ */
+/*
+ * Same reasoning as the language bootstrap below, for the palette. This one
+ * has to run in <head>: by the time a <body> script runs the browser can
+ * already have painted the background, and on a light-theme device that is a
+ * full-screen black flash.
+ */
+const LANG_BOOTSTRAP = `(function(){try{var l=localStorage.getItem("yt_lang");if(l!=="ar"&&l!=="en")l="en";var e=document.documentElement;e.lang=l;e.dir=l==="ar"?"rtl":"ltr";}catch(_){}})();`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" dir="ltr">
+    <html lang="en" dir="ltr" data-theme="dark">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: LANG_BOOTSTRAP }} />
         {children}
         <Scripts />
       </body>
@@ -168,6 +193,21 @@ function RootComponent() {
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
   }, [lang, dir]);
+
+  /*
+   * "Device" is a live choice, not a one-off read: if the OS flips to light
+   * at sunset the page has to follow without a reload. Only subscribe while
+   * the user is actually on device theme — an explicit pick must win.
+   */
+  useEffect(() => {
+    applyTheme(storedChoice());
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const sync = () => {
+      if (storedChoice() === "device") applyTheme("device");
+    };
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
