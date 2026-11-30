@@ -255,7 +255,7 @@ export default function Sidebar({
             data-active={active === "home" || active === t("home") ? "true" : "false"}
           >
             <Home className="w-6 h-6" />
-            <span className="truncate max-w-full px-1">{t("home")}</span>
+            <span className="w-full truncate px-0.5 text-center">{t("home")}</span>
           </button>
           <button
             onClick={() => onNavigate(t("shorts"))}
@@ -263,7 +263,7 @@ export default function Sidebar({
             data-active={active === t("shorts") ? "true" : "false"}
           >
             <ShortsIcon className="w-6 h-6" />
-            <span className="truncate max-w-full px-1">{t("shorts")}</span>
+            <span className="w-full truncate px-0.5 text-center">{t("shorts")}</span>
           </button>
           <button
             onClick={() => onNavigate(t("subscriptions"))}
@@ -271,7 +271,7 @@ export default function Sidebar({
             data-active={active === t("subscriptions") ? "true" : "false"}
           >
             <SubscriptionsIcon className="w-6 h-6" />
-            <span className="truncate max-w-full px-1">{t("subscriptions")}</span>
+            <span className="w-full truncate px-0.5 text-center">{t("subscriptions")}</span>
           </button>
           <button
             onClick={() => onNavigate(t("yourChannel"))}
@@ -279,7 +279,7 @@ export default function Sidebar({
             data-active={active === t("yourChannel") ? "true" : "false"}
           >
             <UserRound className="w-6 h-6" />
-            <span className="truncate max-w-full px-1">{t("you")}</span>
+            <span className="w-full truncate px-0.5 text-center">{t("you")}</span>
           </button>
         </nav>
       )}

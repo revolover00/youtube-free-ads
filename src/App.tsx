@@ -2127,7 +2127,9 @@ function BottomItem({
       }`}
     >
       {icon}
-      <span className="truncate max-w-[56px]">{label}</span>
+      {/* Each tab is a fifth of the bar, ~78px at 390px. The old 56px cap
+          truncated "Subscriptions" for no reason. */}
+      <span className="w-full truncate px-0.5 text-center">{label}</span>
     </button>
   );
 }

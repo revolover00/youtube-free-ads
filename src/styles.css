@@ -421,7 +421,9 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 64px;
+  /* Fill the 72px rail. At 64px the label column was 8px narrower than
+     the rail it sits in, which is what clipped "Subscriptions". */
+  width: 72px;
   padding: 16px 0 14px;
   border-radius: 10px;
   font-size: 10px;
