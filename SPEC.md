@@ -200,15 +200,22 @@ At `≤656px` the grid switches to one full-width column and row-gap drops to
 
 ## 4. Brand
 
-Original to this project, and deliberately unlike the reference:
+The project's own branding, restored at the owner's request after an
+earlier pass had replaced it:
 
 - **Name** — youtubiy, in `brandName` (en + ar), the document title, OG tags,
-  the apple-touch title and the policies pages.
-- **Mark** — a downward chevron (the "V") in a soft squircle, violet
-  (`#8B5CF6`) → cyan (`#22B8F5`). It points **down, not right**, so it cannot
-  read as a play triangle, and it is not red.
-- **Shorts glyph** — a stack of portrait cards, not the reference's bolt.
-- **Favicon** — the same mark, `public/favicon.svg`.
+  the apple-touch title and the policies pages. It matches the deployed
+  domain, `youtubiy.vercel.app`.
+- **Mark** — a red (`#FF0000`) rounded rectangle, `28x20`, `rx=5`, with a
+  white play triangle. `LogoIcon` in `src/components/icons.tsx`, rendered at
+  `h-5 w-7` in the header and the mobile drawer.
+- **Shorts glyph** — a stack of portrait cards.
+- **Favicon** — `public/favicon.svg`, the same mark.
+
+Note for the owner: that mark is close to the reference's, which is a
+registered trademark. It is yours to decide for your own project, and it
+is what the repository had before; flagging it once rather than silently
+leaving or silently changing it.
 
 No asset, font, stylesheet or markup was taken from the reference site;
 nothing could be, since it is unreachable. Roboto is loaded from Google
