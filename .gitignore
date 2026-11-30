@@ -34,3 +34,6 @@ dist-ssr
 
 # Local UI screenshots from tools/screenshot.mjs
 .tmp-shots/
+
+# Delivery archive, rebuilt by git archive on demand
+vidtube.zip
