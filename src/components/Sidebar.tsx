@@ -318,7 +318,7 @@ export default function Sidebar({
             >
               <X className="w-5 h-5" />
             </button>
-            <LogoIcon className="h-[26px] w-[26px]" />
+            <LogoIcon className="h-5 w-7" />
             <span className="font-bold text-lg">{t("brandName")}</span>
           </div>
           <FullContent

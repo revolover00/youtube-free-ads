@@ -107,8 +107,8 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 </h3>
                 <p>
                   {isAr
-                    ? "منصة VidTube هي واجهة عرض ويب تفاعلية خفيفة تم تصميمها لتوفير تجربة استعراض وبحث متطورة وتشغيل في الخلفية لمحتوى الفيديو. المنصة لا تستضيف أي ملفات فيديو على خوادم خاصة، بل تعتمد على تقنيات التشغيل الرسمية المعتمدة."
-                    : "VidTube is an enhanced interactive web client providing an ad-free viewing experience, search, and background playback. It does not host video files on its own servers and relies on authorized playback mechanisms."}
+                    ? "منصة youtubiy هي واجهة عرض ويب تفاعلية خفيفة تم تصميمها لتوفير تجربة استعراض وبحث متطورة وتشغيل في الخلفية لمحتوى الفيديو. المنصة لا تستضيف أي ملفات فيديو على خوادم خاصة، بل تعتمد على تقنيات التشغيل الرسمية المعتمدة."
+                    : "youtubiy is an enhanced interactive web client providing an ad-free viewing experience, search, and background playback. It does not host video files on its own servers and relies on authorized playback mechanisms."}
                 </p>
               </div>
 
@@ -256,7 +256,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 <p className="text-yt-sub">
                   {isAr
                     ? "YouTube وشعار YouTube هما علامتان تجاريتان مملوكتان لشركة Google LLC. هذا التطبيق مستقل ولا يرتبط بشكل رسمي أو تعاقدي حصري مع شركة Google LLC."
-                    : "YouTube and the YouTube logo are trademarks of Google LLC. VidTube is an independent client interface and is not endorsed by or affiliated with Google LLC."}
+                    : "YouTube and the YouTube logo are trademarks of Google LLC. youtubiy is an independent client interface and is not endorsed by or affiliated with Google LLC."}
                 </p>
               </div>
 
@@ -268,7 +268,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 <p>
                   {isAr
                     ? "نظراً لعدم استضافة مقاطع الفيديو على خوادمنا، فإن إزالة أي مقطع من منصة YouTube الأساسية يؤدي فورياً وتلقائياً إلى إزالته من العرض في هذا التطبيق."
-                    : "Because no content is hosted on VidTube infrastructure, deleting or making a video private on YouTube instantly prevents it from rendering inside this client."}
+                    : "Because no content is hosted on youtubiy infrastructure, deleting or making a video private on YouTube instantly prevents it from rendering inside this client."}
                 </p>
               </div>
             </div>
@@ -314,7 +314,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                 <p className="text-yt-sub">
                   {isAr
                     ? "يلتزم التطبيق بسياسة الاستخدام المحدود (Google API Services User Data Policy)، بما في ذلك متطلبات الاستخدام المحدود. لا يتم نقل أو بيع أو مشاركة بيانات المستخدم الواردة من Google مع أي نماذج ذكاء اصطناعي أو شركات طرف ثالث."
-                    : "VidTube's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."}
+                    : "youtubiy's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."}
                 </p>
                 <div className="mt-3">
                   <a
@@ -339,7 +339,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
 
       {/* Footer Info */}
       <div className="mt-12 pt-6 border-t border-yt-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-yt-sub">
-        <p>© 2026 VidTube. {isAr ? "جميع الحقوق محفوظة." : "All rights reserved."}</p>
+        <p>© 2026 youtubiy. {isAr ? "جميع الحقوق محفوظة." : "All rights reserved."}</p>
         <button onClick={onBackToHome} className="text-white hover:underline font-medium">
           {isAr ? "العودة إلى الصفحة الرئيسية" : "Return to Home Feed"}
         </button>

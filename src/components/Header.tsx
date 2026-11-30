@@ -216,9 +216,9 @@ export default function Header({
           <button
             onClick={onHome}
             className="flex items-center gap-1.5 px-1.5 h-10 rounded-lg hover:bg-yt-surface transition-colors"
-            aria-label="VidTube"
+            aria-label="youtubiy"
           >
-            <LogoIcon className="h-[26px] w-[26px]" />
+            <LogoIcon className="h-5 w-7" />
             <span className="text-[20px] font-bold leading-none tracking-[-0.6px] text-yt-text">
               {t("brandName")}
             </span>

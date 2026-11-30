@@ -703,14 +703,21 @@ export function ShortsShelf({
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 to-transparent" />
               <span className="absolute top-2 end-2 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-medium text-white">
                 <ShortsIcon className="w-3 h-3 text-yt-red" />
                 {fmtViews(s.views, lang)}
               </span>
-              <span className="absolute bottom-2 start-2 end-2 text-[13px] font-medium leading-snug line-clamp-2 text-white">
-                {s.title}
-              </span>
+              {/*
+                The scrim wraps the title rather than sitting beside it, so
+                the text is readable even when the thumbnail never arrives.
+                As siblings, a failed image left white text on a pale grey
+                placeholder.
+              */}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-2 pt-8 pb-2">
+                <span className="line-clamp-2 text-[13px] leading-snug font-medium text-white">
+                  {s.title}
+                </span>
+              </div>
             </div>
             <p className="text-[13px] text-yt-sub mt-2 truncate">{s.uploaderName}</p>
           </button>

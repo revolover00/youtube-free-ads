@@ -224,7 +224,7 @@ export default function YouTubePlayer({
 
     navigator.mediaSession.metadata = new MediaMetadata({
       title: title || "فيديو",
-      artist: t ? t("brandName") : "VidTube",
+      artist: t ? t("brandName") : "youtubiy",
       artwork: [
         {
           src: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
@@ -445,8 +445,14 @@ export default function YouTubePlayer({
       {blocked && exhausted && (
         <div
           data-reach-blocked
+          data-theme="dark"
           dir={isAr ? "rtl" : "ltr"}
-          className="absolute inset-0 grid place-items-center overflow-auto bg-yt-bg/95 px-4 py-5"
+          /*
+            The player box is black in both themes, so anything shown in
+            place of the video has to be too. On yt-bg this went near-white
+            in light theme and the video frame turned into a white hole.
+          */
+          className="absolute inset-0 grid place-items-center overflow-auto bg-[#0f0f0f]/95 px-4 py-5 text-yt-text"
         >
           <div className="max-w-[460px] text-center">
             <p className="text-[15px] font-medium leading-[22px] text-yt-text">

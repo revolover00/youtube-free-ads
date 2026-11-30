@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import type { RefObject } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   useInfiniteQuery,
@@ -146,11 +145,20 @@ const LIBRARY_KEYS: LibraryKey[] = [
  * the computed style. Kept in sync with a ResizeObserver so the Shorts shelf
  * stays on a row boundary while the window is being resized.
  */
-function useGridColumns(ref: RefObject<HTMLDivElement | null>): number {
-  const [columns, setColumns] = useState(4);
+/**
+ * How many columns the feed grid is actually laying out.
+ *
+ * Takes the element itself, not a ref object: the grid mounts after the
+ * feed resolves, so an effect keyed on a ref ran once while the ref was
+ * still null and never ran again. The count stayed at its initial guess,
+ * and the Shorts shelf -- which is placed one whole row in -- was cutting
+ * a 3-column grid after 4 cards, leaving an orphan and two empty cells.
+ * Returns 0 until it has really measured, so nothing is placed on a guess.
+ */
+function useGridColumns(el: HTMLDivElement | null): number {
+  const [columns, setColumns] = useState(0);
 
   useEffect(() => {
-    const el = ref.current;
     if (!el) return;
     const read = () => {
       const tracks = getComputedStyle(el).gridTemplateColumns;
@@ -161,7 +169,7 @@ function useGridColumns(ref: RefObject<HTMLDivElement | null>): number {
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [ref]);
+  }, [el]);
 
   return columns;
 }
@@ -386,7 +394,7 @@ export default function App() {
 
   // URL Sync and Page Title management
   useEffect(() => {
-    const brand = "VidTube";
+    const brand = "youtubiy";
     let title = brand;
 
     if (route.type === "watch" && route.video.title) {
@@ -931,7 +939,7 @@ export default function App() {
   } | null>(null);
   const countdownTimerRef = useRef<number | null>(null);
 
-  const feedGridRef = useRef<HTMLDivElement>(null);
+  const [feedGridEl, setFeedGridEl] = useState<HTMLDivElement | null>(null);
 
   const shortsItems = useMemo(
     () => (feed || []).filter((v) => isShortsVideo(v)).slice(0, 10),
@@ -1409,8 +1417,10 @@ export default function App() {
   // YouTube drops the Shorts shelf in after a complete row of videos. The
   // column count comes from `auto-fill`, so it has to be measured instead of
   // assumed; a hardcoded 4 only lined up on a 4-column viewport.
-  const feedColumns = useGridColumns(feedGridRef);
-  const shortsShelfIndex = Math.min(feedColumns, filteredVideos.length);
+  const feedColumns = useGridColumns(feedGridEl);
+  // -1 while unmeasured: better no shelf for one frame than a shelf in the
+  // wrong place that shoves the first row out of alignment.
+  const shortsShelfIndex = feedColumns > 0 ? Math.min(feedColumns, filteredVideos.length) : -1;
 
   // Search filter chips definition requested by the user:
   // "All", "Shorts", "Unwatched", "Watched", "Videos", "Recently uploaded", "Live"
@@ -1700,10 +1710,14 @@ export default function App() {
 
             {!isSearchActive && route.type === "home" && subs.length === 0 && <YouTubeSyncBanner />}
 
+            {/*
+              The "no subscriptions" case is checked before the loading
+              case on purpose. With no channels there is nothing to fetch,
+              so `feed` stays null forever and the skeleton -- which used to
+              be tested first -- never gave way to the empty state.
+            */}
             {feedErr ? (
               <ErrorState onRetry={() => void refetchFeed()} />
-            ) : feed === null ? (
-              <SkeletonGrid />
             ) : route.type === "subs" && subs.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 px-4 text-center max-w-md mx-auto">
                 <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center text-red-500 mb-4">
@@ -1719,7 +1733,7 @@ export default function App() {
                 </p>
                 <button
                   onClick={() => setImportModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-all shadow-lg shadow-red-600/20"
+                  className="inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-red-700"
                 >
                   <span>
                     {isAr
@@ -1728,6 +1742,8 @@ export default function App() {
                   </span>
                 </button>
               </div>
+            ) : feed === null ? (
+              <SkeletonGrid />
             ) : filteredVideos.length === 0 &&
               (!showChannelsInSearch || channels.length === 0) &&
               (!showPlaylistsInSearch || playlists.length === 0) ? (
@@ -1783,7 +1799,7 @@ export default function App() {
                   is now a full-width child, and the split index is a whole
                   number of rows, so the rhythm never breaks.
                 */}
-                <div ref={feedGridRef} className="yt-grid mt-2">
+                <div ref={setFeedGridEl} className="yt-grid mt-2">
                   {filteredVideos.map((v, i) => (
                     <Fragment key={v.url}>
                       {showShorts && i === shortsShelfIndex && (

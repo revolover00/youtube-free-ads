@@ -10,7 +10,7 @@
  * Never enabled in production: the flag is read from the environment and is
  * only ever set by the local screenshot workflow.
  */
-import type { PipedVideo, StreamData } from "./types";
+import type { ChannelData, PipedComment, PipedVideo, PlaylistData, StreamData } from "./types";
 
 export const USE_FIXTURE = process.env["YT_UI_FIXTURE"] === "1";
 
@@ -52,6 +52,11 @@ function fixtureThumb(i: number): string {
 function fixtureAvatar(i: number): string {
   const c = FIXTURE_COLORS[(i + 3) % FIXTURE_COLORS.length];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#${c}"/></svg>`;
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
+function fixtureBanner(): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="200"><defs><linearGradient id="b" x1="0" y1="0" x2="1280" y2="200" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1f3a5f"/><stop offset="1" stop-color="#3b1f5f"/></linearGradient></defs><rect width="1280" height="200" fill="url(#b)"/></svg>`;
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
@@ -170,4 +175,111 @@ export function fixtureVideoFrame(time: number, videoId = "") {
     at: (frameIndex / b.frameCount) * b.duration,
     source: "storyboard" as const,
   };
+}
+
+/**
+ * Channel, playlist and comment fixtures.
+ *
+ * Without these the channel page renders a nameless header over "0+ videos"
+ * and the playlist page renders an error, so neither could be reviewed at
+ * all -- the same trap the shorts shelf fell into when no fixture video was
+ * short enough to qualify.
+ */
+export function fixtureChannel(input: string): ChannelData {
+  const videos = fixtureVideos(12);
+  const shorts = videos.filter((v) => v.duration > 0 && v.duration <= 60);
+  return {
+    id: input.startsWith("UC") ? input : "UCfixture0000000000000",
+    name: "Veritasium",
+    handle: "@veritasium",
+    avatarUrl: fixtureAvatar(1),
+    bannerUrl: fixtureBanner(),
+    subscriberCount: 17400000,
+    subscriberText: "17.4M subscribers",
+    videoCount: 412,
+    videoCountText: "412 videos",
+    description:
+      "An element of truth - videos about science, education, and anything else I find interesting.",
+    verified: true,
+    relatedStreams: videos,
+    shorts,
+    nextVideos: null,
+    nextShorts: null,
+  };
+}
+
+export function fixturePlaylist(id: string): PlaylistData {
+  const videos = fixtureVideos(10);
+  return {
+    id,
+    title: id === "WL" ? "Watch Later" : "Deep Dives - The Long List",
+    thumbnail: videos[0]?.thumbnail ?? "",
+    videoCount: videos.length,
+    uploaderName: "Veritasium",
+    description: "Saved for a quiet evening.",
+    videos,
+  };
+}
+
+const FIXTURE_COMMENTS: [string, string, string, number, number][] = [
+  [
+    "@marcusdev",
+    "The underwater segment at 8:12 is the clearest explanation of pressure I have ever seen. Finally understood it.",
+    "2 days ago",
+    14203,
+    48,
+  ],
+  [
+    "@sara.builds",
+    "Came for the thumbnail, stayed for the actual engineering. The welding detail was unexpected.",
+    "1 day ago",
+    8921,
+    12,
+  ],
+  [
+    "@okaythen_",
+    "Nobody talks about how much work the editing is on these. The pacing is perfect throughout.",
+    "3 days ago",
+    5402,
+    7,
+  ],
+  [
+    "@quietmountain",
+    "I watched this twice. The second time I noticed the lighting changes with the depth. Lovely touch.",
+    "5 days ago",
+    3310,
+    3,
+  ],
+  [
+    "@tomrivers",
+    "Genuinely the best thing I have watched this month, and I watch far too much.",
+    "6 days ago",
+    1884,
+    0,
+  ],
+  [
+    "@nightshiftnina",
+    "Please do a follow up on what happened to the structure after the storm.",
+    "1 week ago",
+    940,
+    21,
+  ],
+];
+
+export function fixtureComments(): {
+  items: PipedComment[];
+  totalCount: number;
+  nextContinuation?: string;
+} {
+  const items: PipedComment[] = FIXTURE_COMMENTS.map(
+    ([author, commentText, commentedTime, likeCount, replyCount], i) => ({
+      author,
+      thumbnail: fixtureAvatar(i + 2),
+      commentText,
+      commentedTime,
+      likeCount,
+      replyCount,
+    }),
+  );
+  return { items, totalCount: 18402 };
 }

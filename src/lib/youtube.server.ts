@@ -7,7 +7,15 @@
  */
 
 import { addressFrame, parseStoryboardSpec } from "./storyboard";
-import { USE_FIXTURE, fixtureVideoDetails, fixtureVideoFrame, fixtureVideos } from "./fixtures";
+import {
+  USE_FIXTURE,
+  fixtureChannel,
+  fixtureComments,
+  fixturePlaylist,
+  fixtureVideoDetails,
+  fixtureVideoFrame,
+  fixtureVideos,
+} from "./fixtures";
 import { extractJsonVar } from "./htmljson";
 import type {
   ChannelData,
@@ -637,6 +645,7 @@ function continuationToken(payload: Json): string | null {
 }
 
 export async function search(query: string, params = SEARCH_VIDEOS): Promise<PipedVideo[]> {
+  if (USE_FIXTURE) return fixtureVideos(14);
   const key = `search:${JSON.stringify([query, params])}`;
   return cached(key, 10 * 60 * 1000, async () => {
     return (await searchPage(query, params)).items;
@@ -670,6 +679,7 @@ export async function searchPage(
 
 /** All videos of a playlist. */
 export async function playlist(id: string): Promise<PlaylistData> {
+  if (USE_FIXTURE) return fixturePlaylist(id);
   const key = `playlist:${id}`;
   return cached(key, 30 * 60 * 1000, async () => {
     const browseId = id.startsWith("VL") ? id : `VL${id}`;
@@ -869,6 +879,7 @@ export async function fetchComments(
   token: string,
   targetCount = 40,
 ): Promise<{ items: PipedComment[]; totalCount: number; nextContinuation?: string }> {
+  if (USE_FIXTURE) return fixtureComments();
   try {
     const items: PipedComment[] = [];
     let curToken: string | undefined = token;
@@ -1107,6 +1118,7 @@ export async function getCommentsPage(
 
 /** Videos tab of a channel (accepts UC… id or @handle). */
 export async function channel(input: string): Promise<ChannelData> {
+  if (USE_FIXTURE) return fixtureChannel(input.trim());
   const key = `channel:${input.trim()}`;
   return cached(key, 30 * 60 * 1000, async () => {
     const raw = input.trim();
@@ -1260,6 +1272,7 @@ function decodeXml(s: string): string {
 
 /** Lightweight RSS feed for channel videos. Falls back to channel() on failure or 0 items. */
 export async function channelFeed(channelId: string): Promise<PipedVideo[]> {
+  if (USE_FIXTURE) return fixtureVideos(12);
   const raw = channelId.trim();
   const key = `channelfeed:${raw}`;
 

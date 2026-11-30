@@ -79,6 +79,52 @@ page = await open("/library?k=Watch+Later");
 check("/library?k=Watch Later lights Watch Later", await highlighted(page), "Watch Later");
 await page.close();
 
+console.log("\npages resolve to content, not to a permanent skeleton");
+page = await open("/subscriptions");
+check(
+  "/subscriptions with no subs shows the empty state, not skeletons",
+  await page.evaluate(() => {
+    const skeletons = document.querySelectorAll(".animate-pulse, [data-skeleton]").length;
+    const empty = /no subscribed channels yet/i.test(document.body.innerText);
+    return empty && skeletons === 0;
+  }),
+  true,
+);
+await page.close();
+
+page = await open("/playlist?list=WL");
+check(
+  "/playlist renders the list, not an error",
+  await page.evaluate(() => !/something went wrong/i.test(document.body.innerText)),
+  true,
+);
+await page.close();
+
+page = await open("/channel/UCX6OQ3DkcsbYNE6H8uQQuVA");
+check(
+  "/channel renders a channel name",
+  await page.evaluate(() => !!document.body.innerText.match(/Veritasium/)),
+  true,
+);
+await page.close();
+
+console.log("\nthe Shorts shelf sits on a row boundary");
+page = await open("/");
+check(
+  "shelf lands after exactly one full row",
+  await page.evaluate(() => {
+    const g = document.querySelector(".yt-grid");
+    if (!g) return "no grid";
+    const cols = getComputedStyle(g)
+      .gridTemplateColumns.split(" ")
+      .filter((t) => t.trim()).length;
+    const at = [...g.children].findIndex((k) => k.id === "shorts-shelf");
+    return at === -1 ? "no shelf" : at === cols ? "aligned" : `shelf at ${at} of ${cols} cols`;
+  }),
+  "aligned",
+);
+await page.close();
+
 console.log("\nthe destinations that already worked still work");
 page = await open("/");
 check("/ is the home feed", await landedOn(page), "home");

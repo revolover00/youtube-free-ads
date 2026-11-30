@@ -114,19 +114,29 @@ export default function PlaylistPage(props: Props) {
   return (
     <div className="max-w-[1400px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6 flex flex-col lg:flex-row gap-6">
       <aside className="lg:w-80 shrink-0">
-        <div className="rounded-xl p-5 text-white relative overflow-hidden bg-yt-raised">
+        {/*
+          This panel stays dark in both themes, the way the reference does
+          it -- the blurred artwork needs a dark bed to read against. It
+          declares its own theme so the tokens inside resolve dark on a
+          light page instead of going white-on-white.
+        */}
+        <div
+          data-theme="dark"
+          className="relative overflow-hidden rounded-xl bg-[#1f1f1f] p-5 text-yt-text lg:sticky lg:top-[72px]"
+        >
           {thumbnail && (
             <img
               src={thumbnail}
               alt=""
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover opacity-30 blur-sm"
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-xl"
             />
           )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-black/30" />
           <div className="relative">
             <ListVideo className="w-9 h-9 mb-4" />
             <h1 className="font-bold text-2xl leading-tight line-clamp-3">{title}</h1>
-            <p className="text-sm text-white/80 mt-2">
+            <p className="mt-2 text-sm text-yt-sub">
               {uploader ? `${uploader} · ` : ""}
               {videoCount} {isAr ? "فيديو" : "videos"}
             </p>
@@ -134,7 +144,7 @@ export default function PlaylistPage(props: Props) {
               <button
                 onClick={() => list[0] && props.onOpen(list[0])}
                 disabled={!list.length}
-                className="flex-1 h-9 rounded-full bg-white text-black text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-transform"
+                className="flex h-9 flex-1 items-center justify-center gap-2 rounded-full bg-yt-text text-sm font-medium text-yt-bg disabled:opacity-50"
               >
                 <PlayCircle className="w-4 h-4" /> {isAr ? "تشغيل الكل" : "Play all"}
               </button>
@@ -143,7 +153,7 @@ export default function PlaylistPage(props: Props) {
                   list.length && props.onOpen(list[Math.floor(Math.random() * list.length)])
                 }
                 disabled={!list.length}
-                className="w-9 h-9 rounded-full bg-white/20 grid place-items-center disabled:opacity-50"
+                className="grid h-9 w-9 place-items-center rounded-full bg-yt-hover disabled:opacity-50"
                 aria-label={isAr ? "ترتيب عشوائي" : "Shuffle"}
               >
                 <Shuffle className="w-4 h-4" />
@@ -159,17 +169,23 @@ export default function PlaylistPage(props: Props) {
             message={isAr ? "لا توجد مقاطع في هذه القائمة." : "No videos in this playlist."}
           />
         ) : (
-          <div className="space-y-3">
+          /*
+            Playlist rows are the compact renderer, not the wide search row.
+            `list` is tuned for search results -- a 256px thumbnail and an
+            18px title -- which made every row 142px tall here, roughly half
+            again what the reference uses for a queue.
+          */
+          <div className="space-y-2">
             {list.map((v, i) => (
-              <div key={v.url} className="flex items-center gap-2 group">
-                <span className="w-6 text-center text-sm text-yt-sub shrink-0 tabular-nums">
+              <div key={v.url} className="group flex items-center gap-2">
+                <span className="w-6 shrink-0 text-center text-sm text-yt-sub tabular-nums">
                   {i + 1}
                 </span>
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1">
                   <VideoCard
                     video={v}
                     index={i}
-                    layout="list"
+                    layout="compact"
                     onOpen={props.onOpen}
                     onChannel={props.onChannel}
                     notify={props.notify}

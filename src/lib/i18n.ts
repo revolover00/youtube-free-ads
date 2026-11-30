@@ -7,7 +7,7 @@ const STORAGE_KEY = "yt_lang";
 export const TRANSLATIONS = {
   en: {
     // Brand
-    brandName: "VidTube",
+    brandName: "youtubiy",
     countryCode: "US",
 
     // Header
@@ -30,7 +30,7 @@ export const TRANSLATIONS = {
     back: "Back",
     menu: "Menu",
     listening: "Listening...",
-    speakNow: "Say something to search VidTube",
+    speakNow: "Say something to search youtubiy",
     cancel: "Cancel",
     voiceNotSupported: "Voice recognition is not supported in this browser.",
     notifsEmpty: "Subscribe to channels to get notified of new videos.",
@@ -70,7 +70,7 @@ export const TRANSLATIONS = {
     arabic: "العربية",
     about: "About",
     terms: "Terms · Privacy · Policy & Safety",
-    howWorks: "How VidTube works · Test new features",
+    howWorks: "How youtubiy works · Test new features",
     copyright: "© 2026 Google LLC",
 
     // Home Chips
@@ -155,7 +155,7 @@ export const TRANSLATIONS = {
     // Settings Modal
     settingsTitle: "Settings",
     settingsGeneral: "General",
-    settingsLanguageDesc: "Choose your display language for the VidTube interface",
+    settingsLanguageDesc: "Choose your display language for the youtubiy interface",
     settingsAppearance: "Appearance",
     settingsDarkTheme: "Theme",
     settingsThemeDesc: "Device theme follows your system setting.",
@@ -169,7 +169,7 @@ export const TRANSLATIONS = {
     settingsBackgroundPlay: "Background Playback",
     settingsBackgroundPlayDesc: "Keep video playing when switching apps or locking screen",
     settingsInstallApp: "Install Application",
-    settingsInstallAppDesc: "Install VidTube as a standalone app for better performance",
+    settingsInstallAppDesc: "Install youtubiy as a standalone app for better performance",
     settingsInstalled: "App is already installed",
     install: "Install",
     playbackUpdatedToast: "Playback settings updated",
@@ -256,7 +256,7 @@ export const TRANSLATIONS = {
   },
   ar: {
     // Brand
-    brandName: "VidTube",
+    brandName: "youtubiy",
     countryCode: "EG",
 
     // Header
@@ -418,7 +418,7 @@ export const TRANSLATIONS = {
     settingsBackgroundPlay: "التشغيل في الخلفية",
     settingsBackgroundPlayDesc: "استمرار تشغيل الفيديو عند التبديل بين التطبيقات أو قفل الشاشة",
     settingsInstallApp: "تثبيت التطبيق",
-    settingsInstallAppDesc: "تثبيت VidTube كتطبيق مستقل لأداء أفضل وميزات إضافية",
+    settingsInstallAppDesc: "تثبيت youtubiy كتطبيق مستقل لأداء أفضل وميزات إضافية",
     settingsInstalled: "التطبيق مثبت بالفعل",
     install: "تثبيت",
     playbackUpdatedToast: "تم تحديث إعدادات التشغيل",

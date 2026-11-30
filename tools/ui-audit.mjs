@@ -206,7 +206,16 @@ async function findDefects(page) {
     const effectiveBg = (el) => {
       const layers = [];
       for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
-        const c = parse(getComputedStyle(n).backgroundColor);
+        const cs = getComputedStyle(n);
+        /*
+         * A gradient is painted, but working out the colour behind one
+         * particular glyph means resolving stops and geometry. Rather than
+         * guess and report a contrast number that is not true, say so and
+         * let the caller skip: a scrim under overlay text is exactly this
+         * case, and inventing a value there produces false accusations.
+         */
+        if (cs.backgroundImage && cs.backgroundImage !== "none") return null;
+        const c = parse(cs.backgroundColor);
         if (c && c.a > 0.01) {
           layers.push(c);
           if (c.a >= 0.999) break;
