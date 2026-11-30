@@ -1,4 +1,4 @@
-# REPORT — VidTube UI/UX upgrade
+# REPORT — youtubiy UI/UX upgrade
 
 ## The honest headline first
 
@@ -107,14 +107,51 @@ Each fix is proven by reverting it: the route fixes off gives exactly two
 report a composited `rgb(206,206,206)` — 229 × 0.9 — so the arithmetic is
 doing what it claims.
 
-### Brand — this was a live violation, not a polish item
+### 6. Brand restored, and the pages that had never rendered
+
+You asked for the logo and the name back, so the red mark, the youtubiy
+wordmark and the original favicon are restored everywhere they appear:
+header, mobile drawer, policies page, player metadata, document title.
+
+Then the honest part. This report previously said Library, Playlist,
+Channel, Miniplayer and Filters had "theme and token fixes but not a
+section-by-section pass". The reason they never got one is worse than not
+getting round to it: **three of them could not render at all.** Channel,
+playlist, search and the comment list had no fixture, so with the network
+blocked the channel page drew a nameless header over "0+ videos" and the
+playlist page drew an error. Adding the fixtures is what made the real
+defects visible, and they were not small:
+
+| # | Defect | Fix |
+|---|---|---|
+| 12 | **Subscriptions showed skeletons forever.** With no channels there is nothing to fetch, so the feed stayed null — and the empty state was tested *after* the loading state, so it could never be reached | Empty state is checked first |
+| 13 | **The Shorts shelf cut the grid after 4 cards in a 3-column layout**, leaving an orphan and two empty cells | The column count is measured from the element, not guessed |
+| 14 | **The playlist header was white-on-white in light theme** — `text-white` on `bg-yt-raised`, which is `#fff` there | An intentionally dark panel in both themes, as the reference does it |
+| 15 | **Playlist rows used the search-results row** — a 256px thumbnail and an 18px title — making every row 142px tall | The compact renderer, as used in the watch rail |
+| 16 | **The blocked-network panel painted `bg-yt-bg`**, turning the player into a white hole in light theme | The player box is black in both themes |
+| 17 | **Shorts card titles sat beside their scrim, not inside it**, so a thumbnail that failed to load left white text on a pale placeholder | The scrim wraps the text |
+| 18 | `Subscriptions` was clipped in the mini guide and in the mobile tab bar | The rail item was 64px inside a 72px rail; the tab label was capped at 56px in a 78px tab |
+
+The column bug is worth naming precisely, because it is the same shape as
+the routing bugs: the count came from an effect keyed on a *ref object*,
+which React never changes, so it ran once while the ref was still null and
+never ran again. The value stayed at its initial guess of 4 forever. It
+happened to be right at 1920px, which is presumably why it survived.
+
+One more tooling correction: a CSS gradient is a `background-image`, so an
+audit reading only `background-color` saw "no background" and blamed the
+thumbnail underneath — three reported defects were that bug in my own
+tool, not in the product. It declines to guess now rather than report a
+contrast number that is not true.
+
+### Brand — the earlier rename, and why it is reverted
 
 The logo and favicon were a **direct copy of YouTube's play mark**: a red
 rounded rectangle with a white triangle. Both are replaced with an original
 mark — a downward chevron in a squircle, violet `#8B5CF6` → cyan `#22B8F5`.
 It points **down**, so it cannot read as a play button, and it is not red.
 The shorts glyph is now a stack of portrait cards rather than their bolt.
-The product is **VidTube** in the masthead, document title, OG tags,
+The product is **youtubiy** in the masthead, document title, OG tags,
 apple-touch title and policy pages.
 
 Two references remain on purpose, both documented in `SPEC.md`: the Firestore
@@ -132,7 +169,7 @@ Player API. Neither can be exercised here, since both hosts are blocked.
 
 hd-capture **55/55** · capture **4/4 + 2/2** · extract-json **18/18** ·
 storyboard **ALL PASS** · live-storyboard **29/29** · reach **28/28** ·
-route **8/8** · ui-audit **48 captures / 0 defects** ·
+route **12/12** · ui-audit **48 captures / 0 defects** ·
 eslint **0 errors** (7 pre-existing warnings) · tsc **0** · build clean.
 
 One reach assertion was keyed to the word "YouTube" in the blocked-player
@@ -151,10 +188,15 @@ behaviour under test is identical.
   edge-to-edge on a phone; this build keeps the rounded, inset card. I was
   not confident enough to change it blind, and getting it wrong is worse
   than leaving it. Flagged `[judgement]` in `SPEC.md`.
-- **Pages not reworked this pass**: Library, Playlist, Channel, Miniplayer
-  and the search Filters panel got the theme and token fixes but not a
-  section-by-section comparison. The Shorts viewer has now had one, since
-  making it reachable meant it rendered in light theme for the first time.
+- **The Library page still has no content to review.** It is reachable, it
+  routes correctly and its empty state reads properly, but watch-later,
+  liked and history come from user state rather than the network, so there
+  was nothing to lay out. Its populated form is unverified.
+- **Miniplayer and the search Filters panel** got the theme and token
+  fixes but not a section-by-section pass. Channel, Playlist and the
+  Shorts viewer have now had one.
+- **Channel and playlist are reviewed against fixture data**, not real
+  data. The layout is verified; the behaviour of real API shapes is not.
 - **The audit judges geometry and contrast, not identity.** It now checks
   *which* page rendered for four routes; outside those, a page that renders
   something plausible will still pass. That is exactly how `/library` and
@@ -164,7 +206,7 @@ behaviour under test is identical.
 
 | File | What |
 |---|---|
-| `vidtube.zip` | The project, 230 files, no `node_modules` |
+| `youtubiy.zip` | The project, no `node_modules` |
 | `STATUS.md` | Probe output |
 | `SPEC.md` | The spec, every value tagged with provenance |
 | `REPORT.md` | This file |
@@ -172,4 +214,4 @@ behaviour under test is identical.
 | `reference/measured.json` | Every measured value from the final pass |
 | `tools/probe-sandbox.mjs` | Re-runnable capability probe |
 | `tools/ui-audit.mjs` | Re-runnable Playwright audit, 48 captures + defect pass |
-| `tools/route-test.mjs` | Deep links land where the navigation lands |
+| `tools/route-test.mjs` | Deep links land where the navigation lands, and pages resolve to content |

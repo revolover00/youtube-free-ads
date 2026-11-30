@@ -1,4 +1,4 @@
-# SPEC — VidTube interface specification
+# SPEC — youtubiy interface specification
 
 ## How to read this file
 
@@ -202,7 +202,7 @@ At `≤656px` the grid switches to one full-width column and row-gap drops to
 
 Original to this project, and deliberately unlike the reference:
 
-- **Name** — VidTube, in `brandName` (en + ar), the document title, OG tags,
+- **Name** — youtubiy, in `brandName` (en + ar), the document title, OG tags,
   the apple-touch title and the policies pages.
 - **Mark** — a downward chevron (the "V") in a soft squircle, violet
   (`#8B5CF6`) → cyan (`#22B8F5`). It points **down, not right**, so it cannot
