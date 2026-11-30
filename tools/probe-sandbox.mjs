@@ -72,7 +72,13 @@ try {
   const browser = await puppeteer.launch({
     executablePath: exe,
     headless: "shell",
-    args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--single-process"],
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu",
+      "--single-process",
+    ],
   });
   puppeteerVersion = await browser.version();
   await browser.close();
@@ -89,7 +95,11 @@ try {
 } catch {
   pwInstalled = false;
 }
-row("playwright-core (npm package)", pwInstalled ? "INSTALLED" : "not installed", "registry.npmjs.org is reachable");
+row(
+  "playwright-core (npm package)",
+  pwInstalled ? "INSTALLED" : "not installed",
+  "registry.npmjs.org is reachable",
+);
 if (pwInstalled) {
   try {
     const { chromium: pw } = await import("playwright-core");
@@ -98,7 +108,11 @@ if (pwInstalled) {
     await b.close();
     row("playwright-core driving that binary", "OK", v);
   } catch (e) {
-    row("playwright-core driving that binary", "FAIL", String(e.message).split("\n")[0].slice(0, 160));
+    row(
+      "playwright-core driving that binary",
+      "FAIL",
+      String(e.message).split("\n")[0].slice(0, 160),
+    );
   }
 }
 
@@ -111,12 +125,19 @@ try {
   const pg = await b.newPage();
   let verdict = "";
   try {
-    const r = await pg.goto("https://www.youtube.com/", { timeout: 20000, waitUntil: "domcontentloaded" });
+    const r = await pg.goto("https://www.youtube.com/", {
+      timeout: 20000,
+      waitUntil: "domcontentloaded",
+    });
     verdict = `LOADED HTTP ${r?.status()}`;
   } catch (e) {
     verdict = String(e.message).split("\n")[0].slice(0, 110);
   }
-  row("browser navigating to the reference", verdict.startsWith("LOADED") ? "OK" : "UNREACHABLE", verdict);
+  row(
+    "browser navigating to the reference",
+    verdict.startsWith("LOADED") ? "OK" : "UNREACHABLE",
+    verdict,
+  );
   await b.close();
 } catch (e) {
   row("browser navigating to the reference", "FAIL", String(e.message).slice(0, 120));
@@ -128,11 +149,17 @@ try {
   const { chromium: pw } = await import("playwright-core");
   const b = await pw.launch({ executablePath: exe, args: ["--no-sandbox", "--single-process"] });
   const pg = await b.newPage({ viewport: { width: 320, height: 120 } });
-  await pg.setContent("<body style='margin:0;background:#0f0f0f;color:#f1f1f1;font:500 16px sans-serif'>probe</body>");
+  await pg.setContent(
+    "<body style='margin:0;background:#0f0f0f;color:#f1f1f1;font:500 16px sans-serif'>probe</body>",
+  );
   mkdirSync("reference/probe", { recursive: true });
   await pg.screenshot({ path: "reference/probe/selftest.png" });
   await b.close();
-  row("screenshot written", existsSync("reference/probe/selftest.png") ? "OK" : "FAIL", "reference/probe/selftest.png");
+  row(
+    "screenshot written",
+    existsSync("reference/probe/selftest.png") ? "OK" : "FAIL",
+    "reference/probe/selftest.png",
+  );
 } catch (e) {
   row("screenshot written", "FAIL", String(e.message).slice(0, 120));
 }

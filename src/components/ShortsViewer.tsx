@@ -59,7 +59,11 @@ export default function ShortsViewer({ items, startIndex, onClose, notify, onOpe
   };
 
   return (
-    <div className="fixed inset-0 z-[80] bg-black flex flex-col">
+    <div
+      data-shorts-viewer
+      data-theme="dark"
+      className="fixed inset-0 z-[80] flex flex-col bg-black"
+    >
       <div className="h-14 shrink-0 flex items-center justify-between px-3 text-white">
         <div className="flex items-center gap-2">
           <ShortsIcon className="w-7 h-7 text-yt-red" />

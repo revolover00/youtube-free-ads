@@ -27,6 +27,9 @@ const FIXTURE_TITLES: [string, string, number, number, string][] = [
   ["Driving the World's Most Dangerous Road", "Yes Theory", 3309445, 1611, "9 days ago"],
   ["Every Programming Language Explained in 1 Minute", "Fireship", 6822100, 70, "3 weeks ago"],
   ["I Spent 7 Days in the Sahara With No Map", "Yes Theory", 4119882, 1744, "5 days ago"],
+  ["This knot can hold a car #shorts", "Tom Scott", 2884019, 41, "2 days ago"],
+  ["60 seconds of perfect latte art", "Bon Appetit", 1902334, 58, "4 days ago"],
+  ["The fastest way to peel garlic", "Bon Appetit", 904112, 27, "1 week ago"],
 ];
 
 const FIXTURE_COLORS = [

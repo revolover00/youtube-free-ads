@@ -704,7 +704,7 @@ export function ShortsShelf({
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 to-transparent" />
-              <span className="absolute top-2 end-2 flex items-center gap-1 text-[11px] font-bold text-white bg-black/50 rounded px-1.5 py-0.5">
+              <span className="absolute top-2 end-2 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-medium text-white">
                 <ShortsIcon className="w-3 h-3 text-yt-red" />
                 {fmtViews(s.views, lang)}
               </span>
@@ -763,7 +763,7 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry: ()
   );
 }
 
-export function EmptyState({ message }: { message?: string }) {
+export function EmptyState({ title, message }: { title?: string; message?: string }) {
   const { t } = useLanguage();
   return (
     <div className="rise flex flex-col items-center justify-center py-24 text-center">
@@ -779,7 +779,7 @@ export function EmptyState({ message }: { message?: string }) {
           <path d="m20 20-3.5-3.5" strokeLinecap="round" />
         </svg>
       </div>
-      <h3 className="font-bold text-lg">{t("noResults")}</h3>
+      <h3 className="text-lg font-bold">{title || t("nothingHere")}</h3>
       <p className="text-yt-sub text-sm mt-1 max-w-xs">{message || t("noResultsSuggestion")}</p>
     </div>
   );

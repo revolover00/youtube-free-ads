@@ -55,7 +55,10 @@ export default function DebugPanel() {
   };
 
   return (
-    <div className="fixed end-4 bottom-20 md:bottom-4 z-[95] flex flex-col items-end gap-2">
+    <div
+      data-debug-panel
+      className="fixed end-4 bottom-20 z-[95] flex flex-col items-end gap-2 md:bottom-4"
+    >
       {open && (
         <div className="dropdown-in w-[min(640px,94vw)] max-h-[75vh] flex flex-col rounded-xl border border-yt-border bg-[#0a0a0a]/97 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/70 overflow-hidden text-xs">
           {/* Header */}

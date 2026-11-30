@@ -412,21 +412,26 @@ export default function App() {
       // Handled by the other useEffect
     } else if (pathname === "/subscriptions" || urlFeedName === "subscriptions") {
       if (route.type !== "subs") setRoute({ type: "subs" });
+      setActiveNav(t("subscriptions"));
     } else if (pathname === "/library" || urlFeedName === "you") {
-      const key = urlSearchK ?? (urlFeedName === "you" ? "Library" : undefined);
-      if (key && (route.type !== "library" || route.key !== key))
+      const key = urlSearchK || "Library";
+      if (route.type !== "library" || route.key !== key)
         setRoute({ type: "library", key: key as LibraryKey });
+      setActiveNav(key);
     } else if (urlFeedName === "history" || urlFeedName === "playlists") {
       const key = urlFeedName === "history" ? "History" : "Playlists";
       if (route.type !== "library" || route.key !== key)
         setRoute({ type: "library", key: key as LibraryKey });
+      setActiveNav(key);
     } else if (pathname === "/shorts" || urlFeedName === "trending") {
       if (route.type !== "home") setRoute({ type: "home" });
+      setActiveNav(pathname === "/shorts" ? t("shorts") : t("trending"));
       requestAnimationFrame(() =>
         document.getElementById("shorts-shelf")?.scrollIntoView({ behavior: "smooth" }),
       );
     } else if (pathname === "/") {
       if (route.type !== "home") setRoute({ type: "home" });
+      setActiveNav("home");
     } else if (pathname === "/channel" || pathname.startsWith("/channel/") || isHandlePath) {
       if (urlSearchId && (route.type !== "channel" || route.id !== urlSearchId))
         setRoute({ type: "channel", id: urlSearchId });
@@ -438,6 +443,7 @@ export default function App() {
       if (route.type !== "home") setRoute({ type: "home" });
     } else if (pathname === "/policies") {
       if (route.type !== "policies") setRoute({ type: "policies" });
+      setActiveNav("policies");
     }
   }, [
     pathname,
@@ -452,6 +458,7 @@ export default function App() {
     setSearchQ,
     route,
     searchQ,
+    t,
   ]);
 
   const isFeedMode = route.type === "home" || route.type === "subs";
@@ -930,6 +937,18 @@ export default function App() {
     () => (feed || []).filter((v) => isShortsVideo(v)).slice(0, 10),
     [feed],
   );
+
+  /*
+   * Clicking the guide's Shorts entry opens the immersive viewer, so a typed
+   * /shorts URL or a refresh has to land in the same place — otherwise one
+   * destination behaves two different ways. The feed loads asynchronously,
+   * so this waits for the items instead of reading them once.
+   */
+  useEffect(() => {
+    if (pathname !== "/shorts") return;
+    if (shorts || shortsItems.length === 0) return;
+    setShorts({ items: shortsItems, index: 0 });
+  }, [pathname, shorts, shortsItems]);
 
   const openVideo = useCallback(
     (v: PipedVideo, forceWatch = false) => {

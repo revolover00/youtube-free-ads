@@ -97,7 +97,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "watch-1440-dark": {
     "theme": "dark",
@@ -157,7 +158,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "search-1440-dark": {
     "theme": "dark",
@@ -223,7 +225,362 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "library-1440-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "subs-1440-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(241, 241, 241)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(241, 241, 241)",
+      "color": "rgb(15, 15, 15)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 1152,
+      "columns": 3,
+      "columnWidth": "373.328px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": {
+      "w": 373.33,
+      "h": 278,
+      "width": "373.328px"
+    },
+    "thumb": {
+      "w": 373.33,
+      "h": 209.98,
+      "border-radius": "14px"
+    },
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "shorts-1440-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(241, 241, 241)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(241, 241, 241)",
+      "color": "rgb(15, 15, 15)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 1152,
+      "columns": 3,
+      "columnWidth": "373.328px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": {
+      "w": 373.33,
+      "h": 310,
+      "width": "373.328px"
+    },
+    "thumb": {
+      "w": 373.33,
+      "h": 209.98,
+      "border-radius": "12px"
+    },
+    "title": {
+      "w": 285.33,
+      "h": 44,
+      "font-size": "16px",
+      "line-height": "22px",
+      "font-weight": "500",
+      "color": "rgb(241, 241, 241)"
+    },
+    "meta": {
+      "w": 75.42,
+      "h": 20,
+      "font-size": "14px",
+      "line-height": "20px",
+      "color": "rgb(170, 170, 170)"
+    },
+    "badge": {
+      "w": 45.09,
+      "h": 18,
+      "font-size": "12px",
+      "font-weight": "500",
+      "background-color": "rgba(0, 0, 0, 0.8)",
+      "border-radius": "4px"
+    },
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "channel-1440-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": {
+      "w": 100.8,
+      "h": 36,
+      "height": "36px",
+      "border-radius": "18px",
+      "background-color": "rgb(241, 241, 241)",
+      "font-size": "14px"
+    },
+    "grid": {
+      "w": 1152,
+      "columns": 3,
+      "columnWidth": "373.328px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "playlist-1440-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
   },
   "home-768-dark": {
     "theme": "dark",
@@ -323,7 +680,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "watch-768-dark": {
     "theme": "dark",
@@ -383,7 +741,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "search-768-dark": {
     "theme": "dark",
@@ -449,7 +808,362 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "library-768-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "subs-768-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(241, 241, 241)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(241, 241, 241)",
+      "color": "rgb(15, 15, 15)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 648,
+      "columns": 2,
+      "columnWidth": "316px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": {
+      "w": 316,
+      "h": 245.75,
+      "width": "316px"
+    },
+    "thumb": {
+      "w": 316,
+      "h": 177.75,
+      "border-radius": "14px"
+    },
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "shorts-768-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(241, 241, 241)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(241, 241, 241)",
+      "color": "rgb(15, 15, 15)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 648,
+      "columns": 2,
+      "columnWidth": "316px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": {
+      "w": 316,
+      "h": 277.75,
+      "width": "316px"
+    },
+    "thumb": {
+      "w": 316,
+      "h": 177.75,
+      "border-radius": "12px"
+    },
+    "title": {
+      "w": 228,
+      "h": 44,
+      "font-size": "16px",
+      "line-height": "22px",
+      "font-weight": "500",
+      "color": "rgb(241, 241, 241)"
+    },
+    "meta": {
+      "w": 75.42,
+      "h": 20,
+      "font-size": "14px",
+      "line-height": "20px",
+      "color": "rgb(170, 170, 170)"
+    },
+    "badge": {
+      "w": 45.09,
+      "h": 18,
+      "font-size": "12px",
+      "font-weight": "500",
+      "background-color": "rgba(0, 0, 0, 0.8)",
+      "border-radius": "4px"
+    },
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "channel-768-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": {
+      "w": 100.8,
+      "h": 36,
+      "height": "36px",
+      "border-radius": "18px",
+      "background-color": "rgb(241, 241, 241)",
+      "font-size": "14px"
+    },
+    "grid": {
+      "w": 648,
+      "columns": 2,
+      "columnWidth": "316px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "playlist-768-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
   },
   "home-390-dark": {
     "theme": "dark",
@@ -549,7 +1263,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "watch-390-dark": {
     "theme": "dark",
@@ -609,7 +1324,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "search-390-dark": {
     "theme": "dark",
@@ -675,7 +1391,362 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "library-390-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "subs-390-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(241, 241, 241)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(241, 241, 241)",
+      "color": "rgb(15, 15, 15)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 366,
+      "columns": 1,
+      "columnWidth": "366px",
+      "columnGap": "16px",
+      "rowGap": "24px"
+    },
+    "card": {
+      "w": 366,
+      "h": 273.88,
+      "width": "366px"
+    },
+    "thumb": {
+      "w": 366,
+      "h": 205.88,
+      "border-radius": "14px"
+    },
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "shorts-390-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(241, 241, 241)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(241, 241, 241)",
+      "color": "rgb(15, 15, 15)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 366,
+      "columns": 1,
+      "columnWidth": "366px",
+      "columnGap": "16px",
+      "rowGap": "24px"
+    },
+    "card": {
+      "w": 366,
+      "h": 305.88,
+      "width": "366px"
+    },
+    "thumb": {
+      "w": 366,
+      "h": 205.88,
+      "border-radius": "12px"
+    },
+    "title": {
+      "w": 278,
+      "h": 44,
+      "font-size": "16px",
+      "line-height": "22px",
+      "font-weight": "500",
+      "color": "rgb(241, 241, 241)"
+    },
+    "meta": {
+      "w": 75.42,
+      "h": 20,
+      "font-size": "14px",
+      "line-height": "20px",
+      "color": "rgb(170, 170, 170)"
+    },
+    "badge": {
+      "w": 45.09,
+      "h": 18,
+      "font-size": "12px",
+      "font-weight": "500",
+      "background-color": "rgba(0, 0, 0, 0.8)",
+      "border-radius": "4px"
+    },
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "channel-390-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": {
+      "w": 100.8,
+      "h": 36,
+      "height": "36px",
+      "border-radius": "18px",
+      "background-color": "rgb(241, 241, 241)",
+      "font-size": "14px"
+    },
+    "grid": {
+      "w": 366,
+      "columns": 1,
+      "columnWidth": "366px",
+      "columnGap": "16px",
+      "rowGap": "24px"
+    },
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "playlist-390-dark": {
+    "theme": "dark",
+    "bodyBg": "rgb(15, 15, 15)",
+    "bodyColor": "rgb(241, 241, 241)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(15, 15, 15)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(15, 15, 15)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
   },
   "home-1440-light": {
     "theme": "light",
@@ -775,7 +1846,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "watch-1440-light": {
     "theme": "light",
@@ -835,7 +1907,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "search-1440-light": {
     "theme": "light",
@@ -901,7 +1974,362 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "library-1440-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "subs-1440-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(15, 15, 15)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(15, 15, 15)",
+      "color": "rgb(255, 255, 255)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 1152,
+      "columns": 3,
+      "columnWidth": "373.328px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": {
+      "w": 373.33,
+      "h": 278,
+      "width": "373.328px"
+    },
+    "thumb": {
+      "w": 373.33,
+      "h": 209.98,
+      "border-radius": "14px"
+    },
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "shorts-1440-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(15, 15, 15)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(15, 15, 15)",
+      "color": "rgb(255, 255, 255)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 1152,
+      "columns": 3,
+      "columnWidth": "373.328px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": {
+      "w": 373.33,
+      "h": 310,
+      "width": "373.328px"
+    },
+    "thumb": {
+      "w": 373.33,
+      "h": 209.98,
+      "border-radius": "12px"
+    },
+    "title": {
+      "w": 285.33,
+      "h": 44,
+      "font-size": "16px",
+      "line-height": "22px",
+      "font-weight": "500",
+      "color": "rgb(15, 15, 15)"
+    },
+    "meta": {
+      "w": 75.42,
+      "h": 20,
+      "font-size": "14px",
+      "line-height": "20px",
+      "color": "rgb(96, 96, 96)"
+    },
+    "badge": {
+      "w": 45.09,
+      "h": 18,
+      "font-size": "12px",
+      "font-weight": "500",
+      "background-color": "rgba(0, 0, 0, 0.8)",
+      "border-radius": "4px"
+    },
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "channel-1440-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": {
+      "w": 100.8,
+      "h": 36,
+      "height": "36px",
+      "border-radius": "18px",
+      "background-color": "rgb(15, 15, 15)",
+      "font-size": "14px"
+    },
+    "grid": {
+      "w": 1152,
+      "columns": 3,
+      "columnWidth": "373.328px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "playlist-1440-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 1440,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 240,
+      "h": 844,
+      "width": "240px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 216,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 598,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
   },
   "home-768-light": {
     "theme": "light",
@@ -1001,7 +2429,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "watch-768-light": {
     "theme": "light",
@@ -1061,7 +2490,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "search-768-light": {
     "theme": "light",
@@ -1127,7 +2557,362 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "library-768-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "subs-768-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(15, 15, 15)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(15, 15, 15)",
+      "color": "rgb(255, 255, 255)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 648,
+      "columns": 2,
+      "columnWidth": "316px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": {
+      "w": 316,
+      "h": 245.75,
+      "width": "316px"
+    },
+    "thumb": {
+      "w": 316,
+      "h": 177.75,
+      "border-radius": "14px"
+    },
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "shorts-768-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(15, 15, 15)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(15, 15, 15)",
+      "color": "rgb(255, 255, 255)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 648,
+      "columns": 2,
+      "columnWidth": "316px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": {
+      "w": 316,
+      "h": 277.75,
+      "width": "316px"
+    },
+    "thumb": {
+      "w": 316,
+      "h": 177.75,
+      "border-radius": "12px"
+    },
+    "title": {
+      "w": 228,
+      "h": 44,
+      "font-size": "16px",
+      "line-height": "22px",
+      "font-weight": "500",
+      "color": "rgb(15, 15, 15)"
+    },
+    "meta": {
+      "w": 75.42,
+      "h": 20,
+      "font-size": "14px",
+      "line-height": "20px",
+      "color": "rgb(96, 96, 96)"
+    },
+    "badge": {
+      "w": 45.09,
+      "h": 18,
+      "font-size": "12px",
+      "font-weight": "500",
+      "background-color": "rgba(0, 0, 0, 0.8)",
+      "border-radius": "4px"
+    },
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "channel-768-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": {
+      "w": 100.8,
+      "h": 36,
+      "height": "36px",
+      "border-radius": "18px",
+      "background-color": "rgb(15, 15, 15)",
+      "font-size": "14px"
+    },
+    "grid": {
+      "w": 648,
+      "columns": 2,
+      "columnWidth": "316px",
+      "columnGap": "16px",
+      "rowGap": "40px"
+    },
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "playlist-768-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 768,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 72,
+      "h": 968,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 200,
+      "h": 24,
+      "height": "24px",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
   },
   "home-390-light": {
     "theme": "light",
@@ -1227,7 +3012,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "watch-390-light": {
     "theme": "light",
@@ -1287,7 +3073,8 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
   },
   "search-390-light": {
     "theme": "light",
@@ -1353,6 +3140,361 @@
       "border-top-color": "oklch(0.929 0.013 255.508)"
     },
     "logoMark": true,
-    "brandText": "VidTube"
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "library-390-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "subs-390-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(15, 15, 15)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(15, 15, 15)",
+      "color": "rgb(255, 255, 255)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 366,
+      "columns": 1,
+      "columnWidth": "366px",
+      "columnGap": "16px",
+      "rowGap": "24px"
+    },
+    "card": {
+      "w": 366,
+      "h": 273.88,
+      "width": "366px"
+    },
+    "thumb": {
+      "w": 366,
+      "h": 205.88,
+      "border-radius": "14px"
+    },
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "shorts-390-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "gap": "24px"
+    },
+    "chip": {
+      "w": 41.36,
+      "h": 32,
+      "height": "32px",
+      "border-radius": "8px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "background-color": "rgb(15, 15, 15)",
+      "padding-left": "12px"
+    },
+    "chipActive": {
+      "w": 41.36,
+      "h": 32,
+      "background-color": "rgb(15, 15, 15)",
+      "color": "rgb(255, 255, 255)"
+    },
+    "pill": null,
+    "grid": {
+      "w": 366,
+      "columns": 1,
+      "columnWidth": "366px",
+      "columnGap": "16px",
+      "rowGap": "24px"
+    },
+    "card": {
+      "w": 366,
+      "h": 305.88,
+      "width": "366px"
+    },
+    "thumb": {
+      "w": 366,
+      "h": 205.88,
+      "border-radius": "12px"
+    },
+    "title": {
+      "w": 278,
+      "h": 44,
+      "font-size": "16px",
+      "line-height": "22px",
+      "font-weight": "500",
+      "color": "rgb(15, 15, 15)"
+    },
+    "meta": {
+      "w": 75.42,
+      "h": 20,
+      "font-size": "14px",
+      "line-height": "20px",
+      "color": "rgb(96, 96, 96)"
+    },
+    "badge": {
+      "w": 45.09,
+      "h": 18,
+      "font-size": "12px",
+      "font-weight": "500",
+      "background-color": "rgba(0, 0, 0, 0.8)",
+      "border-radius": "4px"
+    },
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "channel-390-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": {
+      "w": 100.8,
+      "h": 36,
+      "height": "36px",
+      "border-radius": "18px",
+      "background-color": "rgb(15, 15, 15)",
+      "font-size": "14px"
+    },
+    "grid": {
+      "w": 366,
+      "columns": 1,
+      "columnWidth": "366px",
+      "columnGap": "16px",
+      "rowGap": "24px"
+    },
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
+  },
+  "playlist-390-light": {
+    "theme": "light",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyColor": "rgb(15, 15, 15)",
+    "bodyFont": "Roboto, Tajawal, Arial, sans-serif",
+    "bodySize": "14px",
+    "bodyLine": "20px",
+    "header": {
+      "w": 390,
+      "h": 56,
+      "background-color": "rgb(255, 255, 255)",
+      "height": "56px",
+      "position": "fixed",
+      "z-index": "50"
+    },
+    "sidebar": {
+      "w": 0,
+      "h": 0,
+      "width": "72px",
+      "background-color": "rgb(255, 255, 255)",
+      "position": "fixed"
+    },
+    "guideItem": {
+      "w": 255,
+      "h": 40,
+      "height": "40px",
+      "border-radius": "10px",
+      "font-size": "14px",
+      "font-weight": "500",
+      "gap": "24px"
+    },
+    "chip": null,
+    "chipActive": null,
+    "pill": null,
+    "grid": null,
+    "card": null,
+    "thumb": null,
+    "title": null,
+    "meta": null,
+    "badge": null,
+    "searchField": {
+      "w": 0,
+      "h": 0,
+      "height": "auto",
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-radius": "0px",
+      "font-size": "16px",
+      "border-top-color": "oklch(0.929 0.013 255.508)"
+    },
+    "logoMark": true,
+    "brandText": "VidTube",
+    "defects": []
   }
 }

@@ -202,7 +202,7 @@
  * by an inline script before first paint, which is what stops the dark
  * palette flashing on a light-theme load.
  */
-html[data-theme="light"] {
+[data-theme="light"] {
   --color-yt-bg: #ffffff;
   --color-yt-raised: #ffffff;
   --color-yt-surface: #f2f2f2;
@@ -226,7 +226,32 @@ html[data-theme="light"] {
   color-scheme: light;
 }
 
-html[data-theme="dark"] {
+/*
+ * The dark values are repeated here, not only in @theme, so that a nested
+ * [data-theme="dark"] can re-establish them inside a light page. Shorts is
+ * an immersive dark surface in both themes and needs exactly that.
+ */
+[data-theme="dark"] {
+  --color-yt-bg: #0f0f0f;
+  --color-yt-raised: #282828;
+  --color-yt-surface: #272727;
+  --color-yt-hover: #3f3f3f;
+  --color-yt-border: #303030;
+  --color-yt-text: #f1f1f1;
+  --color-yt-sub: #aaaaaa;
+  --color-yt-dim: #717171;
+  --color-yt-search: #121212;
+  --color-yt-btn: #222222;
+  --color-yt-blue: #3ea6ff;
+  --color-yt-placeholder: #1f1f1f;
+
+  --yt-hover-wash: rgb(255 255 255 / 10%);
+  --color-yt-chip-active-hover: #ffffff;
+  --yt-scroll-thumb: #4d4d4d;
+  --yt-scroll-thumb-hover: #6b6b6b;
+  --yt-search-border: #303030;
+  --yt-menu-shadow: 0 4px 32px rgb(0 0 0 / 50%);
+
   color-scheme: dark;
 }
 
