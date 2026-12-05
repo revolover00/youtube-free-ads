@@ -196,7 +196,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
               onExpand();
             }}
             className="w-8 h-8 rounded-full bg-black/60 hover:bg-black text-white grid place-items-center transition-colors"
-            title={t("expand")}
+            data-tip={t("expand")}
             aria-label={t("expand")}
           >
             <FullscreenIcon className="w-4 h-4" />
@@ -207,7 +207,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
               onClose();
             }}
             className="w-8 h-8 rounded-full bg-black/60 hover:bg-black text-white grid place-items-center transition-colors"
-            title={t("closeMiniplayer")}
+            data-tip={t("closeMiniplayer")}
             aria-label={t("closeMiniplayer")}
           >
             <CloseIcon className="w-4 h-4" />
@@ -233,7 +233,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
               onExpand();
             }}
             className="w-8 h-8 rounded-full hover:bg-yt-surface text-yt-sub hover:text-white grid place-items-center transition-colors"
-            title={t("expand")}
+            data-tip={t("expand")}
             aria-label={t("expand")}
           >
             <ChevronUpIcon className="w-5 h-5" />
@@ -244,7 +244,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
               onClose();
             }}
             className="w-8 h-8 rounded-full hover:bg-yt-surface text-yt-sub hover:text-white grid place-items-center transition-colors"
-            title={t("closeMiniplayer")}
+            data-tip={t("closeMiniplayer")}
             aria-label={t("closeMiniplayer")}
           >
             <CloseIcon className="w-4 h-4" />

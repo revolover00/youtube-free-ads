@@ -175,7 +175,7 @@ function QueuePanel({ onOpen }: { onOpen: (v: PipedVideo) => void }) {
           <button
             onClick={() => appStore.clearQueue()}
             className="text-xs text-yt-sub hover:text-yt-red px-2 py-1 rounded hover:bg-yt-bg transition-colors flex items-center gap-1 font-medium cursor-pointer"
-            title={isAr ? "مسح الطابور" : "Clear queue"}
+            data-tip={isAr ? "مسح الطابور" : "Clear queue"}
           >
             <TrashIcon className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{isAr ? "مسح" : "Clear"}</span>

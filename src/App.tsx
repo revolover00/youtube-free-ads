@@ -20,6 +20,9 @@ import {
   UserIcon,
   VideoIcon,
 } from "./components/yt-icons";
+import { installRipple } from "./lib/ripple";
+import { installTooltips } from "./lib/tooltip";
+import { TopProgress } from "./components/TopProgress";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   useInfiniteQuery,
@@ -290,6 +293,10 @@ export default function App() {
   likedRef.current = liked;
 
   // Auto-refresh home feed if > 30 minutes have elapsed since last build
+  // The press ripple, attached once for the whole document.
+  useEffect(() => installRipple(), []);
+  useEffect(() => installTooltips(), []);
+
   useEffect(() => {
     const THIRTY_MINUTES_MS = 30 * 60 * 1000;
     const checkAgeAndRefresh = () => {
@@ -941,6 +948,14 @@ export default function App() {
 
   const [feedGridEl, setFeedGridEl] = useState<HTMLDivElement | null>(null);
 
+  /*
+    The bar is a claim that the app is fetching the page you asked for.
+    `feed === null` is that condition on every list surface; the watch
+    page has its own content state. Tie it to nothing else -- a bar that
+    shows when the app is idle teaches people to ignore it.
+  */
+  const navBusy = isFeedMode && feed === null;
+
   const shortsItems = useMemo(
     () => (feed || []).filter((v) => isShortsVideo(v)).slice(0, 10),
     [feed],
@@ -1564,6 +1579,7 @@ export default function App() {
 
   return (
     <div id="app-root" className="min-h-screen bg-yt-bg text-yt-text relative">
+      <TopProgress active={navBusy} />
       <Header
         onToggleSidebar={() =>
           inWatch || window.innerWidth < 768 ? setDrawer(true) : setExpanded((e) => !e)

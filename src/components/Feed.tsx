@@ -4,6 +4,8 @@ import { getStreams } from "../lib/api";
 import { appStore, useAppStore } from "../lib/appStore";
 import {
   AlertIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   ClockIcon,
   ListPlusIcon,
   MoreIcon,
@@ -106,9 +108,65 @@ export function ChipsBar({
     ? chips.map((c) => (typeof c === "string" ? { id: c, label: c } : c))
     : defaultChips;
 
+  /*
+    The reference puts a round arrow at whichever end of the chip row is
+    still scrollable, over a short fade of the page background. Without
+    them an overflowing row looks like a row that simply ends, and on a
+    desktop with no touchpad there is no obvious way to reach the chips
+    past the edge.
+  */
+  const [rail, setRail] = useState<HTMLDivElement | null>(null);
+  const [overflow, setOverflow] = useState({ start: false, end: false });
+
+  useEffect(() => {
+    if (!rail) return;
+    const read = () => {
+      // `scrollLeft` runs negative in a right-to-left row, so compare on
+      // magnitude rather than sign and the same code serves both.
+      const pos = Math.abs(rail.scrollLeft);
+      const max = rail.scrollWidth - rail.clientWidth;
+      setOverflow({ start: pos > 1, end: max - pos > 1 });
+    };
+    read();
+    rail.addEventListener("scroll", read, { passive: true });
+    const ro = new ResizeObserver(read);
+    ro.observe(rail);
+    return () => {
+      rail.removeEventListener("scroll", read);
+      ro.disconnect();
+    };
+  }, [rail, list.length]);
+
+  const nudge = (dir: 1 | -1) =>
+    rail?.scrollBy({ left: dir * Math.max(200, rail.clientWidth * 0.8), behavior: "smooth" });
+
   return (
-    <div className="sticky top-14 z-40 bg-yt-bg py-3">
-      <div className="flex gap-3 overflow-x-auto no-scrollbar items-center">
+    <div className="sticky top-14 z-40 bg-yt-bg py-3 relative">
+      {overflow.start && (
+        <div className="yt-chip-fade yt-chip-fade-start absolute inset-y-0 start-0 z-10 flex items-center pe-6">
+          <button
+            type="button"
+            onClick={() => nudge(isAr ? 1 : -1)}
+            className="yt-icon-btn"
+            aria-label={isAr ? "السابق" : "Previous"}
+          >
+            <ChevronLeftIcon className="h-6 w-6 rtl:rotate-180" />
+          </button>
+        </div>
+      )}
+      {overflow.end && (
+        <div className="yt-chip-fade yt-chip-fade-end absolute inset-y-0 end-0 z-10 flex items-center ps-6">
+          <button
+            type="button"
+            onClick={() => nudge(isAr ? -1 : 1)}
+            className="yt-icon-btn"
+            aria-label={isAr ? "التالي" : "Next"}
+          >
+            <ChevronRightIcon className="h-6 w-6 rtl:rotate-180" />
+          </button>
+        </div>
+      )}
+      <div ref={setRail} className="flex gap-3 overflow-x-auto no-scrollbar items-center">
         {onOpenAIAlgorithm && (
           <button
             onClick={onOpenAIAlgorithm}
@@ -253,7 +311,7 @@ function CardMenu({
           align="end"
           side="bottom"
           sideOffset={6}
-          className="z-[999] w-56 rounded-xl bg-yt-raised border border-yt-border py-1.5 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/80 text-yt-text backdrop-blur-none animate-in fade-in zoom-in-95 duration-150"
+          className="z-[999] w-56 rounded-xl bg-yt-raised border border-yt-border py-1.5 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/80 text-yt-text backdrop-blur-none animate-in fade-in duration-100"
           onClick={(e) => e.stopPropagation()}
         >
           {items.map((it) => (

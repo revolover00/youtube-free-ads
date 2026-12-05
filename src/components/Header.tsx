@@ -201,7 +201,7 @@ export default function Header({
               onClick={onBack}
               className="yt-icon-btn"
               aria-label={t("back")}
-              title={t("backAndMinimize")}
+              data-tip={t("backAndMinimize")}
             >
               {isAr ? <ForwardIcon className="w-5 h-5" /> : <BackIcon className="w-5 h-5" />}
             </button>
@@ -210,6 +210,7 @@ export default function Header({
               onClick={onToggleSidebar}
               className="yt-icon-btn hidden md:grid"
               aria-label={t("menu")}
+              data-tip={t("menu")}
             >
               <MenuIcon className="w-5 h-5" />
             </button>
@@ -236,7 +237,7 @@ export default function Header({
               e.preventDefault();
               submit(query);
             }}
-            className="flex flex-1 h-10 items-center relative"
+            className="flex min-w-0 flex-1 h-10 items-center relative"
           >
             <div className="flex flex-1 items-center h-full rounded-s-full border border-yt-border bg-yt-search ps-4 pe-1 focus-within:border-yt-blue">
               <input
@@ -259,6 +260,7 @@ export default function Header({
                   onClick={() => setQuery("")}
                   className="ms-2 text-yt-sub hover:text-yt-text"
                   aria-label={t("clearSearch")}
+                  data-tip={t("clearSearch")}
                 >
                   <CloseIcon className="w-5 h-5" />
                 </button>
@@ -268,6 +270,7 @@ export default function Header({
               type="submit"
               className="h-full w-16 grid place-items-center rounded-e-full border border-s-0 border-yt-border bg-yt-btn hover:bg-yt-hover transition-colors"
               aria-label={t("searchTooltip")}
+              data-tip={t("searchTooltip")}
             >
               <SearchIcon className="w-5 h-5" />
             </button>
@@ -295,6 +298,7 @@ export default function Header({
             onClick={startListening}
             className="yt-icon-btn yt-icon-btn-filled hidden lg:grid"
             aria-label={t("voiceSearchTooltip")}
+            data-tip={t("voiceSearchTooltip")}
           >
             <MicIcon className="w-5 h-5" />
           </button>
@@ -306,6 +310,7 @@ export default function Header({
             onClick={() => setMobileSearch(true)}
             className="yt-icon-btn sm:hidden"
             aria-label={t("searchTooltip")}
+            data-tip={t("searchTooltip")}
           >
             <SearchIcon className="w-5 h-5" />
           </button>
@@ -345,6 +350,7 @@ export default function Header({
               onClick={openBell}
               className="yt-icon-btn relative"
               aria-label={t("notifications")}
+              data-tip={t("notifications")}
             >
               <BellIcon className="w-5 h-5" />
               {unreadCount > 0 && (
@@ -454,7 +460,7 @@ export default function Header({
               <button
                 onClick={() => signIn().catch(() => {})}
                 className="hidden sm:flex h-9 items-center gap-1.5 ps-3 pe-4 rounded-full border border-yt-border text-yt-blue hover:bg-yt-blue/10 text-sm font-medium transition-colors"
-                title={t("signInWithGoogle")}
+                data-tip={t("signInWithGoogle")}
               >
                 <SignInIcon className="w-4 h-4" />
                 <span>{t("signIn")}</span>
@@ -465,6 +471,7 @@ export default function Header({
               onClick={() => setPopover(popover === "account" ? null : "account")}
               className="w-8 h-8 rounded-full ms-2 grid place-items-center text-sm font-medium bg-[#3ea6ff] text-[#0f0f0f] overflow-hidden"
               aria-label={t("account")}
+              data-tip={t("account")}
             >
               {user?.photoURL ? (
                 <img
@@ -659,7 +666,12 @@ export default function Header({
                   className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-yt-sub"
                 />
                 {query && (
-                  <button type="button" onClick={() => setQuery("")} aria-label={t("clearSearch")}>
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label={t("clearSearch")}
+                    data-tip={t("clearSearch")}
+                  >
                     <CloseIcon className="w-5 h-5 text-yt-sub" />
                   </button>
                 )}
@@ -668,6 +680,7 @@ export default function Header({
                 type="submit"
                 className="w-14 grid place-items-center rounded-e-full bg-yt-raised"
                 aria-label={t("searchTooltip")}
+                data-tip={t("searchTooltip")}
               >
                 <SearchIcon className="w-5 h-5" />
               </button>
@@ -676,6 +689,7 @@ export default function Header({
               onClick={startListening}
               className="w-10 h-10 my-auto rounded-full bg-yt-raised grid place-items-center"
               aria-label={t("voiceSearchTooltip")}
+              data-tip={t("voiceSearchTooltip")}
             >
               <MicIcon className="w-5 h-5" />
             </button>

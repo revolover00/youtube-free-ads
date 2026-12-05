@@ -282,6 +282,201 @@ for (const [label, path] of [
   await p2.close();
 }
 
+/* -------------------------------------------------- controls collide */
+
+// Two controls drawn on top of each other is not an overflow, is not
+// invisible text and is not a clipped control, so the audit scored it
+// clean at every viewport. It is still two buttons in the same place.
+// This caught a duplicated search button at 768 and, underneath it, a
+// search form that refused to shrink and overlapped the Create button.
+console.log("\nno two controls occupy the same space");
+for (const w of [1440, 768, 390]) {
+  const p5 = await open("/", w);
+  const clash = await p5.evaluate(() => {
+    const boxes = [];
+    for (const el of document.querySelectorAll("header button, header a")) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      boxes.push({
+        label: (el.getAttribute("aria-label") || el.textContent.trim() || "?").slice(0, 16),
+        l: r.left,
+        r: r.right,
+        t: r.top,
+        b: r.bottom,
+      });
+    }
+    const hits = [];
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i];
+        const c = boxes[j];
+        // A nested control (a button inside a link) legitimately sits
+        // inside its parent; only flag siblings that genuinely straddle.
+        const dx = Math.min(a.r, c.r) - Math.max(a.l, c.l);
+        const dy = Math.min(a.b, c.b) - Math.max(a.t, c.t);
+        const contained = (a.l >= c.l && a.r <= c.r) || (c.l >= a.l && c.r <= a.r);
+        if (dx > 2 && dy > 2 && !contained) hits.push(`${a.label}/${c.label} ${Math.round(dx)}px`);
+      }
+    }
+    return hits;
+  });
+  check(`at ${w} no masthead controls overlap`, clash, []);
+  await p5.close();
+}
+
+/* ------------------------------------------------------------ motion */
+
+console.log("\nthe interface answers a press the way the reference does");
+page = await open("/");
+
+// The ripple. Every shared control should answer a press with a circle
+// that grows from the point of contact and is clipped to the control's
+// own shape -- that clipping is what makes a round button ripple round
+// and a pill ripple pill-shaped without per-control code.
+for (const sel of [".yt-icon-btn", ".yt-chip", ".yt-guide-item"]) {
+  const r = await page.evaluate((s2) => {
+    const el = document.querySelector(s2);
+    if (!el) return { missing: true };
+    const box = el.getBoundingClientRect();
+    el.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        clientX: box.left + box.width / 2,
+        clientY: box.top + box.height / 2,
+      }),
+    );
+    const rip = el.querySelector(".yt-ripple");
+    const host = getComputedStyle(el);
+    return {
+      rippled: !!rip,
+      anim: rip ? getComputedStyle(rip).animationName : null,
+      clipped: host.overflow === "hidden" && host.position === "relative",
+    };
+  }, sel);
+  check(`${sel} ripples on press`, r.rippled, true);
+  check(`${sel} clips its ripple to its own shape`, r.clipped, true);
+}
+
+// A ripple that outlives its animation piles up invisible nodes.
+await page.waitForTimeout(1200);
+const leftover = await page.evaluate(() => document.querySelectorAll(".yt-ripple").length);
+check("ripples remove themselves when finished", leftover, 0);
+
+// Tooltips. The reference draws its own under the control; the OS one is
+// the wrong typeface in the wrong place after a delay we do not control.
+const nativeTitles = await page.evaluate(
+  () => document.querySelectorAll("header button[title]").length,
+);
+check("no OS tooltips left on masthead buttons", nativeTitles, 0);
+
+await page.hover("[data-tip]");
+await page.waitForTimeout(600);
+const tip = await page.evaluate(() => {
+  const t = document.querySelector(".yt-tip");
+  if (!t) return { shown: false };
+  const box = t.getBoundingClientRect();
+  const host = document.querySelector("[data-tip]").getBoundingClientRect();
+  return {
+    shown: true,
+    below: box.top >= host.bottom,
+    inViewport: box.left >= 0 && box.right <= window.innerWidth,
+    size: getComputedStyle(t).fontSize,
+  };
+});
+check("hovering a control shows a drawn tooltip", tip.shown, true);
+check("the tooltip sits under its control", tip.below, true);
+check("the tooltip stays inside the viewport", tip.inViewport, true);
+check("the tooltip is 12px", tip.size, "12px");
+
+await page.mouse.move(700, 600);
+await page.waitForTimeout(300);
+const tipGone = await page.evaluate(() => !document.querySelector(".yt-tip"));
+check("the tooltip leaves with the pointer", tipGone, true);
+await page.close();
+
+/* ------------------------------------------------- chip row overflow */
+
+console.log("\nan overflowing chip row offers a way to reach the rest");
+for (const [w, shouldOverflow] of [
+  [1440, false],
+  [768, true],
+]) {
+  const p3 = await open("/", w);
+  const before = await p3.evaluate(() => {
+    const rail = document.querySelector(".yt-chip")?.parentElement;
+    return {
+      overflows: rail.scrollWidth > rail.clientWidth + 1,
+      start: !!document.querySelector(".yt-chip-fade-start"),
+      end: !!document.querySelector(".yt-chip-fade-end"),
+    };
+  });
+  check(
+    `at ${w} the row ${shouldOverflow ? "overflows" : "fits"}`,
+    before.overflows,
+    shouldOverflow,
+  );
+  // An arrow pointing back is wrong before anything has scrolled.
+  check(`at ${w} there is no arrow pointing back yet`, before.start, false);
+  check(`at ${w} the forward arrow matches the overflow`, before.end, shouldOverflow);
+
+  if (shouldOverflow && before.end) {
+    await p3.click(".yt-chip-fade-end button");
+    await p3.waitForTimeout(800);
+    const after = await p3.evaluate(() => {
+      const rail = document.querySelector(".yt-chip")?.parentElement;
+      return {
+        moved: Math.abs(rail.scrollLeft) > 20,
+        back: !!document.querySelector(".yt-chip-fade-start"),
+      };
+    });
+    check(`at ${w} the arrow scrolls the row`, after.moved, true);
+    check(`at ${w} the arrow back appears once scrolled`, after.back, true);
+  } else if (shouldOverflow) {
+    check(`at ${w} the arrow scrolls the row`, "no arrow to click", true);
+    check(`at ${w} the arrow back appears once scrolled`, "no arrow to click", true);
+  }
+  await p3.close();
+}
+
+/* ------------------------------------------------- navigation progress */
+
+console.log("\na slow page says so");
+{
+  const p4 = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  await p4.addInitScript(() => localStorage.setItem("yt:theme", "dark"));
+  // Hold the data back, or the fixture answers before anything can be seen.
+  await p4.route("**/_serverFn/**", async (r) => {
+    await new Promise((d) => setTimeout(d, 2500));
+    await r.continue();
+  });
+  await p4.goto(BASE + "/", { waitUntil: "domcontentloaded", timeout: 45000 });
+  await p4.waitForTimeout(1500);
+  const bar = await p4.evaluate(() => {
+    const el = document.querySelector(".yt-topbar");
+    if (!el) return { shown: false };
+    const box = el.getBoundingClientRect();
+    return {
+      shown: true,
+      atTop: box.top === 0,
+      thin: box.height <= 4,
+      partial: box.width > 0 && box.width < window.innerWidth,
+    };
+  });
+  check("a loading page shows the progress bar", bar.shown, true);
+  check("the bar is at the top of the window", bar.atTop, true);
+  check("the bar is a hairline", bar.thin, true);
+  check("the bar stops short of the end while still loading", bar.partial, true);
+
+  await p4.waitForTimeout(5000);
+  const done = await p4.evaluate(() => ({
+    bar: !!document.querySelector(".yt-topbar"),
+    cards: document.querySelectorAll(".yt-grid article").length,
+  }));
+  check("the bar leaves when the content lands", done.bar, false);
+  check("the content actually landed", done.cards > 0, true);
+  await p4.close();
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

@@ -543,29 +543,31 @@ body {
  * speeds. The reference settles its hover background in about 0.1s, the
  * same figure already locked for `.yt-pill`.
  */
-.yt-icon-btn {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 9999px;
-  color: var(--color-yt-text);
-  transition: background-color 0.1s ease;
-}
-.yt-icon-btn:hover {
-  background-color: var(--color-yt-surface);
-}
-/* The 32px variant used inside panels and menu headers. */
-.yt-icon-btn-sm {
-  width: 32px;
-  height: 32px;
-}
-/* The filled variant: the voice-search control sits on a surface already. */
-.yt-icon-btn-filled {
-  background-color: var(--color-yt-surface);
-}
-.yt-icon-btn-filled:hover {
-  background-color: var(--color-yt-hover);
+@layer components {
+  .yt-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    color: var(--color-yt-text);
+    transition: background-color 0.1s ease;
+  }
+  .yt-icon-btn:hover {
+    background-color: var(--color-yt-surface);
+  }
+  /* The 32px variant used inside panels and menu headers. */
+  .yt-icon-btn-sm {
+    width: 32px;
+    height: 32px;
+  }
+  /* The filled variant: the voice-search control sits on a surface already. */
+  .yt-icon-btn-filled {
+    background-color: var(--color-yt-surface);
+  }
+  .yt-icon-btn-filled:hover {
+    background-color: var(--color-yt-hover);
+  }
 }
 
 @keyframes progress {
@@ -656,4 +658,136 @@ html[data-shot-mode] body {
   overflow: hidden;
   /* Taps belong to the exit catcher above, never to the player. */
   pointer-events: none;
+}
+
+/*
+ * Press feedback: the ripple.
+ *
+ * This was the largest remaining gap between this interface and the
+ * reference, and it is a motion gap rather than a drawing one. The
+ * reference answers a press on every control -- icon buttons, pills,
+ * chips, guide rows -- with a circle that grows from the point of contact
+ * and fades as it goes. Without it a click produces only an instant
+ * background swap, which is what makes the interface feel like a
+ * screenshot that happens to respond.
+ *
+ * The host needs `position: relative` so the circle can be placed, and
+ * `overflow: hidden` so it is clipped to the control's own shape -- that
+ * is what makes a round button ripple round and a pill ripple pill-shaped
+ * without any per-control code.
+ */
+.yt-icon-btn,
+.yt-pill,
+.yt-chip,
+.yt-guide-item,
+.yt-mini-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.yt-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scale(0);
+  animation: yt-ripple 0.5s cubic-bezier(0.2, 0, 0.2, 1) forwards;
+}
+
+@keyframes yt-ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/*
+ * A ripple is feedback about something the user just did themselves, so
+ * it is safe to drop entirely when reduced motion is requested -- the
+ * background change still confirms the press.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .yt-ripple {
+    display: none;
+  }
+}
+
+/*
+ * The hover tooltip. Dark in both themes, the way the reference draws it
+ * -- a tooltip is an overlay on the page rather than part of it, so it
+ * does not follow the page's own light/dark surface.
+ */
+.yt-tip {
+  position: fixed;
+  z-index: 9999;
+  padding: 5px 8px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 90%);
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: yt-tip-in 0.1s ease-out;
+}
+
+@keyframes yt-tip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yt-tip {
+    animation: none;
+  }
+}
+
+/*
+ * The navigation progress bar. Above the masthead (z-50) because it
+ * describes the whole window, not the content under it.
+ */
+.yt-topbar {
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  z-index: 60;
+  height: 3px;
+  background: var(--color-yt-red, #f00);
+  pointer-events: none;
+  transition-property: width, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yt-topbar {
+    transition: none;
+  }
+}
+
+/*
+ * The fade behind the chip-row arrows. Written as logical directions so
+ * it follows the writing mode -- an Arabic reader scrolls the row the
+ * other way, and a gradient hard-coded to `right` would fade the wrong
+ * end. `inset-inline` in the gradient is not a thing, so the two ends
+ * are declared separately and swapped under `[dir="rtl"]`.
+ */
+.yt-chip-fade {
+  pointer-events: none;
+}
+.yt-chip-fade > button {
+  pointer-events: auto;
+}
+.yt-chip-fade-start {
+  background: linear-gradient(to right, var(--color-yt-bg) 60%, transparent);
+}
+.yt-chip-fade-end {
+  background: linear-gradient(to left, var(--color-yt-bg) 60%, transparent);
+}
+[dir="rtl"] .yt-chip-fade-start {
+  background: linear-gradient(to left, var(--color-yt-bg) 60%, transparent);
+}
+[dir="rtl"] .yt-chip-fade-end {
+  background: linear-gradient(to right, var(--color-yt-bg) 60%, transparent);
 }
