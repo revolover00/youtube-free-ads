@@ -76,7 +76,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
                 isActive
                   ? "bg-white text-black font-semibold shadow-md"
-                  : "bg-yt-surface text-yt-sub hover:text-white hover:bg-yt-surface"
+                  : "bg-yt-surface text-yt-sub hover:text-yt-text hover:bg-yt-surface"
               }`}
             >
               <Icon className="w-4 h-4" />

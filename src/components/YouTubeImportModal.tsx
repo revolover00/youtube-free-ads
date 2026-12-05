@@ -310,7 +310,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
     >
       <div
         id="yt-import-modal-card"
-        className="relative w-full max-w-lg bg-yt-nav border border-yt-border rounded-xl shadow-[0_4px_32px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg bg-yt-nav border border-yt-border rounded-xl yt-menu-shadow overflow-hidden flex flex-col max-h-[90vh]"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-yt-border bg-yt-surface">

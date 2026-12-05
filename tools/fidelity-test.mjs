@@ -631,6 +631,157 @@ for (const label of ["History", "Playlists", "Your videos", "Watch Later", "Like
 }
 await p7.close();
 
+/* ------------------------------------------ the guide tells the truth */
+
+// `activeNav` is set by the click handlers, but a deep link or a reload
+// runs no click handler -- it runs the URL->state effect, where four
+// branches never touched the highlight. Home stayed lit on search, watch,
+// channel and playlist.
+console.log("\nthe guide highlight matches the page");
+const NAV = [
+  ["/", "Home"],
+  ["/shorts", "Shorts"],
+  ["/subscriptions", "Subscriptions"],
+  ["/library?k=Watch+Later", "Watch Later"],
+  ["/results?search_query=lofi", ""],
+  ["/watch?v=fixture0", ""],
+  ["/channel/UCfixture1", ""],
+  ["/playlist?list=PLfixture1", ""],
+];
+const p8 = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+await p8.addInitScript(() => localStorage.setItem("yt:theme", "dark"));
+for (const [route, want] of NAV) {
+  await p8.goto(`${BASE}${route}`, { waitUntil: "networkidle", timeout: 45000 });
+  await p8.waitForTimeout(2200);
+  const active = await p8.evaluate(() => {
+    const lit = [...document.querySelectorAll(".yt-guide-item")].filter((e) => {
+      const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g);
+      return m && m[3] !== "0" && !(m[0] === "0" && m[1] === "0" && m[2] === "0" && !m[3]);
+    });
+    // The mini guide and the drawer both render the same item.
+    return [...new Set(lit.map((e) => e.textContent.trim()))].join("|");
+  });
+  check(want ? `${route} lights "${want}"` : `${route} lights nothing`, active, want);
+}
+await p8.close();
+
+/* --------------------------------------------- search actually renders */
+
+// searchPage() was the last server function with no fixture guard, so
+// under fixture both /results and /subscriptions rendered zero items and
+// every audit of them was inspecting an empty page.
+console.log("\nsearch returns all three kinds of result");
+const p9 = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+await p9.addInitScript(() => localStorage.setItem("yt:theme", "dark"));
+await p9.goto(`${BASE}/results?search_query=lofi`, { waitUntil: "networkidle", timeout: 45000 });
+await p9.waitForTimeout(3500);
+const sr = await p9.evaluate(() => {
+  const imgs = [...document.querySelectorAll("img")];
+  const t = document.body.innerText;
+  return {
+    cards: document.querySelectorAll("article").length,
+    broken: imgs.filter((i) => i.complete && i.naturalWidth === 0).length,
+    channel: /subscribers/i.test(t),
+    playlist: /\b42\b/.test(t),
+  };
+});
+check("search lists videos", sr.cards > 10, true);
+check("search shows a channel card", sr.channel, true);
+check("search shows a playlist card", sr.playlist, true);
+check("no search thumbnail is broken", sr.broken, 0);
+await p9.close();
+
+/* ------------------------------------- one shadow, and it follows theme */
+
+// --yt-menu-shadow existed in all three palettes with zero consumers:
+// sixteen surfaces inlined the dark value and nine stacked a second
+// shadow on top, so light theme never got its lighter shadow.
+console.log("\nmenu shadow comes from the token");
+for (const [theme, want] of [
+  ["dark", "rgba(0, 0, 0, 0.5)"],
+  ["light", "rgba(0, 0, 0, 0.2)"],
+]) {
+  const pA = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: theme });
+  await pA.addInitScript((t) => localStorage.setItem("yt:theme", t), theme);
+  await pA.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 45000 });
+  await pA.waitForTimeout(2500);
+  const got = await pA.evaluate(() => {
+    const d = document.createElement("div");
+    d.className = "yt-menu-shadow";
+    document.body.appendChild(d);
+    const v = getComputedStyle(d).boxShadow;
+    d.remove();
+    return v;
+  });
+  check(`${theme} menu shadow uses the token`, got.startsWith(want), true);
+  // Count the layers on the class itself, not just on whatever happens to
+  // be rendered: a menu that is closed cannot show a stacked shadow, so
+  // the sweep below would miss stacking reintroduced at the source.
+  check(`${theme} menu shadow is a single layer`, (got.match(/rgba?\(/g) || []).length, 1);
+  // Frosted glass is out of the contract, and so is a second stacked shadow.
+  const bad = await pA.evaluate(
+    () =>
+      [...document.querySelectorAll("*")]
+        // The debug panel is dev-only (App.tsx gates it behind
+        // import.meta.env.DEV) and ui-audit already excludes it. The
+        // contract governs what ships, not the tooling.
+        .filter((e) => !e.closest("[data-debug-panel]"))
+        .filter((e) => {
+          const cs = getComputedStyle(e);
+          return (
+            (cs.backdropFilter && cs.backdropFilter !== "none") ||
+            (cs.boxShadow.match(/rgba?\(/g) || []).length > 1
+          );
+        }).length,
+  );
+  check(`${theme} has no frosted glass or stacked shadow`, bad, 0);
+  await pA.close();
+}
+
+/* ------------------------------------------------- miniplayer, hovered */
+
+// The miniplayer's title and buttons used hover:text-white on a themed
+// surface. In light theme that is white on #f2f2f2 -- the text vanishes
+// under the cursor, which no screenshot audit would ever catch.
+console.log("\nthe miniplayer survives a cursor in light theme");
+const pB = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+await pB.addInitScript(() => localStorage.setItem("yt:theme", "light"));
+await pB.goto(`${BASE}/watch?v=fixture0`, { waitUntil: "networkidle", timeout: 45000 });
+await pB.waitForTimeout(3000);
+await pB.evaluate(() => {
+  [...document.querySelectorAll(".yt-guide-item")]
+    .find((e) => e.textContent.trim() === "Home")
+    ?.click();
+});
+await pB.waitForTimeout(2500);
+const miniTitle = await pB.$("#miniplayer-player-slot ~ div h4, h4.line-clamp-1");
+if (!miniTitle) {
+  check("the miniplayer appears after leaving the video", "missing", "present");
+} else {
+  await miniTitle.hover();
+  await pB.waitForTimeout(400);
+  const c = await miniTitle.evaluate((e) => {
+    let bg = "rgba(0, 0, 0, 0)";
+    let n = e;
+    while (n && (bg === "rgba(0, 0, 0, 0)" || bg === "transparent")) {
+      bg = getComputedStyle(n).backgroundColor;
+      n = n.parentElement;
+    }
+    const L = (col) => {
+      const [r, g, b] = col
+        .match(/[\d.]+/g)
+        .slice(0, 3)
+        .map(Number);
+      const f = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const [hi, lo] = [L(getComputedStyle(e).color), L(bg)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  });
+  check("the hovered miniplayer title stays readable", c > 4, true);
+}
+await pB.close();
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

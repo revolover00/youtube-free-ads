@@ -51,7 +51,7 @@ export default function KeyboardShortcutsModal({ open, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-yt-raised border border-yt-border rounded-xl shadow-[0_4px_32px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col max-h-[85vh]"
+        className="w-full max-w-xl bg-yt-raised border border-yt-border rounded-xl yt-menu-shadow overflow-hidden flex flex-col max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

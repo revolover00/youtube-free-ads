@@ -1037,7 +1037,7 @@ export default function Watch({
               {moreOpen && (
                 <div
                   role="menu"
-                  className="absolute end-0 top-11 z-50 min-w-[200px] rounded-xl bg-yt-raised py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)]"
+                  className="absolute end-0 top-11 z-50 min-w-[200px] rounded-xl bg-yt-raised py-2 yt-menu-shadow"
                 >
                   <button
                     type="button"
@@ -1336,7 +1336,7 @@ export default function Watch({
               {sortOpen && (
                 <div
                   role="menu"
-                  className="absolute start-0 top-10 z-50 min-w-[180px] rounded-xl bg-yt-raised py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)]"
+                  className="absolute start-0 top-10 z-50 min-w-[180px] rounded-xl bg-yt-raised py-2 yt-menu-shadow"
                 >
                   {(["top", "newest"] as const).map((k) => (
                     <button
@@ -1472,12 +1472,12 @@ export default function Watch({
         <div className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+            className="fixed inset-0 bg-black/60 transition-opacity animate-in fade-in duration-200"
             onClick={() => setMobileCommentsOpen(false)}
           />
 
           {/* Sheet panel */}
-          <div className="relative z-10 w-full max-h-[84vh] h-[84vh] bg-yt-raised border-t border-yt-border/60 rounded-t-2xl shadow-[0_4px_32px_rgba(0,0,0,0.5)] flex flex-col animate-in slide-in-from-bottom duration-200">
+          <div className="relative z-10 w-full max-h-[84vh] h-[84vh] bg-yt-raised border-t border-yt-border/60 rounded-t-2xl yt-menu-shadow flex flex-col animate-in slide-in-from-bottom duration-200">
             {/* Grab handle */}
             <div className="w-10 h-1 rounded-full bg-yt-sub/40 mx-auto mt-2.5 mb-1 shrink-0" />
 

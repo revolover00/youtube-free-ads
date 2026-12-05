@@ -169,7 +169,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
       }
       className={`fixed ${
         !position ? "bottom-16 sm:bottom-6 end-2 sm:end-6" : ""
-      } z-[45] w-[320px] sm:w-[380px] max-w-[calc(100vw-16px)] rounded-xl overflow-hidden bg-yt-raised border border-yt-border shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/90 flex flex-col select-none touch-none cursor-grab active:cursor-grabbing transition-shadow ${
+      } z-[45] w-[320px] sm:w-[380px] max-w-[calc(100vw-16px)] rounded-xl overflow-hidden bg-yt-raised border border-yt-border yt-menu-shadow flex flex-col select-none touch-none cursor-grab active:cursor-grabbing transition-shadow ${
         isDragging
           ? "shadow-cyan-500/20 scale-[1.02]"
           : "animate-in slide-in-from-bottom-5 fade-in-50"
@@ -177,7 +177,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
     >
       {/* Sleek top grab bar indicator for YouTube look */}
       <div className="absolute top-1.5 inset-x-0 z-20 flex justify-center pointer-events-none">
-        <div className="w-10 h-1 rounded-full bg-white/50 backdrop-blur-xs shadow-sm" />
+        <div className="w-10 h-1 rounded-full bg-white/50 shadow-sm" />
       </div>
 
       {/* Video Container with global player slot */}
@@ -218,7 +218,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
       {/* Miniplayer metadata & control footer */}
       <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-yt-raised hover:bg-yt-surface transition-colors">
         <div className="flex-1 min-w-0">
-          <h4 className="text-[13px] font-medium leading-snug line-clamp-1 text-yt-text hover:text-white">
+          <h4 className="text-[13px] font-medium leading-snug line-clamp-1 text-yt-text">
             {video.title || t("miniplayer")}
           </h4>
           <p className="text-[11px] text-yt-sub truncate mt-0.5">
@@ -232,7 +232,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
               e.stopPropagation();
               onExpand();
             }}
-            className="w-8 h-8 rounded-full hover:bg-yt-surface text-yt-sub hover:text-white grid place-items-center transition-colors"
+            className="w-8 h-8 rounded-full hover:bg-yt-surface text-yt-sub hover:text-yt-text grid place-items-center transition-colors"
             data-tip={t("expand")}
             aria-label={t("expand")}
           >
@@ -243,7 +243,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
               e.stopPropagation();
               onClose();
             }}
-            className="w-8 h-8 rounded-full hover:bg-yt-surface text-yt-sub hover:text-white grid place-items-center transition-colors"
+            className="w-8 h-8 rounded-full hover:bg-yt-surface text-yt-sub hover:text-yt-text grid place-items-center transition-colors"
             data-tip={t("closeMiniplayer")}
             aria-label={t("closeMiniplayer")}
           >

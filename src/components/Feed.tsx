@@ -312,7 +312,7 @@ function CardMenu({
           align="end"
           side="bottom"
           sideOffset={6}
-          className="z-[999] w-56 rounded-xl bg-yt-raised border border-yt-border py-1.5 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/80 text-yt-text backdrop-blur-none animate-in fade-in duration-100"
+          className="z-[999] w-56 rounded-xl bg-yt-raised border border-yt-border py-1.5 yt-menu-shadow text-yt-text backdrop-blur-none animate-in fade-in duration-100"
           onClick={(e) => e.stopPropagation()}
         >
           {items.map((it) => (

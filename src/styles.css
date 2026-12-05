@@ -544,6 +544,17 @@ body {
  * same figure already locked for `.yt-pill`.
  */
 @layer components {
+  /*
+    The one menu/dialog/popover shadow. Every surface used to inline
+    `shadow-[0_4px_32px_rgba(0,0,0,0.5)]` -- the dark-theme value -- and
+    most stacked a second `shadow-black/NN` on top of it, so light theme
+    never received its lighter token and the stack was heavier than the
+    spec allows.
+  */
+  .yt-menu-shadow {
+    box-shadow: var(--yt-menu-shadow);
+  }
+
   .yt-icon-btn {
     display: grid;
     place-items: center;

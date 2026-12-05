@@ -437,7 +437,9 @@ export default function App() {
   // Initial URL -> State sync
   useEffect(() => {
     if ((pathname === "/watch" || pathname.startsWith("/shorts/")) && urlVideoId) {
-      // Handled by the other useEffect
+      // The route itself is handled by the other effect, but the highlight
+      // is not: no guide item corresponds to a video, so nothing is active.
+      setActiveNav("");
     } else if (pathname === "/subscriptions" || urlFeedName === "subscriptions") {
       if (route.type !== "subs") setRoute({ type: "subs" });
       setActiveNav(t("subscriptions"));
@@ -463,12 +465,16 @@ export default function App() {
     } else if (pathname === "/channel" || pathname.startsWith("/channel/") || isHandlePath) {
       if (urlSearchId && (route.type !== "channel" || route.id !== urlSearchId))
         setRoute({ type: "channel", id: urlSearchId });
+      setActiveNav("");
     } else if (pathname === "/playlist") {
       if (urlPlaylistId && (route.type !== "playlist" || route.id !== urlPlaylistId))
         setRoute({ type: "playlist", id: urlPlaylistId });
+      setActiveNav("");
     } else if (pathname === "/search" || pathname === "/results") {
       if (urlSearchQ && urlSearchQ !== searchQ) setSearchQ(urlSearchQ);
       if (route.type !== "home") setRoute({ type: "home" });
+      // A search is not the home feed, even though it reuses that route.
+      setActiveNav("");
     } else if (pathname === "/policies") {
       if (route.type !== "policies") setRoute({ type: "policies" });
       setActiveNav("policies");
@@ -2098,7 +2104,7 @@ export default function App() {
 
       {/* Floating Notification Toast */}
       {toast && (
-        <div className="fixed bottom-16 md:bottom-6 start-1/2 -translate-x-1/2 z-[70] bg-yt-raised border border-yt-border px-5 py-2.5 rounded-full shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black text-sm font-medium flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-16 md:bottom-6 start-1/2 -translate-x-1/2 z-[70] bg-yt-raised border border-yt-border px-5 py-2.5 rounded-full yt-menu-shadow text-sm font-medium flex items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200">
           <span>{typeof toast === "string" ? toast : toast.message}</span>
           {typeof toast !== "string" && toast.actionLabel && toast.onAction && (
             <button

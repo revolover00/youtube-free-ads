@@ -55,7 +55,7 @@ export default function PlaylistDialog({ open, onClose, video, notify }: Props) 
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
 
       <div
-        className="relative w-full max-w-md bg-yt-raised border border-yt-border rounded-xl shadow-[0_4px_32px_rgba(0,0,0,0.5)] overflow-hidden animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-md bg-yt-raised border border-yt-border rounded-xl yt-menu-shadow overflow-hidden animate-in zoom-in-95 duration-200"
         dir={dir}
       >
         <div className="flex items-center justify-between p-4 border-b border-yt-border">

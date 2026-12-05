@@ -10,7 +10,15 @@
  * Never enabled in production: the flag is read from the environment and is
  * only ever set by the local screenshot workflow.
  */
-import type { ChannelData, PipedComment, PipedVideo, PlaylistData, StreamData } from "./types";
+import type {
+  ChannelData,
+  PipedComment,
+  PipedVideo,
+  PlaylistData,
+  SearchChannel,
+  SearchPlaylist,
+  StreamData,
+} from "./types";
 
 export const USE_FIXTURE = process.env["YT_UI_FIXTURE"] === "1";
 
@@ -83,6 +91,71 @@ export function fixtureVideos(n: number): PipedVideo[] {
     });
   }
   return out;
+}
+
+/**
+ * One page of search results.
+ *
+ * `searchPage` was the last server function without a fixture guard, so
+ * under `YT_UI_FIXTURE=1` both /results and /subscriptions rendered zero
+ * items -- and every audit of those two routes was quietly inspecting an
+ * empty page. Search is also the only surface that mixes videos with
+ * channel and playlist cards, so the fixture has to carry all three.
+ */
+export function fixtureSearchPage(
+  query: string,
+  continuation?: string | null,
+): {
+  items: PipedVideo[];
+  continuation: string | null;
+  channels: SearchChannel[];
+  playlists: SearchPlaylist[];
+} {
+  // Page two onwards: videos only, as on the real thing.
+  const page = continuation ? Number(continuation.replace(/\D/g, "")) || 1 : 0;
+  const items = fixtureVideos(14).map((v, i) => ({
+    ...v,
+    url: `/watch?v=fixture${page * 14 + i}`,
+  }));
+  if (page > 0)
+    return {
+      items,
+      continuation: page < 2 ? `cursor${page + 1}` : null,
+      channels: [],
+      playlists: [],
+    };
+
+  const channels: SearchChannel[] = [
+    {
+      id: "UCfixture1",
+      name: query.trim() ? `${query.trim()} Official` : "Veritasium",
+      avatar: fixtureAvatar(1),
+      subscribers: 17_400_000,
+      description: "Science videos about the most interesting things in the world.",
+      verified: true,
+    },
+    {
+      id: "UCfixture2",
+      name: "Fireship",
+      avatar: fixtureAvatar(4),
+      subscribers: 3_120_000,
+      description: "High-intensity code tutorials.",
+      verified: true,
+    },
+  ];
+
+  const playlists: SearchPlaylist[] = [
+    {
+      id: "PLfixture1",
+      title: "Everything we know about the universe",
+      thumbnail: fixtureThumb(2),
+      videoCount: 42,
+      uploaderName: "Veritasium",
+      firstVideoId: "fixture0",
+    },
+  ];
+
+  return { items, continuation: "cursor1", channels, playlists };
 }
 
 export function fixtureVideoDetails(): StreamData {

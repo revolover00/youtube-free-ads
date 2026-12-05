@@ -276,7 +276,7 @@ export default function Header({
             </button>
 
             {showSuggestions && (
-              <div className="dropdown-in absolute top-11 inset-x-0 z-50 bg-yt-raised rounded-xl border border-yt-border py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/70">
+              <div className="dropdown-in absolute top-11 inset-x-0 z-50 bg-yt-raised rounded-xl border border-yt-border py-2 yt-menu-shadow">
                 {sugg.map((s, i) => (
                   <button
                     key={i}
@@ -326,7 +326,7 @@ export default function Header({
             {popover === "create" && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setPopover(null)} />
-                <div className="dropdown-in absolute end-0 top-12 z-50 w-56 rounded-xl bg-yt-raised border border-yt-border py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/60">
+                <div className="dropdown-in absolute end-0 top-12 z-50 w-56 rounded-xl bg-yt-raised border border-yt-border py-2 yt-menu-shadow">
                   {[
                     { icon: VideoIcon, label: t("uploadVideo") },
                     { icon: LiveIcon, label: t("goLive") },
@@ -362,7 +362,7 @@ export default function Header({
             {popover === "bell" && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setPopover(null)} />
-                <div className="dropdown-in absolute end-0 top-12 z-50 w-[340px] max-w-[90vw] rounded-xl bg-yt-raised border border-yt-border shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/60 overflow-hidden">
+                <div className="dropdown-in absolute end-0 top-12 z-50 w-[340px] max-w-[90vw] rounded-xl bg-yt-raised border border-yt-border yt-menu-shadow overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-yt-border">
                     <span className="font-bold text-[15px]">{t("notifications")}</span>
                     <button className="yt-icon-btn yt-icon-btn-sm" aria-label="More">
@@ -494,7 +494,7 @@ export default function Header({
             {popover === "account" && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setPopover(null)} />
-                <div className="dropdown-in absolute end-0 top-12 z-50 w-72 rounded-xl bg-yt-raised border border-yt-border py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/70 overflow-hidden text-yt-text">
+                <div className="dropdown-in absolute end-0 top-12 z-50 w-72 rounded-xl bg-yt-raised border border-yt-border py-2 yt-menu-shadow overflow-hidden text-yt-text">
                   <div className="flex items-center gap-3 px-4 py-3 border-b border-yt-border">
                     <div className="w-10 h-10 rounded-full grid place-items-center font-bold bg-yt-blue text-[#0f0f0f] shrink-0 overflow-hidden">
                       {user?.photoURL ? (

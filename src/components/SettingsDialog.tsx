@@ -78,7 +78,7 @@ export default function SettingsDialog({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 animate-in fade-in duration-150">
       <div
-        className="w-full max-w-lg bg-yt-raised border border-yt-border rounded-xl shadow-[0_4px_32px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg bg-yt-raised border border-yt-border rounded-xl yt-menu-shadow overflow-hidden flex flex-col max-h-[90vh]"
         dir={dir}
       >
         {/* Header */}

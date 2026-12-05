@@ -8,13 +8,14 @@
 
 import { addressFrame, parseStoryboardSpec } from "./storyboard";
 import {
-  USE_FIXTURE,
   fixtureChannel,
   fixtureComments,
   fixturePlaylist,
+  fixtureSearchPage,
   fixtureVideoDetails,
   fixtureVideoFrame,
   fixtureVideos,
+  USE_FIXTURE,
 } from "./fixtures";
 import { extractJsonVar } from "./htmljson";
 import type {
@@ -662,6 +663,7 @@ export async function searchPage(
   params = "",
   continuation?: string | null,
 ): Promise<Page> {
+  if (USE_FIXTURE) return fixtureSearchPage(query, continuation);
   const key = `searchPage:${JSON.stringify([query, params, continuation ?? null])}`;
   return cached(key, 10 * 60 * 1000, async () => {
     const data = await innertube(
