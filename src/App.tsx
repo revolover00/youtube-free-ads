@@ -118,6 +118,19 @@ import { useAppStore, appStore, type RouteState } from "./lib/appStore";
 type SearchFilter =
   "All" | "Shorts" | "Unwatched" | "Watched" | "Videos" | "Recently uploaded" | "Live";
 
+/**
+ * Resolve a user-facing guide label to its canonical library key.
+ *
+ * The label arrives from i18n and the key list is written by hand, so the
+ * two drift: i18n said "Liked videos" while the list said "Liked Videos",
+ * and an exact comparison sent that sidebar item to the home feed instead
+ * of the library. Labels are prose -- compare them as prose.
+ */
+function matchLibraryKey(label: string): LibraryKey | null {
+  const want = label.trim().toLowerCase();
+  return LIBRARY_KEYS.find((k) => k.trim().toLowerCase() === want) ?? null;
+}
+
 const LIBRARY_KEYS: LibraryKey[] = [
   "السجل",
   "History",
@@ -1249,10 +1262,11 @@ export default function App() {
       void routerNav({ to: "/policies" });
       setRoute({ type: "policies" });
       window.scrollTo({ top: 0 });
-    } else if ((LIBRARY_KEYS as string[]).includes(label)) {
+    } else if (matchLibraryKey(label)) {
+      const key = matchLibraryKey(label) as LibraryKey;
       setSearchQ("");
-      void routerNav({ to: "/library", search: { k: label } });
-      setRoute({ type: "library", key: label as LibraryKey });
+      void routerNav({ to: "/library", search: { k: key } });
+      setRoute({ type: "library", key });
       window.scrollTo({ top: 0 });
     } else {
       if (pathname !== "/") void routerNav({ to: "/" });

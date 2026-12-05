@@ -257,6 +257,16 @@ export function timeAgo(
     }
   }
 
+  /*
+    No date at all is not the same as a date of right now. Saved videos
+    are restored from a local metadata cache that stores title, channel
+    and duration but no upload date, so every row in Watch Later, Liked
+    videos and History was captioned "Just now" -- a confident false
+    statement about videos that could be years old. Say nothing instead;
+    the callers drop the segment.
+  */
+  if (uploaded === undefined && !cleanDateText(uploadedDate)) return "";
+
   const d = ageDays(uploaded, uploadedDate);
   if (d <= 0) {
     const clean = cleanDateText(uploadedDate);

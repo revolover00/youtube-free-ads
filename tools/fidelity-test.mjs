@@ -30,6 +30,19 @@ function near(what, got, want, tol = 1) {
   if (!ok) console.log(`       expected ~${want} (±${tol}), got ${JSON.stringify(got)}`);
 }
 
+/**
+ * Click something that may legitimately be missing when the product is
+ * broken. An unguarded `page.click` throws on a missing selector, and a
+ * thrown error aborts the whole suite -- which has twice made a run with
+ * real failures look like a run that merely stopped.
+ */
+async function tryClick(pageRef, selector) {
+  const el = await pageRef.$(selector);
+  if (!el) return false;
+  await el.click();
+  return true;
+}
+
 const browser = await chromium.launch({
   executablePath: await sparticuz.executablePath(),
   args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
@@ -420,7 +433,7 @@ for (const [w, shouldOverflow] of [
   check(`at ${w} the forward arrow matches the overflow`, before.end, shouldOverflow);
 
   if (shouldOverflow && before.end) {
-    await p3.click(".yt-chip-fade-end button");
+    await tryClick(p3, ".yt-chip-fade-end button");
     await p3.waitForTimeout(800);
     const after = await p3.evaluate(() => {
       const rail = document.querySelector(".yt-chip")?.parentElement;
@@ -476,6 +489,147 @@ console.log("\na slow page says so");
   check("the content actually landed", done.cards > 0, true);
   await p4.close();
 }
+
+/* ------------------------------------------- actions on the thumbnail */
+
+console.log("\na card offers its actions without being opened");
+page = await open("/");
+const atRest = await page.evaluate(() => {
+  const a = document.querySelector('[data-thumb-action="later"]');
+  return { exists: !!a, opacity: a ? getComputedStyle(a.parentElement).opacity : null };
+});
+check("the thumbnail actions exist", atRest.exists, true);
+check("they are hidden until hover", atRest.opacity, "0");
+
+await page.hover(".yt-grid article .yt-thumb");
+await page.waitForTimeout(400);
+const onHover = await page.evaluate(() => {
+  const a = document.querySelector('[data-thumb-action="later"]');
+  const q = document.querySelector('[data-thumb-action="queue"]');
+  const wrap = a?.parentElement;
+  const card = a?.closest("article").getBoundingClientRect();
+  const box = a?.getBoundingClientRect();
+  return {
+    opacity: wrap ? getComputedStyle(wrap).opacity : null,
+    both: !!a && !!q,
+    corner: box ? box.top - card.top < 20 && card.right - box.right < 20 : false,
+    reachable: wrap ? getComputedStyle(wrap).pointerEvents !== "none" : false,
+  };
+});
+check("hovering reveals them", onHover.opacity, "1");
+check("both actions are offered", onHover.both, true);
+check("they sit in the thumbnail's top corner", onHover.corner, true);
+check("they can actually be clicked", onHover.reachable, true);
+
+// The whole card is a link to the video. An action on top of it must act,
+// not navigate.
+const before = page.url();
+const clicked = await tryClick(page, '[data-thumb-action="queue"]');
+check("the queue action is there to click", clicked, true);
+await page.waitForTimeout(800);
+const queued = await page.evaluate(
+  () => JSON.parse(localStorage.getItem("yt.queue") || "{}").queue?.length ?? 0,
+);
+check("queueing does not open the video", page.url(), before);
+check("queueing actually queues it", queued, 1);
+
+// A hover-only control is unreachable without a pointer, so it must not
+// be the only route to the action.
+const inMenu = await page.evaluate(() => {
+  const btn = document.querySelector("article [aria-haspopup], article button[aria-label*='More']");
+  btn?.click();
+  return new Promise((done) =>
+    setTimeout(() => done(/watch later|queue/i.test(document.body.innerText)), 300),
+  );
+});
+check("the same actions remain in the overflow menu", inMenu, true);
+await page.close();
+
+/* ---------------------------------------------------- library, filled */
+
+// Every one of these is a label the guide navigates with. The page maps
+// the label onto an internal key, and two English labels had drifted out
+// of step with i18n -- producing a correct heading with no content and
+// no empty state. Nothing in the suite looked at a filled library.
+console.log("\nevery library shelf resolves its own label");
+const SEED = () => {
+  localStorage.setItem("yt:theme", "dark");
+  const ids = ["fixture0", "fixture1", "fixture2", "fixture3", "fixture4", "fixture5"];
+  const meta = {};
+  ids.forEach((id, i) => {
+    meta[id] = { title: `Saved video ${i}`, thumbnail: "", uploaderName: "Channel", duration: 900 };
+  });
+  localStorage.setItem("yt.meta", JSON.stringify(meta));
+  localStorage.setItem("yt.later", JSON.stringify(ids));
+  localStorage.setItem("yt.liked", JSON.stringify(ids.slice(0, 4)));
+  localStorage.setItem(
+    "yt.history",
+    JSON.stringify(ids.slice(0, 5).map((id) => ({ video_id: id }))),
+  );
+};
+
+for (const [label, want] of [
+  ["Watch Later", 6],
+  ["Liked videos", 4],
+  ["History", 5],
+]) {
+  const p6 = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  await p6.addInitScript(SEED);
+  await p6.goto(`${BASE}/library?k=${encodeURIComponent(label)}`, {
+    waitUntil: "networkidle",
+    timeout: 45000,
+  });
+  await p6.waitForTimeout(3500);
+  const got = await p6.evaluate(() => ({
+    rows: document.querySelectorAll("article").length,
+    // A page with neither rows nor an empty state is just blank, which is
+    // the symptom the label drift produced.
+    blank:
+      document.querySelectorAll("article").length === 0 &&
+      !/nothing here|haven't|no content/i.test(document.body.innerText),
+    justNow: /just now|الآن/i.test(document.body.innerText),
+  }));
+  check(`${label} lists its ${want} saved videos`, got.rows, want);
+  check(`${label} is never blank`, got.blank, false);
+  // The local cache keeps title, channel and duration but no upload date.
+  check(`${label} does not caption undated videos "Just now"`, got.justNow, false);
+  await p6.close();
+}
+
+/* ------------------------------------- the guide items actually arrive */
+
+// Navigating straight to /library?k=... is not how anyone uses the app,
+// and testing only that URL hid a real bug: clicking "Liked videos" or
+// "Your videos" in the sidebar landed on the home feed, because the
+// label from i18n was compared exactly against a hand-written key list.
+// Click what the user clicks.
+console.log("\nevery guide item arrives where it says");
+const p7 = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+await p7.addInitScript(() => localStorage.setItem("yt:theme", "dark"));
+for (const label of ["History", "Playlists", "Your videos", "Watch Later", "Liked videos"]) {
+  await p7.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 45000 });
+  await p7.waitForTimeout(1500);
+  let hit = null;
+  for (const item of await p7.$$(".yt-guide-item")) {
+    if ((await item.textContent()).trim() === label) {
+      hit = item;
+      break;
+    }
+  }
+  if (!hit) {
+    check(`the guide offers "${label}"`, "missing", "present");
+    continue;
+  }
+  await hit.click();
+  await p7.waitForTimeout(1800);
+  const landed = await p7.evaluate(() => ({
+    path: location.pathname,
+    heading: document.querySelector("h1,h2")?.textContent?.trim() ?? "",
+  }));
+  check(`"${label}" opens its own page`, landed.path, "/library");
+  check(`"${label}" shows its own heading`, landed.heading.toLowerCase(), label.toLowerCase());
+}
+await p7.close();
 
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed\n`);

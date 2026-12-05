@@ -4,6 +4,7 @@ import { getStreams } from "../lib/api";
 import { appStore, useAppStore } from "../lib/appStore";
 import {
   AlertIcon,
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ClockIcon,
@@ -489,9 +490,54 @@ export function VideoCard({
         </span>
       )}
       {saved && (
-        <span className="absolute top-2 end-2 z-10 flex items-center gap-1 rounded bg-black/60 px-1 py-[3px] text-[12px] font-medium leading-3 text-white">
+        <span className="absolute top-2 end-2 z-10 flex items-center gap-1 rounded bg-black/60 px-1 py-[3px] text-[12px] font-medium leading-3 text-white group-hover:opacity-0">
           <WatchLaterIcon className="w-3 h-3" /> {lang === "ar" ? "محفوظ" : "Saved"}
         </span>
+      )}
+      {/*
+        The two actions the reference offers from the thumbnail itself,
+        so a video can be put aside without opening it or going through
+        the overflow menu. They sit over the image on hover and replace
+        the Saved badge while they are showing, because both want the
+        same corner.
+
+        Keyboard users reach these through the overflow menu, which
+        carries the same two actions -- a control that only exists on
+        hover is unreachable without a pointer, so it must not be the
+        only route to anything.
+      */}
+      {layout === "grid" && (onSaveLater || id) && (
+        <div className="pointer-events-none absolute top-2 end-2 z-20 flex flex-col gap-1 opacity-0 transition-opacity duration-100 group-hover:pointer-events-auto group-hover:opacity-100">
+          {onSaveLater && (
+            <button
+              type="button"
+              aria-label={saved ? t("removeFromWatchLater") : t("saveToWatchLater")}
+              data-tip={saved ? t("removeFromWatchLater") : t("saveToWatchLater")}
+              data-thumb-action="later"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSaveLater();
+              }}
+              className="grid h-8 w-8 place-items-center rounded-lg bg-black/80 text-white transition-colors hover:bg-black"
+            >
+              {saved ? <CheckIcon className="h-5 w-5" /> : <WatchLaterIcon className="h-5 w-5" />}
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label={t("addToQueue")}
+            data-tip={t("addToQueue")}
+            data-thumb-action="queue"
+            onClick={(e) => {
+              e.stopPropagation();
+              appStore.addToQueue(video);
+              notify(t("addedToQueueToast"));
+            }}
+            className="grid h-8 w-8 place-items-center rounded-lg bg-black/80 text-white transition-colors hover:bg-black"
+          >
+            <ListPlusIcon className="h-5 w-5" />
+          </button>
+        </div>
       )}
       {pct >= 2 && (
         <div className="absolute bottom-0 inset-x-0 h-1 bg-white/30 z-10">
@@ -539,8 +585,12 @@ export function VideoCard({
             {video.uploaderVerified && <VerifiedIcon className="h-3 w-3 shrink-0 text-yt-sub" />}
           </button>
           <div className="text-xs leading-[18px] text-yt-sub">
-            {fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")} · `}
-            {timeAgo(video.uploaded, video.uploadedDate, lang)}
+            {[
+              fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")}`,
+              timeAgo(video.uploaded, video.uploadedDate, lang),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
         </div>
         <div className="self-start">{menu}</div>
@@ -565,8 +615,12 @@ export function VideoCard({
             {video.title}
           </h3>
           <div className="yt-meta mt-1">
-            {fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")} · `}
-            {timeAgo(video.uploaded, video.uploadedDate, lang)}
+            {[
+              fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")}`,
+              timeAgo(video.uploaded, video.uploadedDate, lang),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
           <button
             onClick={(e) => {
@@ -626,12 +680,12 @@ export function VideoCard({
             )}
           </button>
           <div className="yt-meta">
-            {fmtViews(video.views, lang) && (
-              <>
-                {fmtViews(video.views, lang)} {t("views")} ·{" "}
-              </>
-            )}
-            {timeAgo(video.uploaded, video.uploadedDate, lang)}
+            {[
+              fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")}`,
+              timeAgo(video.uploaded, video.uploadedDate, lang),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
         </div>
         {menu}

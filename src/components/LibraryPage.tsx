@@ -62,35 +62,39 @@ interface Props {
 }
 
 function normalizeKey(page: string): string {
-  switch (page) {
-    case "History":
+  // Case-insensitive on purpose. This maps a user-facing label onto an
+  // internal key, and a label is prose: "Liked videos" and "Liked Videos"
+  // are the same page to everyone except a switch statement. Matching
+  // exactly meant a one-letter drift in i18n silently blanked a page.
+  switch (page.trim().toLowerCase()) {
+    case "history":
     case "السجل":
       return "history";
-    case "Watch Later":
+    case "watch later":
     case "المشاهدة لاحقاً":
       return "watchLater";
-    case "Liked Videos":
+    case "liked videos":
     case "مقاطع أعجبتني":
       return "liked";
-    case "Playlists":
+    case "playlists":
     case "قوائم التشغيل":
       return "playlists";
-    case "Your Videos":
+    case "your videos":
     case "مقاطع الفيديو":
       return "videos";
-    case "Trending":
+    case "trending":
     case "الرائج":
       return "trending";
-    case "Music":
+    case "music":
     case "الموسيقى":
       return "music";
-    case "Gaming":
+    case "gaming":
     case "الألعاب":
       return "gaming";
-    case "News":
+    case "news":
     case "الأخبار":
       return "news";
-    case "Sports":
+    case "sports":
     case "الرياضة":
       return "sports";
     default:
