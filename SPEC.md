@@ -292,6 +292,11 @@ never stacked. The token is 50% black in dark and 20% in light.
 
 No `backdrop-filter` anywhere in the product.
 
+Background play keeps *playing* audio alive when the tab is hidden. It
+never starts playback. A video the user paused, finished, or never
+started stays that way — the resume fires only from the playing or
+buffering state, read from the embed rather than assumed.
+
 A hover state is part of the design. Text and icons must stay legible
 under the cursor in both themes; `hover:text-white` is only valid on a
 surface that is dark in both.

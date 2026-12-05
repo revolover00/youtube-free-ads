@@ -15,6 +15,10 @@ import {
   type ReachReport,
 } from "../lib/reach";
 
+/** YouTube iframe player states we act on. */
+const PLAYER_PLAYING = 1;
+const PLAYER_BUFFERING = 3;
+
 interface Props {
   videoId: string;
   autoplay?: boolean;
@@ -74,6 +78,13 @@ export default function YouTubePlayer({
   const hostRef = useRef(host);
   const reachRef = useRef<ReachReport | null>(null);
   const sawPlayerRef = useRef(false);
+  /*
+    Last state the embed reported. YouTube's values: -1 unstarted, 0 ended,
+    1 playing, 2 paused, 3 buffering, 5 cued. Background play needs this:
+    without it there is no way to tell "the browser paused this because the
+    tab went away" from "the user pressed pause".
+  */
+  const playerStateRef = useRef<number>(-1);
   const triedFallbackRef = useRef(false);
 
   const switchHost = (next: EmbedHost, announce: boolean) => {
@@ -116,11 +127,18 @@ export default function YouTubePlayer({
           if (typeof info.currentTime === "number") {
             onTimeUpdate?.(info.currentTime);
           }
+          if (typeof info.playerState === "number") {
+            playerStateRef.current = info.playerState;
+          }
           if (info.playerState === 0) {
             onEnded?.();
           }
           window.dispatchEvent(new CustomEvent("yt:player-info", { detail: info }));
         } else if (data.event === "onStateChange") {
+          const next = typeof data.info === "number" ? data.info : data.data;
+          if (typeof next === "number") {
+            playerStateRef.current = next;
+          }
           if (data.info === 0 || data.data === 0 || data.playerState === 0) {
             onEnded?.();
           }
@@ -207,6 +225,15 @@ export default function YouTubePlayer({
       if (!backgroundPlay) return;
       if (document.visibilityState !== "hidden") return;
       if (!iframeRef.current?.contentWindow) return;
+      /*
+        Only keep playing something that was already playing. This used to
+        fire unconditionally, so pausing a video and switching tabs started
+        it again -- the feature is "do not let the browser stop my audio",
+        never "overrule the pause button". Buffering counts as playing;
+        paused, ended, cued and unstarted do not.
+      */
+      const st = playerStateRef.current;
+      if (st !== PLAYER_PLAYING && st !== PLAYER_BUFFERING) return;
       play();
       timers.push(window.setTimeout(play, 200), window.setTimeout(play, 600));
     };

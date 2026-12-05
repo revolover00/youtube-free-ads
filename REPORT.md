@@ -449,7 +449,7 @@ not much better than no check.
 hd-capture **55/55** · capture **4/4 + 2/2** · extract-json **18/18** ·
 storyboard **ALL PASS** · live-storyboard **29/29** · reach **28/28** ·
 route **12/12** · ui-audit **48 captures / 0 defects** ·
-fidelity **121/121** ·
+fidelity **125/125** ·
 eslint **0 errors** (7 pre-existing warnings) · tsc **0** · build clean.
 
 One reach assertion was keyed to the word "YouTube" in the blocked-player
@@ -489,6 +489,39 @@ behaviour under test is identical.
   *which* page rendered for four routes; outside those, a page that renders
   something plausible will still pass. That is exactly how `/library` and
   `/shorts` stayed hidden through four green iterations.
+
+## 11. Background play overruled the pause button
+
+Reported from the live site: pause a video, switch tab, and it starts
+playing again.
+
+`YouTubePlayer` listens for `visibilitychange` and, when the tab goes
+hidden, posts `playVideo` to the embed — three times, at 0, 200 and
+600 ms, to beat the browser's own pause. It never asked what the player
+was doing. Pausing and switching tabs therefore restarted the video, and
+`backgroundPlay` defaults to **true**, so this was every user.
+
+The feature's intent is "do not let the browser stop my audio". It was
+implemented as "always play", and those are only the same thing while the
+user never presses pause.
+
+The embed already reports its state — `infoDelivery` and `onStateChange`
+both carry a `playerState`, and the component was reading them to detect
+the end of a video. It just never kept the value. It now does, and the
+resume only fires from *playing* or *buffering*; paused, ended, cued and
+unstarted are left alone.
+
+Verified by standing in for the cross-origin `contentWindow`, seeding the
+reachability cache so an iframe mounts at all in this sandbox, telling
+the app what the player is doing, then hiding the tab and counting the
+`playVideo` commands: 3 when it was playing, 0 in every other state.
+Against the previous commit the paused, ended and unstarted cases all
+get 3 — the reported bug, reproduced.
+
+This is the same shape as `timeAgo` inventing "Just now" and
+`effectiveBg` inventing twelve defects: **code acting on a fact it never
+established.** Here it cost the user control of their own player.
+
 
 ## Production
 

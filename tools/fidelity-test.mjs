@@ -782,6 +782,63 @@ if (!miniTitle) {
 }
 await pB.close();
 
+/* -------------------------------------- background play respects pause */
+
+// Reported from the live site: pause a video, switch tab, and it starts
+// again. Background play posted playVideo on every visibilitychange with
+// no idea what the player was doing, so it overruled the pause button.
+// It is on by default, so this reached everyone.
+console.log("\nleaving the tab does not restart a paused video");
+for (const [label, state, shouldResume] of [
+  ["a playing video keeps playing", 1, true],
+  ["a paused video stays paused", 2, false],
+  ["a finished video stays finished", 0, false],
+  ["an unstarted video stays unstarted", -1, false],
+]) {
+  const pC = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark" });
+  await pC.addInitScript(() => {
+    localStorage.setItem("yt:theme", "dark");
+    // This sandbox cannot reach youtube.com, and a blocked embed is not
+    // rendered at all. Seed the reachability cache so an iframe mounts.
+    sessionStorage.setItem(
+      "yt:reach",
+      JSON.stringify({ youtube: "ok", nocookie: "ok", thumbs: "ok", self: "ok", at: Date.now() }),
+    );
+    // The real contentWindow is cross-origin, so stand in for it and
+    // record what the app posts to the embed.
+    window.__posts = [];
+    Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
+      configurable: true,
+      get() {
+        return { postMessage: (m) => window.__posts.push(String(m)) };
+      },
+    });
+  });
+  await pC.goto(`${BASE}/watch?v=fixture0`, { waitUntil: "networkidle", timeout: 45000 });
+  await pC.waitForTimeout(3500);
+  const res = await pC.evaluate(async (st) => {
+    const iframe = document.querySelector("iframe");
+    if (!iframe) return { error: "no iframe mounted" };
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: JSON.stringify({ event: "infoDelivery", info: { playerState: st, currentTime: 12 } }),
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 200));
+    window.__posts.length = 0;
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((r) => setTimeout(r, 1200));
+    return { plays: window.__posts.filter((m) => m.includes("playVideo")).length };
+  }, state);
+  if (res.error) {
+    check(label, res.error, "an iframe to test");
+  } else {
+    check(label, res.plays > 0, shouldResume);
+  }
+  await pC.close();
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);
