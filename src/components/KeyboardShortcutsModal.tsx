@@ -1,5 +1,5 @@
-import { X, Keyboard } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
+import { CloseIcon, KeyboardIcon } from "./yt-icons";
 
 interface Props {
   open: boolean;
@@ -57,7 +57,7 @@ export default function KeyboardShortcutsModal({ open, onClose }: Props) {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-yt-border bg-yt-raised shrink-0">
           <div className="flex items-center gap-2.5">
-            <Keyboard className="w-5 h-5 text-yt-blue" />
+            <KeyboardIcon className="w-5 h-5 text-yt-blue" />
             <h2 className="text-lg font-bold text-yt-text">
               {isAr ? "اختصارات لوحة المفاتيح" : "Keyboard Shortcuts"}
             </h2>
@@ -68,7 +68,7 @@ export default function KeyboardShortcutsModal({ open, onClose }: Props) {
             className="w-9 h-9 rounded-full hover:bg-yt-surface grid place-items-center text-yt-sub hover:text-yt-text transition-colors cursor-pointer"
             aria-label={isAr ? "إغلاق" : "Close"}
           >
-            <X className="w-5 h-5" />
+            <CloseIcon className="w-5 h-5" />
           </button>
         </div>
 

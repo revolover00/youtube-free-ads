@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  X,
-  ThumbsUp,
-  ThumbsDown,
-  MessageCircle,
-  Share2,
-  Maximize2,
-  Music2,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+  CloseIcon,
+  CommentIcon,
+  FullscreenIcon,
+  MusicIcon,
+  ShareIcon,
+  ThumbDownIcon,
+  ThumbUpIcon,
+  VolumeOffIcon,
+  VolumeOnIcon,
+} from "./yt-icons";
 import { getStreams } from "../lib/api";
 import { fmtViews, videoIdFromUrl } from "../lib/format";
 import { addHistory, setMeta } from "../lib/store";
@@ -75,14 +75,18 @@ export default function ShortsViewer({ items, startIndex, onClose, notify, onOpe
             className="w-10 h-10 rounded-full hover:bg-white/10 grid place-items-center"
             aria-label={t("sound")}
           >
-            {muted ? <VolumeX className="w-5 h-5 opacity-60" /> : <Volume2 className="w-5 h-5" />}
+            {muted ? (
+              <VolumeOffIcon className="w-5 h-5 opacity-60" />
+            ) : (
+              <VolumeOnIcon className="w-5 h-5" />
+            )}
           </button>
           <button
             onClick={onClose}
             className="w-10 h-10 rounded-full hover:bg-white/10 grid place-items-center"
             aria-label={t("close")}
           >
-            <X className="w-6 h-6" />
+            <CloseIcon className="w-6 h-6" />
           </button>
         </div>
       </div>
@@ -189,7 +193,7 @@ function ShortItem({
           </div>
           <p className="text-sm font-medium leading-snug line-clamp-2">{video.title}</p>
           <div className="flex items-center gap-2 mt-2 text-xs">
-            <Music2 className="w-3.5 h-3.5 shrink-0" />
+            <MusicIcon className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate opacity-90">
               {fmtViews(video.views, lang)} {t("views")} · {t("originalAudio")}
             </span>
@@ -198,32 +202,32 @@ function ShortItem({
 
         <div className="absolute end-2 bottom-3 flex flex-col items-center gap-4">
           <RailBtn
-            icon={<ThumbsUp className={`w-6 h-6 ${liked ? "fill-current" : ""}`} />}
+            icon={<ThumbUpIcon className={`w-6 h-6 ${liked ? "fill-current" : ""}`} />}
             count={fmtViews(liked ? 12000 : 11000, lang)}
             active={liked}
             onClick={onLike}
             label={t("like")}
           />
           <RailBtn
-            icon={<ThumbsDown className="w-6 h-6" />}
+            icon={<ThumbDownIcon className="w-6 h-6" />}
             onClick={() => notify(t("thanksForFeedbackToast"))}
             label={t("dislike")}
           />
           <RailBtn
-            icon={<MessageCircle className="w-6 h-6" />}
+            icon={<CommentIcon className="w-6 h-6" />}
             count="340"
             onClick={() => notify(t("commentsSoonToast"))}
             label={t("comments")}
           />
           <RailBtn
-            icon={<Share2 className="w-6 h-6" />}
+            icon={<ShareIcon className="w-6 h-6" />}
             count={t("share")}
             onClick={() => notify(t("linkCopied"))}
             label={t("share")}
           />
           {onOpenWatch && (
             <RailBtn
-              icon={<Maximize2 className="w-6 h-6" />}
+              icon={<FullscreenIcon className="w-6 h-6" />}
               onClick={() => onOpenWatch(video)}
               label={t("watchFullVideo")}
             />

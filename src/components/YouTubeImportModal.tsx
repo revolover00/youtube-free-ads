@@ -1,18 +1,18 @@
 import React, { useState, useRef } from "react";
 import {
-  X,
-  UploadCloud,
-  FileSpreadsheet,
-  CheckCircle2,
-  AlertCircle,
-  ExternalLink,
-  Youtube,
-  RefreshCw,
-  ListPlus,
-  History,
-  Search,
-  Trash2,
-} from "lucide-react";
+  AlertCircleIcon,
+  CheckCircleIcon,
+  CloseIcon,
+  ExternalLinkIcon,
+  FileIcon,
+  HistoryIcon,
+  ListPlusIcon,
+  RefreshIcon,
+  SearchIcon,
+  SourceMarkIcon,
+  TrashIcon,
+  UploadIcon,
+} from "./yt-icons";
 import { useLanguage } from "../lib/i18n";
 import { useAuth } from "../lib/AuthContext";
 import { isPopupClosedError } from "../lib/firebase";
@@ -316,7 +316,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
         <div className="flex items-center justify-between px-6 py-4 border-b border-yt-border bg-yt-surface">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-red-600/15 flex items-center justify-center text-red-500">
-              <Youtube className="w-5 h-5" />
+              <SourceMarkIcon className="w-5 h-5" />
             </div>
             <div>
               <h3 className="font-semibold text-base text-yt-text">
@@ -333,7 +333,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-yt-hover text-yt-sub hover:text-yt-text transition-colors"
           >
-            <X className="w-5 h-5" />
+            <CloseIcon className="w-5 h-5" />
           </button>
         </div>
 
@@ -347,7 +347,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                 : "border-transparent text-yt-sub hover:text-yt-text"
             }`}
           >
-            <FileSpreadsheet className="w-4 h-4" />
+            <FileIcon className="w-4 h-4" />
             <span>{isAr ? "ملف Google Takeout (موصى به)" : "Takeout CSV (Recommended)"}</span>
           </button>
           <button
@@ -358,7 +358,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                 : "border-transparent text-yt-sub hover:text-yt-text"
             }`}
           >
-            <ListPlus className="w-4 h-4" />
+            <ListPlusIcon className="w-4 h-4" />
             <span>{isAr ? "لصق روابط" : "Paste Links"}</span>
           </button>
           <button
@@ -369,23 +369,23 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                 : "border-transparent text-yt-sub hover:text-yt-text"
             }`}
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshIcon className="w-4 h-4" />
             <span>{isAr ? "مزامنة حساب Google" : "Direct OAuth"}</span>
           </button>
         </div>
 
         {/* Content */}
         <div className="p-6 overflow-y-auto space-y-4">
-          {/* Imported History & Searches Stats Bar */}
+          {/* Imported HistoryIcon & Searches Stats Bar */}
           <div className="p-3 bg-yt-surface rounded-xl border border-yt-border flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-4 text-yt-sub">
               <div className="flex items-center gap-1.5">
-                <History className="w-4 h-4 text-sky-400" />
+                <HistoryIcon className="w-4 h-4 text-sky-400" />
                 <span>{isAr ? "المشاهدات المستوردة:" : "Imported Views:"}</span>
                 <span className="font-semibold text-yt-text">{importedHistoryCount}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Search className="w-4 h-4 text-amber-400" />
+                <SearchIcon className="w-4 h-4 text-amber-400" />
                 <span>{isAr ? "البحثات المستوردة:" : "Imported Searches:"}</span>
                 <span className="font-semibold text-yt-text">{importedSearchesCount}</span>
               </div>
@@ -399,7 +399,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                   isAr ? "مسح المشاهدات والبحثات المستوردة" : "Clear imported history & searches"
                 }
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <TrashIcon className="w-3.5 h-3.5" />
                 <span>{isAr ? "مسح البيانات المستوردة" : "Clear Imported"}</span>
               </button>
             )}
@@ -407,7 +407,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
 
           {(successSummary || fileSuccess !== null) && (
             <div className="flex items-center gap-3 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs animate-in zoom-in-95">
-              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
+              <CheckCircleIcon className="w-5 h-5 shrink-0 text-emerald-400" />
               <div>
                 <p className="font-semibold text-sm">
                   {successSummary ||
@@ -443,7 +443,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                     className="inline-flex items-center gap-1 text-red-400 hover:text-red-300 font-medium underline shrink-0 text-[11px]"
                   >
                     <span>{isAr ? "فتح Google Takeout" : "Open Takeout"}</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <ExternalLinkIcon className="w-3 h-3" />
                   </a>
                 </div>
                 <p className="text-yt-sub text-[11px] leading-relaxed">
@@ -477,7 +477,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                   className="hidden"
                 />
                 <div className="w-12 h-12 rounded-full bg-yt-surface flex items-center justify-center text-yt-sub group-hover:text-red-400">
-                  <UploadCloud className="w-6 h-6" />
+                  <UploadIcon className="w-6 h-6" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-yt-text">
@@ -499,7 +499,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
 
               {fileError && (
                 <div className="flex items-start gap-2.5 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <AlertCircleIcon className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{fileError}</span>
                 </div>
               )}
@@ -523,7 +523,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
 
               {pasteError && (
                 <div className="flex items-start gap-2.5 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <AlertCircleIcon className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{pasteError}</span>
                 </div>
               )}
@@ -534,9 +534,9 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                 className="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isProcessing ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <RefreshIcon className="w-4 h-4 animate-spin" />
                 ) : (
-                  <ListPlus className="w-4 h-4" />
+                  <ListPlusIcon className="w-4 h-4" />
                 )}
                 <span>{isAr ? "استيراد القنوات المكتوبة" : "Import Pasted Channels"}</span>
               </button>
@@ -547,7 +547,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
             <div className="space-y-4">
               <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-300 space-y-2">
                 <div className="flex items-center gap-2 font-semibold">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <AlertCircleIcon className="w-4 h-4 shrink-0" />
                   <span>
                     {isAr
                       ? "تنبيه هام حول خطأ 403 من Google:"
@@ -564,7 +564,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
               {oauthError && (
                 <div className="flex flex-col gap-2 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
                   <div className="flex items-start gap-2.5">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <AlertCircleIcon className="w-4 h-4 shrink-0 mt-0.5" />
                     <span className="leading-relaxed">{oauthError}</span>
                   </div>
                   {activationUrl && (
@@ -574,7 +574,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                       rel="noreferrer"
                       className="mt-1 inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 font-medium text-xs border border-red-500/30 transition-colors"
                     >
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <ExternalLinkIcon className="w-3.5 h-3.5" />
                       <span>
                         {isAr
                           ? "تفعيل YouTube Data API v3 في Google Cloud Console"
@@ -590,7 +590,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                 onClick={handleOAuthSync}
                 className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg shadow-red-600/20"
               >
-                <RefreshCw className={`w-4 h-4 ${importingYouTube ? "animate-spin" : ""}`} />
+                <RefreshIcon className={`w-4 h-4 ${importingYouTube ? "animate-spin" : ""}`} />
                 <span>
                   {importingYouTube
                     ? isAr

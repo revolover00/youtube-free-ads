@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle,
-  Camera,
-  Check,
-  Copy,
-  Download,
-  Loader2,
-  RotateCw,
-  Share2,
-  Sparkles,
-  X,
-} from "lucide-react";
+  AlertIcon,
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  DownloadIcon,
+  RefreshIcon,
+  ScreenshotIcon,
+  ShareIcon,
+  SparkleIcon,
+  SpinnerIcon,
+} from "./yt-icons";
 import {
   asCaptureError,
   canShareCapture,
@@ -319,7 +319,7 @@ export default function ScreenshotDialog({
       >
         <div className="flex items-center justify-between gap-3 px-5 py-4">
           <h2 className="flex items-center gap-2 text-[17px] font-medium">
-            <Camera className="h-5 w-5 shrink-0" />
+            <ScreenshotIcon className="h-5 w-5 shrink-0" />
             {t("screenshotTitle")}
           </h2>
           <button
@@ -328,7 +328,7 @@ export default function ScreenshotDialog({
             aria-label={t("close")}
             className="grid h-10 w-10 place-items-center rounded-full hover:bg-yt-surface"
           >
-            <X className="h-5 w-5" />
+            <CloseIcon className="h-5 w-5" />
           </button>
         </div>
 
@@ -344,7 +344,7 @@ export default function ScreenshotDialog({
               <div className="flex flex-col items-center gap-3 py-16 text-yt-sub">
                 {busy ? (
                   <>
-                    <Loader2 className="h-7 w-7 animate-spin" />
+                    <SpinnerIcon className="h-7 w-7 animate-spin" />
                     <span className="text-sm">{t("screenshotWorking")}</span>
                   </>
                 ) : (
@@ -376,7 +376,7 @@ export default function ScreenshotDialog({
 
             {busy && result && (
               <div className="absolute inset-0 grid place-items-center bg-black/50">
-                <Loader2 className="h-7 w-7 animate-spin text-white" />
+                <SpinnerIcon className="h-7 w-7 animate-spin text-white" />
               </div>
             )}
           </div>
@@ -388,7 +388,7 @@ export default function ScreenshotDialog({
           */}
           {result?.source === "poster" && !posterIsUseless && (
             <div className="mt-2.5 flex items-start gap-2 rounded-lg bg-[#3a2e00] px-3 py-2 text-[13px] leading-[18px] text-[#ffd95c]">
-              <AlertTriangle className="mt-px h-4 w-4 shrink-0" />
+              <AlertIcon className="mt-px h-4 w-4 shrink-0" />
               <span className="min-w-0">
                 {t("screenshotSourcePoster")}
                 {/* The server reports why it had to substitute the poster;
@@ -408,7 +408,7 @@ export default function ScreenshotDialog({
           */}
           {result?.source === "storyboard" && (
             <div className="mt-2.5 flex items-start gap-2 rounded-lg bg-yt-surface px-3 py-2 text-[13px] leading-[18px] text-yt-sub">
-              <AlertTriangle className="mt-px h-4 w-4 shrink-0" />
+              <AlertIcon className="mt-px h-4 w-4 shrink-0" />
               <span className="min-w-0">
                 {isAr
                   ? "دي معاينة من شريط التمرير بتاع يوتيوب: أكبر مقاس متاح حوالي 160×90، واللقطات كل ٢ إلى ١٠ ثواني — فهي قريبة من اللحظة مش هي بالظبط."
@@ -421,7 +421,7 @@ export default function ScreenshotDialog({
               player. Saying so beats handing them their desktop in silence. */}
           {result?.source === "display" && result.cropped === false && (
             <div className="mt-2.5 flex items-start gap-2 rounded-lg bg-[#3a2e00] px-3 py-2 text-[13px] leading-[18px] text-[#ffd95c]">
-              <AlertTriangle className="mt-px h-4 w-4 shrink-0" />
+              <AlertIcon className="mt-px h-4 w-4 shrink-0" />
               <span className="min-w-0">
                 {isAr
                   ? "شاركت شاشة أو نافذة كاملة، فاللقطة هي كل ما شاركته. اختر «علامة التبويب هذه» للحصول على الفيديو وحده."
@@ -467,7 +467,7 @@ export default function ScreenshotDialog({
                 onClick={prepareForPhoneShot}
                 className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-yt-text px-4 text-[13px] font-medium text-yt-bg hover:bg-white"
               >
-                <Camera className="h-4 w-4" />
+                <ScreenshotIcon className="h-4 w-4" />
                 {isAr ? "جهّز الشاشة للقطة" : "Set up the shot"}
               </button>
               <div className="mt-2.5 border-t border-yt-border pt-2.5">
@@ -493,7 +493,7 @@ export default function ScreenshotDialog({
                   disabled={busy}
                   className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-yt-sub hover:bg-yt-hover hover:text-yt-text disabled:opacity-50"
                 >
-                  <RotateCw className="h-4 w-4" />
+                  <RefreshIcon className="h-4 w-4" />
                   {result
                     ? isAr
                       ? "حاول تاني"
@@ -548,7 +548,7 @@ export default function ScreenshotDialog({
                 disabled={busy}
                 className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-yt-text px-4 text-[13px] font-medium text-yt-bg hover:bg-white disabled:opacity-50"
               >
-                <Camera className="h-4 w-4" />
+                <ScreenshotIcon className="h-4 w-4" />
                 {isAr ? "التقط الإطار الحقيقي" : "Capture the real frame"}
               </button>
               {/* Without this the no-image state is a dead end for anyone who
@@ -615,7 +615,7 @@ export default function ScreenshotDialog({
               captionCard ? "bg-yt-text text-yt-bg" : "bg-yt-surface text-yt-text hover:bg-yt-hover"
             }`}
           >
-            <Sparkles className="h-4 w-4" />
+            <SparkleIcon className="h-4 w-4" />
             {t("screenshotWatermark")}
           </button>
 
@@ -630,7 +630,7 @@ export default function ScreenshotDialog({
               }}
               className="flex h-9 items-center gap-2 rounded-full bg-yt-surface px-3.5 text-sm font-medium hover:bg-yt-hover disabled:opacity-40"
             >
-              <Share2 className="h-4 w-4" />
+              <ShareIcon className="h-4 w-4" />
               <span className="hidden sm:inline">{t("screenshotShare")}</span>
             </button>
           )}
@@ -649,7 +649,7 @@ export default function ScreenshotDialog({
             }}
             className="flex h-9 items-center gap-2 rounded-full bg-yt-surface px-3.5 text-sm font-medium hover:bg-yt-hover disabled:opacity-40"
           >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
             <span className="hidden sm:inline">{t("screenshotCopy")}</span>
           </button>
 
@@ -661,7 +661,7 @@ export default function ScreenshotDialog({
             }}
             className="flex h-9 items-center gap-2 rounded-full bg-yt-text px-4 text-sm font-medium text-yt-bg hover:bg-white disabled:opacity-40"
           >
-            <Download className="h-4 w-4" />
+            <DownloadIcon className="h-4 w-4" />
             {t("screenshotDownload")}
           </button>
         </div>

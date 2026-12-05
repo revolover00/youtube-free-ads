@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Maximize2, X, ChevronUp } from "lucide-react";
+import { ChevronUpIcon, CloseIcon, FullscreenIcon } from "./yt-icons";
 import type { PipedVideo } from "../lib/types";
 import { useLanguage } from "../lib/i18n";
 
@@ -195,22 +195,22 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
               e.stopPropagation();
               onExpand();
             }}
-            className="w-8 h-8 rounded-full bg-black/60 hover:bg-black text-white grid place-items-center shadow-md transition-transform"
+            className="w-8 h-8 rounded-full bg-black/60 hover:bg-black text-white grid place-items-center transition-colors"
             title={t("expand")}
             aria-label={t("expand")}
           >
-            <Maximize2 className="w-4 h-4" />
+            <FullscreenIcon className="w-4 h-4" />
           </button>
           <button
             onClick={(e) => {
               e.stopPropagation();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-black/60 hover:bg-black text-white grid place-items-center shadow-md transition-transform"
+            className="w-8 h-8 rounded-full bg-black/60 hover:bg-black text-white grid place-items-center transition-colors"
             title={t("closeMiniplayer")}
             aria-label={t("closeMiniplayer")}
           >
-            <X className="w-4 h-4" />
+            <CloseIcon className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -236,7 +236,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
             title={t("expand")}
             aria-label={t("expand")}
           >
-            <ChevronUp className="w-5 h-5" />
+            <ChevronUpIcon className="w-5 h-5" />
           </button>
           <button
             onClick={(e) => {
@@ -247,7 +247,7 @@ export default function Miniplayer({ video, onExpand, onClose }: Props) {
             title={t("closeMiniplayer")}
             aria-label={t("closeMiniplayer")}
           >
-            <X className="w-4 h-4" />
+            <CloseIcon className="w-4 h-4" />
           </button>
         </div>
       </div>

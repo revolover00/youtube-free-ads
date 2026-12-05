@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
+import { BellIcon, SearchIcon, ShareIcon, SpinnerIcon, VerifiedIcon } from "./yt-icons";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { BadgeCheck, Bell, Loader2, Search, Share2 } from "lucide-react";
 import { getChannel, browsePaged } from "../lib/api";
 import { fmtViews, videoIdFromUrl } from "../lib/format";
 import type { ChannelData, PipedVideo } from "../lib/types";
@@ -187,7 +187,7 @@ export default function ChannelPage({
         <div className="flex-1 min-w-0 text-start">
           <h1 className="flex items-center gap-2 text-[24px] leading-[32px] sm:text-[36px] sm:leading-[44px] font-bold text-yt-text">
             {data.name}
-            {data.verified && <BadgeCheck className="w-5 h-5 shrink-0 text-yt-sub" />}
+            {data.verified && <VerifiedIcon className="w-5 h-5 shrink-0 text-yt-sub" />}
           </h1>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm leading-5 text-yt-sub">
             {handle && <span className="font-medium text-yt-text">{handle}</span>}
@@ -223,14 +223,14 @@ export default function ChannelPage({
                   : "!bg-yt-text !text-yt-bg hover:!bg-[var(--color-yt-chip-active-hover)]"
               }`}
             >
-              {isSubscribed && <Bell className="w-4 h-4" />}
+              {isSubscribed && <BellIcon className="w-4 h-4" />}
               {isSubscribed ? t("subscribed") : t("subscribe")}
             </button>
             <button
               onClick={() => notify(t("channelLinkCopied"))}
               className="yt-pill cursor-pointer"
             >
-              <Share2 className="w-4 h-4" /> {t("share")}
+              <ShareIcon className="w-4 h-4" /> {t("share")}
             </button>
           </div>
         </div>
@@ -252,7 +252,7 @@ export default function ChannelPage({
             </button>
           ))}
           <button className="shrink-0 px-3 py-3 text-yt-sub" aria-label={t("searchInChannel")}>
-            <Search className="w-5 h-5" />
+            <SearchIcon className="w-5 h-5" />
           </button>
         </div>
       </div>
@@ -271,7 +271,7 @@ export default function ChannelPage({
                       src={featured.thumbnail}
                       alt=""
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                 </button>
@@ -308,7 +308,7 @@ export default function ChannelPage({
                           src={s.thumbnail}
                           alt=""
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="w-full h-full object-cover"
                         />
                         <span className="absolute top-2 end-2 flex items-center gap-1 text-[11px] font-bold bg-black/60 rounded px-1.5 py-0.5">
                           <ShortsIcon className="w-3 h-3" /> {fmtViews(s.views, lang)}
@@ -352,7 +352,7 @@ export default function ChannelPage({
                       src={s.thumbnail}
                       alt=""
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover"
                     />
                     <span className="absolute top-2 end-2 flex items-center gap-1 text-[11px] font-bold bg-black/50 rounded px-1.5 py-0.5">
                       <ShortsIcon className="w-3 h-3" /> {fmtViews(s.views, lang)}
@@ -410,7 +410,7 @@ export default function ChannelPage({
         {/* infinite-scroll sentinel */}
         <div ref={loadMoreRef} className="h-24 flex items-center justify-center text-yt-sub">
           {loadingMore ? (
-            <Loader2 className="w-7 h-7 animate-spin" />
+            <SpinnerIcon className="w-7 h-7 animate-spin" />
           ) : (tabId === "shorts" ? !!nextShorts : !!nextVideos) ? (
             <button
               onClick={() => void loadMore()}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Plus, ListVideo, Check, Search } from "lucide-react";
+import { CheckIcon, CloseIcon, PlusIcon, SaveIcon, SearchIcon } from "./yt-icons";
 import { useLanguage } from "../lib/i18n";
 import { getCustomPlaylists, createCustomPlaylist, addToPlaylist } from "../lib/store";
 import type { UserPlaylist, PipedVideo } from "../lib/types";
@@ -66,7 +66,7 @@ export default function PlaylistDialog({ open, onClose, video, notify }: Props) 
             onClick={onClose}
             className="p-1 hover:bg-yt-surface rounded-full transition-colors"
           >
-            <X className="w-6 h-6" />
+            <CloseIcon className="w-6 h-6" />
           </button>
         </div>
 
@@ -74,7 +74,7 @@ export default function PlaylistDialog({ open, onClose, video, notify }: Props) 
           {!showCreate ? (
             <>
               <div className="relative">
-                <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-yt-sub" />
+                <SearchIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-yt-sub" />
                 <input
                   type="text"
                   value={search}
@@ -102,7 +102,7 @@ export default function PlaylistDialog({ open, onClose, video, notify }: Props) 
                               alt=""
                             />
                           ) : (
-                            <ListVideo className="w-5 h-5 text-yt-sub opacity-40" />
+                            <SaveIcon className="w-5 h-5 text-yt-sub opacity-40" />
                           )}
                         </div>
                         <div>
@@ -112,13 +112,13 @@ export default function PlaylistDialog({ open, onClose, video, notify }: Props) 
                           </p>
                         </div>
                       </div>
-                      {exists && <Check className="w-5 h-5 text-yt-blue" />}
+                      {exists && <CheckIcon className="w-5 h-5 text-yt-blue" />}
                     </button>
                   );
                 })}
                 {filtered.length === 0 && !search && (
                   <div className="py-8 text-center space-y-2">
-                    <ListVideo className="w-10 h-10 text-yt-sub opacity-20 mx-auto" />
+                    <SaveIcon className="w-10 h-10 text-yt-sub opacity-20 mx-auto" />
                     <p className="text-sm text-yt-sub">
                       {isAr ? "لا توجد قوائم تشغيل بعد" : "No playlists yet"}
                     </p>
@@ -130,7 +130,7 @@ export default function PlaylistDialog({ open, onClose, video, notify }: Props) 
                 onClick={() => setShowCreate(true)}
                 className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-yt-surface transition-colors text-yt-blue font-bold text-sm"
               >
-                <Plus className="w-5 h-5" />
+                <PlusIcon className="w-5 h-5" />
                 <span>{isAr ? "إنشاء قائمة جديدة" : "Create new playlist"}</span>
               </button>
             </>

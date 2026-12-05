@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
 import {
-  History,
-  Clock,
-  ThumbsUp,
-  ListVideo,
-  Flame,
-  Music2,
-  Gamepad2,
-  Newspaper,
-  Trophy,
-  PlayCircle,
-  Trash2,
-  Shuffle,
-  Loader2,
-  Plus,
-} from "lucide-react";
+  ClockIcon,
+  GamingIcon,
+  HistoryIcon,
+  MusicIcon,
+  NewsIcon,
+  PlayCircleIcon,
+  PlusIcon,
+  SaveIcon,
+  ShuffleIcon,
+  SpinnerIcon,
+  SportsIcon,
+  ThumbUpIcon,
+  TrashIcon,
+  TrendingIcon,
+} from "./yt-icons";
 import { getTrending, searchVideos } from "../lib/api";
 import { TOPIC_QUERY } from "../lib/config";
 import { getMeta, getCustomPlaylists, createCustomPlaylist } from "../lib/store";
@@ -149,61 +149,61 @@ export default function LibraryPage(props: Props) {
     }
   > = {
     history: {
-      icon: History,
+      icon: HistoryIcon,
       title: t("history"),
       empty: t("historyEmptyMessage"),
     },
     watchLater: {
-      icon: Clock,
+      icon: ClockIcon,
       title: t("watchLater"),
       empty: t("watchLaterEmptyMessage"),
       playlist: true,
     },
     liked: {
-      icon: ThumbsUp,
+      icon: ThumbUpIcon,
       title: t("likedVideos"),
       empty: t("likedVideosEmptyMessage"),
       playlist: true,
     },
     playlists: {
-      icon: ListVideo,
+      icon: SaveIcon,
       title: t("playlists"),
       empty: "",
     },
     videos: {
-      icon: PlayCircle,
+      icon: PlayCircleIcon,
       title: t("yourVideos"),
       empty: t("yourVideosEmptyMessage"),
     },
     trending: {
-      icon: Flame,
+      icon: TrendingIcon,
       title: t("trending"),
       empty: t("trendingEmptyMessage"),
     },
     music: {
-      icon: Music2,
+      icon: MusicIcon,
       title: t("music"),
       empty: t("noResultsGeneric"),
     },
     gaming: {
-      icon: Gamepad2,
+      icon: GamingIcon,
       title: t("gaming"),
       empty: t("noResultsGeneric"),
     },
     news: {
-      icon: Newspaper,
+      icon: NewsIcon,
       title: t("news"),
       empty: t("noResultsGeneric"),
     },
     sports: {
-      icon: Trophy,
+      icon: SportsIcon,
       title: t("sports"),
       empty: t("noResultsGeneric"),
     },
   };
 
   const meta = metaMap[normalized] || {
-    icon: ListVideo,
+    icon: SaveIcon,
     title: page,
     empty: t("noContent"),
   };
@@ -278,13 +278,13 @@ export default function LibraryPage(props: Props) {
       <div className="max-w-[1400px] mx-auto px-3 sm:px-6 pt-4 lg:pt-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="font-bold text-2xl flex items-center gap-3">
-            <ListVideo className="w-7 h-7" /> {t("playlists")}
+            <SaveIcon className="w-7 h-7" /> {t("playlists")}
           </h1>
           <button
             onClick={() => setShowCreate(true)}
-            className="flex items-center gap-2 h-9 px-4 rounded-full bg-yt-blue text-black font-bold text-sm transition-transform"
+            className="flex items-center gap-2 h-9 px-4 rounded-full bg-yt-blue text-black font-bold text-sm"
           >
-            <Plus className="w-4 h-4" />
+            <PlusIcon className="w-4 h-4" />
             {t("newPlaylist")}
           </button>
         </div>
@@ -339,15 +339,15 @@ export default function LibraryPage(props: Props) {
                     src={pl.thumb}
                     alt={pl.name}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full bg-yt-surface flex items-center justify-center">
-                    <ListVideo className="w-10 h-10 text-yt-sub opacity-20" />
+                    <SaveIcon className="w-10 h-10 text-yt-sub opacity-20" />
                   </div>
                 )}
                 <div className="absolute inset-y-0 end-0 w-2/5 bg-black/70 flex flex-col items-center justify-center text-white border-s border-white/10">
-                  <ListVideo className="w-5 h-5 mb-1" />
+                  <SaveIcon className="w-5 h-5 mb-1" />
                   <span className="font-bold">{pl.count}</span>
                 </div>
               </div>
@@ -432,9 +432,9 @@ export default function LibraryPage(props: Props) {
               <button
                 onClick={() => list[0] && props.onOpen(list[0])}
                 disabled={!list.length}
-                className="flex h-9 flex-1 items-center justify-center gap-2 rounded-full bg-yt-text text-sm font-medium text-yt-bg transition-transform disabled:opacity-50"
+                className="flex h-9 flex-1 items-center justify-center gap-2 rounded-full bg-yt-text text-sm font-medium text-yt-bg disabled:opacity-50"
               >
-                <PlayCircle className="w-4 h-4" /> {t("playAll")}
+                <PlayCircleIcon className="w-4 h-4" /> {t("playAll")}
               </button>
               <button
                 onClick={() =>
@@ -444,7 +444,7 @@ export default function LibraryPage(props: Props) {
                 className="w-9 h-9 rounded-full bg-white/20 grid place-items-center disabled:opacity-50"
                 aria-label={t("shuffle")}
               >
-                <Shuffle className="w-4 h-4" />
+                <ShuffleIcon className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -471,7 +471,7 @@ export default function LibraryPage(props: Props) {
                       className="w-9 h-9 rounded-full hover:bg-yt-surface grid place-items-center shrink-0 text-yt-sub hover:text-red-400"
                       aria-label="Remove"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <TrashIcon className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -498,7 +498,7 @@ export default function LibraryPage(props: Props) {
             }}
             className="yt-pill flex items-center gap-2"
           >
-            <Trash2 className="w-4 h-4" /> {t("clearHistory")}
+            <TrashIcon className="w-4 h-4" /> {t("clearHistory")}
           </button>
         )}
       </div>
@@ -506,7 +506,7 @@ export default function LibraryPage(props: Props) {
         <EmptyState message={meta.empty} />
       ) : list.length === 0 ? (
         <div className="flex items-center gap-3 text-yt-sub text-sm py-10">
-          <Loader2 className="w-5 h-5 animate-spin" /> {t("loadingHistoryData")}
+          <SpinnerIcon className="w-5 h-5 animate-spin" /> {t("loadingHistoryData")}
         </div>
       ) : (
         <div className="max-w-4xl space-y-3">

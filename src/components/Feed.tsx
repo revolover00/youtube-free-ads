@@ -3,17 +3,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getStreams } from "../lib/api";
 import { appStore, useAppStore } from "../lib/appStore";
 import {
-  Clock,
-  Share2,
-  ThumbsDown,
-  ListPlus,
-  MoreVertical,
-  BadgeCheck,
-  RefreshCw,
-  AlertTriangle,
-  ListVideo,
-  Sparkles,
-} from "lucide-react";
+  AlertIcon,
+  ClockIcon,
+  ListPlusIcon,
+  MoreIcon,
+  MoreVerticalIcon,
+  RefreshIcon,
+  SaveIcon,
+  ShareIcon,
+  ShortsGlyph,
+  SparkleIcon,
+  ThumbDownIcon,
+  VerifiedIcon,
+  WatchLaterIcon,
+} from "./yt-icons";
 import { ShortsIcon } from "./icons";
 import {
   fmtDuration,
@@ -112,7 +115,7 @@ export function ChipsBar({
             className="yt-chip flex items-center gap-1.5"
             data-selected={isAIActive ? "true" : "false"}
           >
-            <Sparkles className="w-4 h-4 shrink-0" />
+            <SparkleIcon className="w-4 h-4 shrink-0" />
             <span>{isAr ? "خوارزمية الذكاء" : "AI feed"}</span>
           </button>
         )}
@@ -175,27 +178,27 @@ function CardMenu({
 
   const items = [
     {
-      icon: Clock,
+      icon: ClockIcon,
       label: saved ? t("removeFromWatchLater") : t("saveToWatchLater"),
       act: onSaveLater,
     },
     {
-      icon: ListPlus,
+      icon: ListPlusIcon,
       label: isAr ? "إضافة إلى قائمة تشغيل" : "Add to playlist",
       act: () => onAddToPlaylist?.(),
     },
     {
-      icon: ListVideo,
+      icon: SaveIcon,
       label: isAr ? "تشغيل بعد الحالي" : "Play next",
       act: handlePlayNext,
     },
     {
-      icon: ListPlus,
+      icon: ListPlusIcon,
       label: t("addToQueue"),
       act: handleAddToQueue,
     },
     {
-      icon: Share2,
+      icon: ShareIcon,
       label: t("share"),
       act: () => {
         const link = videoUrl
@@ -208,7 +211,7 @@ function CardMenu({
       },
     },
     {
-      icon: ThumbsDown,
+      icon: ThumbDownIcon,
       label: t("notInterested"),
       act: onDismiss,
       danger: true,
@@ -216,7 +219,7 @@ function CardMenu({
     ...(onDismissChannel
       ? [
           {
-            icon: AlertTriangle,
+            icon: AlertIcon,
             label: isAr ? "عدم اقتراح القناة" : "Don't recommend channel",
             act: onDismissChannel,
             danger: true,
@@ -243,7 +246,7 @@ function CardMenu({
             }}
             aria-label="Options"
           >
-            <MoreVertical className="w-5 h-5" />
+            <MoreIcon className="w-5 h-5" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -365,10 +368,20 @@ export function VideoCard({
   const isShort = isShortsVideo(video);
   const durationStr = fmtDuration(video.duration);
 
-  const thumbSrc = id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : video.thumbnail;
-  const srcSet = id
-    ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${id}/hqdefault.jpg 480w, https://i.ytimg.com/vi/${id}/maxresdefault.jpg 1280w`
-    : undefined;
+  /*
+    Prefer a thumbnail the record already carries. Deriving the URL from the
+    id unconditionally threw away any supplied image, which is wrong twice
+    over: a caller that went to the trouble of providing one meant it, and
+    under the UI fixture the supplied images are self-contained data URIs
+    while the derived i.ytimg.com URL is unreachable here. That left broken
+    images on every page while the audit still scored them clean.
+  */
+  const supplied = video.thumbnail && video.thumbnail.length > 0 ? video.thumbnail : null;
+  const thumbSrc = supplied ?? (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : undefined);
+  const srcSet =
+    !supplied && id
+      ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${id}/hqdefault.jpg 480w, https://i.ytimg.com/vi/${id}/maxresdefault.jpg 1280w`
+      : undefined;
 
   const thumb = (
     <div className="yt-thumb aspect-video">
@@ -395,7 +408,7 @@ export function VideoCard({
         </span>
       ) : isShort ? (
         <span className="yt-badge-time flex items-center gap-1">
-          <ShortsIcon className="w-3.5 h-3.5 text-yt-red" />
+          <ShortsGlyph className="w-3.5 h-3.5 text-yt-red" />
           <span>{durationStr || (lang === "ar" ? "شورتس" : "Shorts")}</span>
         </span>
       ) : durationStr ? (
@@ -419,7 +432,7 @@ export function VideoCard({
       )}
       {saved && (
         <span className="absolute top-2 end-2 z-10 flex items-center gap-1 rounded bg-black/60 px-1 py-[3px] text-[12px] font-medium leading-3 text-white">
-          <Clock className="w-3 h-3" /> {lang === "ar" ? "محفوظ" : "Saved"}
+          <WatchLaterIcon className="w-3 h-3" /> {lang === "ar" ? "محفوظ" : "Saved"}
         </span>
       )}
       {pct >= 2 && (
@@ -465,7 +478,7 @@ export function VideoCard({
             className="mt-1 flex max-w-full items-center gap-1 text-xs leading-[18px] text-yt-sub hover:text-yt-text"
           >
             <span className="truncate">{video.uploaderName}</span>
-            {video.uploaderVerified && <BadgeCheck className="h-3 w-3 shrink-0 text-yt-sub" />}
+            {video.uploaderVerified && <VerifiedIcon className="h-3 w-3 shrink-0 text-yt-sub" />}
           </button>
           <div className="text-xs leading-[18px] text-yt-sub">
             {fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")} · `}
@@ -510,7 +523,9 @@ export function VideoCard({
               size="w-6 h-6 text-[11px]"
             />
             <span className="truncate">{video.uploaderName}</span>
-            {video.uploaderVerified && <BadgeCheck className="w-3.5 h-3.5 shrink-0 text-yt-sub" />}
+            {video.uploaderVerified && (
+              <VerifiedIcon className="w-3.5 h-3.5 shrink-0 text-yt-sub" />
+            )}
           </button>
         </div>
         <div className="self-start">{menu}</div>
@@ -548,7 +563,9 @@ export function VideoCard({
             className="yt-meta mt-1 flex max-w-full items-center gap-1 truncate hover:text-yt-text"
           >
             <span className="truncate">{video.uploaderName}</span>
-            {video.uploaderVerified && <BadgeCheck className="w-3.5 h-3.5 shrink-0 text-yt-sub" />}
+            {video.uploaderVerified && (
+              <VerifiedIcon className="w-3.5 h-3.5 shrink-0 text-yt-sub" />
+            )}
           </button>
           <div className="yt-meta">
             {fmtViews(video.views, lang) && (
@@ -593,7 +610,7 @@ export function ChannelResultCard({
       <div className="flex-1 min-w-0">
         <h3 className="text-[16px] sm:text-lg font-bold flex items-center gap-1.5 text-yt-text">
           <span className="truncate">{channel.name}</span>
-          {channel.verified && <BadgeCheck className="w-4 h-4 shrink-0 text-yt-sub" />}
+          {channel.verified && <VerifiedIcon className="w-4 h-4 shrink-0 text-yt-sub" />}
         </h3>
         <p className="text-[13px] text-yt-sub mt-0.5">
           {channel.subscribers > 0
@@ -655,7 +672,7 @@ export function PlaylistCard({
           <div className="w-full h-full bg-yt-surface" />
         )}
         <div className="absolute inset-y-0 end-0 w-2/5 bg-black/70 flex flex-col items-center justify-center text-white">
-          <ListVideo className="w-5 h-5 mb-1" />
+          <SaveIcon className="w-5 h-5 mb-1" />
           <span className="font-bold text-sm">{playlist.videoCount || ""}</span>
           <span className="text-[11px]">{lang === "ar" ? "فيديو" : "videos"}</span>
         </div>
@@ -685,7 +702,7 @@ export function ShortsShelf({
       className="rise col-span-full my-2 py-4 border-y border-yt-border"
     >
       <div className="flex items-center gap-2.5 mb-4 px-0.5">
-        <ShortsIcon className="w-7 h-7 text-yt-red" />
+        <ShortsGlyph className="w-7 h-7 text-yt-red" />
         <h2 className="font-bold text-xl">{t("shorts")}</h2>
       </div>
       <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x pb-1">
@@ -701,10 +718,10 @@ export function ShortsShelf({
                 alt=""
                 loading="lazy"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-cover"
               />
               <span className="absolute top-2 end-2 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-medium text-white">
-                <ShortsIcon className="w-3 h-3 text-yt-red" />
+                <ShortsGlyph className="w-3 h-3 text-yt-red" />
                 {fmtViews(s.views, lang)}
               </span>
               {/*
@@ -752,7 +769,7 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry: ()
   return (
     <div className="rise flex flex-col items-center justify-center py-24 text-center px-4">
       <div className="w-20 h-20 rounded-full bg-yt-surface grid place-items-center mb-5">
-        <AlertTriangle className="w-9 h-9 text-red-400" />
+        <AlertIcon className="w-9 h-9 text-red-400" />
       </div>
       <h3 className="text-lg font-medium">{t("loadError")}</h3>
       {/* Only show the detail line when it actually says something new —
@@ -764,7 +781,7 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry: ()
         onClick={onRetry}
         className="mt-5 flex h-10 items-center gap-2 rounded-full bg-yt-text px-6 text-sm font-medium text-yt-bg hover:bg-white/85"
       >
-        <RefreshCw className="w-4 h-4" /> {t("retry")}
+        <RefreshIcon className="w-4 h-4" /> {t("retry")}
       </button>
     </div>
   );

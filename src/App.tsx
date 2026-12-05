@@ -7,6 +7,19 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  ChevronDownIcon,
+  CloseIcon,
+  HomeIcon,
+  LiveIcon,
+  PenIcon,
+  PlayIcon,
+  PlusIcon,
+  SaveIcon,
+  SpinnerIcon,
+  UserIcon,
+  VideoIcon,
+} from "./components/yt-icons";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   useInfiniteQuery,
@@ -14,19 +27,6 @@ import {
   useQueryClient,
   keepPreviousData,
 } from "@tanstack/react-query";
-import {
-  Home,
-  Plus,
-  ListVideo,
-  Video as VideoLucide,
-  Radio,
-  PenLine,
-  X,
-  UserRound,
-  Loader2,
-  ChevronDown,
-  Play,
-} from "lucide-react";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import Watch from "./components/Watch";
@@ -1819,7 +1819,7 @@ export default function App() {
                   className="h-24 flex items-center justify-center text-yt-sub"
                 >
                   {loadingMore ? (
-                    <Loader2 className="w-7 h-7 animate-spin" />
+                    <SpinnerIcon className="w-7 h-7 animate-spin" />
                   ) : hasMore ? (
                     <button
                       onClick={() => void loadMore()}
@@ -1841,7 +1841,7 @@ export default function App() {
       {!inWatch && (
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-yt-bg border-t border-yt-border flex items-stretch h-14 pb-[env(safe-area-inset-bottom)]">
           <BottomItem
-            icon={<Home className="w-6 h-6" />}
+            icon={<HomeIcon className="w-6 h-6" />}
             label={t("home")}
             active={route.type === "home"}
             onClick={goHome}
@@ -1857,7 +1857,7 @@ export default function App() {
             aria-label={t("create")}
           >
             <span className="w-11 h-8 rounded-xl bg-yt-surface hover:bg-yt-hover transition-all grid place-items-center">
-              <Plus className="w-6 h-6" />
+              <PlusIcon className="w-6 h-6" />
             </span>
           </button>
           <BottomItem
@@ -1867,7 +1867,7 @@ export default function App() {
             onClick={() => navigate("subscriptions")}
           />
           <BottomItem
-            icon={<ListVideo className="w-6 h-6" />}
+            icon={<SaveIcon className="w-6 h-6" />}
             label={t("you")}
             active={route.type === "library"}
             onClick={() => setDrawer(true)}
@@ -1887,27 +1887,27 @@ export default function App() {
                 className="w-9 h-9 rounded-full hover:bg-yt-surface grid place-items-center"
                 aria-label={t("cancel")}
               >
-                <X className="w-5 h-5" />
+                <CloseIcon className="w-5 h-5" />
               </button>
             </div>
             {[
               {
-                icon: VideoLucide,
+                icon: VideoIcon,
                 label: t("uploadVideo"),
                 desc: isAr ? "شارك فيديو مع جمهورك" : "Share a video with your audience",
               },
               {
-                icon: Radio,
+                icon: LiveIcon,
                 label: t("goLive"),
                 desc: isAr ? "ابدأ البث الآن" : "Go live right now",
               },
               {
-                icon: PenLine,
+                icon: PenIcon,
                 label: t("createPost"),
                 desc: isAr ? "تواصل مع المتابعين" : "Reach your subscribers",
               },
               {
-                icon: UserRound,
+                icon: UserIcon,
                 label: isAr ? "قصّة شورتس" : "Create Short",
                 desc: isAr ? "سجّل لحظة قصيرة" : "Record a short clip",
               },
@@ -2057,7 +2057,7 @@ export default function App() {
                   onClick={playAutoplayNow}
                   className="px-5 py-2 rounded-full bg-yt-blue text-black hover:bg-opacity-90 text-xs font-bold transition-all flex items-center gap-1.5 shadow-lg shadow-yt-blue/20 cursor-pointer"
                 >
-                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <PlayIcon className="w-3.5 h-3.5 fill-current" />
                   <span>{isAr ? "تشغيل الآن" : "Play now"}</span>
                 </button>
               </div>

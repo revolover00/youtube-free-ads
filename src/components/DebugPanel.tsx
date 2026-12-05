@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { Bug, X, Trash2, Copy, Check, Activity, Database } from "lucide-react";
+import {
+  ActivityIcon,
+  BugIcon,
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  DatabaseIcon,
+  TrashIcon,
+} from "./yt-icons";
 import { clearDebug, getDebug, subscribeDebug, type DebugEntry } from "../lib/debug";
 import {
   lastFeedDiagnostics,
@@ -63,7 +71,7 @@ export default function DebugPanel() {
         <div className="dropdown-in w-[min(640px,94vw)] max-h-[75vh] flex flex-col rounded-xl border border-yt-border bg-[#0a0a0a]/97 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/70 overflow-hidden text-xs">
           {/* Header */}
           <div className="flex items-center gap-2 px-3 py-2 border-b border-yt-border shrink-0 bg-yt-raised/40">
-            <Bug className="w-4 h-4 text-yt-blue" />
+            <BugIcon className="w-4 h-4 text-yt-blue" />
             <span className="font-bold">لوحة التصحيح (Debug)</span>
 
             {/* Tab switch */}
@@ -76,7 +84,7 @@ export default function DebugPanel() {
                     : "text-yt-sub hover:text-yt-text"
                 }`}
               >
-                <Activity className="w-3.5 h-3.5" />
+                <ActivityIcon className="w-3.5 h-3.5" />
                 <span>تشخيص الفيد</span>
               </button>
               <button
@@ -87,7 +95,7 @@ export default function DebugPanel() {
                     : "text-yt-sub hover:text-yt-text"
                 }`}
               >
-                <Database className="w-3.5 h-3.5" />
+                <DatabaseIcon className="w-3.5 h-3.5" />
                 <span>استجابات API</span>
                 <span className="text-[10px] opacity-75 font-mono">({entries.length})</span>
               </button>
@@ -101,7 +109,11 @@ export default function DebugPanel() {
                 aria-label="نسخ"
                 title="نسخ كـ JSON"
               >
-                {copied ? <Check className="w-4 h-4 text-yt-blue" /> : <Copy className="w-4 h-4" />}
+                {copied ? (
+                  <CheckIcon className="w-4 h-4 text-yt-blue" />
+                ) : (
+                  <CopyIcon className="w-4 h-4" />
+                )}
               </button>
               {tab === "api" && (
                 <button
@@ -112,7 +124,7 @@ export default function DebugPanel() {
                   className="w-7 h-7 rounded-md hover:bg-yt-surface grid place-items-center text-yt-sub hover:text-red-400"
                   aria-label="مسح"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <TrashIcon className="w-4 h-4" />
                 </button>
               )}
               <button
@@ -120,7 +132,7 @@ export default function DebugPanel() {
                 className="w-7 h-7 rounded-md hover:bg-yt-surface grid place-items-center"
                 aria-label="إغلاق"
               >
-                <X className="w-4 h-4" />
+                <CloseIcon className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -416,7 +428,7 @@ export default function DebugPanel() {
         }`}
         aria-label="صندوق تصحيح API"
       >
-        <Bug className="w-5 h-5" />
+        <BugIcon className="w-5 h-5" />
         {(entries.length > 0 || (feedDiag?.errors && feedDiag.errors.length > 0)) && !open && (
           <span className="absolute -top-1 -end-1 min-w-4 h-4 px-1 rounded-full bg-yt-red text-[10px] font-bold grid place-items-center border-2 border-yt-bg">
             {feedDiag?.errors && feedDiag.errors.length > 0 ? "!" : entries.length}

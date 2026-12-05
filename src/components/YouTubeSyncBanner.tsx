@@ -1,5 +1,5 @@
-import { RefreshCw } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
+import { RefreshIcon } from "./yt-icons";
 import { useLanguage } from "../lib/i18n";
 
 /**
@@ -42,7 +42,7 @@ export function YouTubeSyncBanner() {
         disabled={importingYouTube}
         className="flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-yt-border px-4 text-sm font-medium text-yt-blue transition-colors hover:bg-yt-blue/10 disabled:opacity-50"
       >
-        {user && <RefreshCw className={`h-4 w-4 ${importingYouTube ? "animate-spin" : ""}`} />}
+        {user && <RefreshIcon className={`h-4 w-4 ${importingYouTube ? "animate-spin" : ""}`} />}
         <span>{action}</span>
       </button>
     </div>

@@ -1,29 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Menu,
-  Search,
-  Mic,
-  Bell,
-  Plus,
-  Video as VideoIcon,
-  Radio,
-  PenLine,
-  ArrowRight,
-  ArrowLeft,
-  X,
-  MoreVertical,
-  TrendingUp,
-  Loader2,
-  Settings as SettingsIcon,
-  Globe,
-  LogIn,
-  LogOut,
-  Cloud,
-  User as UserIcon,
-  RefreshCw,
-  Youtube,
-  Sparkles,
-} from "lucide-react";
+  BackIcon,
+  BellIcon,
+  CloseIcon,
+  CloudIcon,
+  CreateIcon,
+  ForwardIcon,
+  GlobeIcon,
+  LiveIcon,
+  MenuIcon,
+  MicIcon,
+  MoreIcon,
+  MoreVerticalIcon,
+  PenIcon,
+  RefreshIcon,
+  SearchIcon,
+  SettingsIcon,
+  SignInIcon,
+  SignOutIcon,
+  SourceMarkIcon,
+  SparkleIcon,
+  SpinnerIcon,
+  TrendUpIcon,
+  UserIcon,
+  VideoIcon,
+} from "./yt-icons";
 import { LogoIcon } from "./icons";
 import { suggestions } from "../lib/api";
 import { getSubscriptions, getNotifications, markNotificationAsRead } from "../lib/store";
@@ -198,19 +199,19 @@ export default function Header({
           {inWatch ? (
             <button
               onClick={onBack}
-              className="w-10 h-10 rounded-full hover:bg-yt-surface flex items-center justify-center text-yt-text"
+              className="yt-icon-btn"
               aria-label={t("back")}
               title={t("backAndMinimize")}
             >
-              {isAr ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
+              {isAr ? <ForwardIcon className="w-5 h-5" /> : <BackIcon className="w-5 h-5" />}
             </button>
           ) : (
             <button
               onClick={onToggleSidebar}
-              className="hidden md:flex w-10 h-10 rounded-full hover:bg-yt-surface items-center justify-center"
+              className="yt-icon-btn hidden md:grid"
               aria-label={t("menu")}
             >
-              <Menu className="w-5 h-5" />
+              <MenuIcon className="w-5 h-5" />
             </button>
           )}
           <button
@@ -259,7 +260,7 @@ export default function Header({
                   className="ms-2 text-yt-sub hover:text-yt-text"
                   aria-label={t("clearSearch")}
                 >
-                  <X className="w-5 h-5" />
+                  <CloseIcon className="w-5 h-5" />
                 </button>
               )}
             </div>
@@ -268,7 +269,7 @@ export default function Header({
               className="h-full w-16 grid place-items-center rounded-e-full border border-s-0 border-yt-border bg-yt-btn hover:bg-yt-hover transition-colors"
               aria-label={t("searchTooltip")}
             >
-              <Search className="w-5 h-5" />
+              <SearchIcon className="w-5 h-5" />
             </button>
 
             {showSuggestions && (
@@ -283,7 +284,7 @@ export default function Header({
                     }}
                     className={`w-full flex items-center gap-4 px-4 py-2 text-start ${i === active ? "bg-yt-surface" : "hover:bg-yt-surface"}`}
                   >
-                    <Search className="w-4 h-4 text-yt-sub shrink-0" />
+                    <SearchIcon className="w-4 h-4 text-yt-sub shrink-0" />
                     <span className="text-sm truncate">{s}</span>
                   </button>
                 ))}
@@ -292,10 +293,10 @@ export default function Header({
           </form>
           <button
             onClick={startListening}
-            className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-yt-surface text-yt-text transition-colors hover:bg-yt-hover lg:grid"
+            className="yt-icon-btn yt-icon-btn-filled hidden lg:grid"
             aria-label={t("voiceSearchTooltip")}
           >
-            <Mic className="w-5 h-5" />
+            <MicIcon className="w-5 h-5" />
           </button>
         </div>
 
@@ -303,10 +304,10 @@ export default function Header({
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             onClick={() => setMobileSearch(true)}
-            className="sm:hidden w-10 h-10 rounded-full hover:bg-yt-surface grid place-items-center"
+            className="yt-icon-btn sm:hidden"
             aria-label={t("searchTooltip")}
           >
-            <Search className="w-5 h-5" />
+            <SearchIcon className="w-5 h-5" />
           </button>
 
           <div className="relative">
@@ -314,7 +315,7 @@ export default function Header({
               onClick={() => setPopover(popover === "create" ? null : "create")}
               className="hidden h-9 items-center gap-1.5 rounded-full bg-yt-surface px-2.5 text-sm font-medium transition-colors hover:bg-yt-hover sm:flex lg:ps-3 lg:pe-4"
             >
-              <Plus className="w-5 h-5" />
+              <CreateIcon className="w-5 h-5" />
               <span className="hidden lg:inline">{t("create")}</span>
             </button>
             {popover === "create" && (
@@ -323,8 +324,8 @@ export default function Header({
                 <div className="dropdown-in absolute end-0 top-12 z-50 w-56 rounded-xl bg-yt-raised border border-yt-border py-2 shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/60">
                   {[
                     { icon: VideoIcon, label: t("uploadVideo") },
-                    { icon: Radio, label: t("goLive") },
-                    { icon: PenLine, label: t("createPost") },
+                    { icon: LiveIcon, label: t("goLive") },
+                    { icon: PenIcon, label: t("createPost") },
                   ].map((it) => (
                     <button
                       key={it.label}
@@ -342,10 +343,10 @@ export default function Header({
           <div className="relative">
             <button
               onClick={openBell}
-              className="relative w-10 h-10 rounded-full hover:bg-yt-surface grid place-items-center transition-colors"
+              className="yt-icon-btn relative"
               aria-label={t("notifications")}
             >
-              <Bell className="w-5 h-5" />
+              <BellIcon className="w-5 h-5" />
               {unreadCount > 0 && (
                 <span className="absolute top-1 end-1 min-w-4 h-4 px-1 rounded-full bg-yt-red text-[10px] font-bold grid place-items-center">
                   {unreadCount > 9 ? "+9" : unreadCount}
@@ -358,17 +359,14 @@ export default function Header({
                 <div className="dropdown-in absolute end-0 top-12 z-50 w-[340px] max-w-[90vw] rounded-xl bg-yt-raised border border-yt-border shadow-[0_4px_32px_rgba(0,0,0,0.5)] shadow-black/60 overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-yt-border">
                     <span className="font-bold text-[15px]">{t("notifications")}</span>
-                    <button
-                      className="w-8 h-8 rounded-full hover:bg-yt-surface grid place-items-center"
-                      aria-label="More"
-                    >
-                      <MoreVertical className="w-4 h-4" />
+                    <button className="yt-icon-btn yt-icon-btn-sm" aria-label="More">
+                      <MoreIcon className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="max-h-96 overflow-y-auto custom-scrollbar">
                     {notifs === null && (
                       <div className="py-10 grid place-items-center">
-                        <Loader2 className="w-6 h-6 animate-spin text-yt-sub" />
+                        <SpinnerIcon className="w-6 h-6 animate-spin text-yt-sub" />
                       </div>
                     )}
                     {notifsErr && (
@@ -411,7 +409,7 @@ export default function Header({
                             />
                           ) : (
                             <div className="w-10 h-10 rounded-full bg-yt-surface grid place-items-center">
-                              <Bell className="w-4 h-4 text-yt-sub" />
+                              <BellIcon className="w-4 h-4 text-yt-sub" />
                             </div>
                           )}
                         </div>
@@ -458,7 +456,7 @@ export default function Header({
                 className="hidden sm:flex h-9 items-center gap-1.5 ps-3 pe-4 rounded-full border border-yt-border text-yt-blue hover:bg-yt-blue/10 text-sm font-medium transition-colors"
                 title={t("signInWithGoogle")}
               >
-                <LogIn className="w-4 h-4" />
+                <SignInIcon className="w-4 h-4" />
                 <span>{t("signIn")}</span>
               </button>
             )}
@@ -519,10 +517,10 @@ export default function Header({
                     </div>
                   </div>
 
-                  {/* Cloud status banner */}
+                  {/* CloudIcon status banner */}
                   <div className="px-4 py-2 bg-yt-surface text-xs border-b border-yt-border flex items-center justify-between">
                     <div className="flex items-center gap-2 text-yt-sub">
-                      <Cloud className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <CloudIcon className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       <span>{t("firebaseCloud")}</span>
                     </div>
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full">
@@ -535,7 +533,7 @@ export default function Header({
                   <div className="px-4 py-3 bg-red-500/10 border-b border-yt-border">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <Youtube className="w-4 h-4 text-red-500 shrink-0" />
+                        <SourceMarkIcon className="w-4 h-4 text-red-500 shrink-0" />
                         <span className="text-xs font-semibold">{t("youtubeChannels")}</span>
                       </div>
                       <span className="text-[11px] text-yt-sub">
@@ -553,7 +551,7 @@ export default function Header({
                       }}
                       className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium transition-all"
                     >
-                      <Youtube className="w-3.5 h-3.5" />
+                      <SourceMarkIcon className="w-3.5 h-3.5" />
                       <span>{t("importYouTubeSubs")}</span>
                     </button>
                   </div>
@@ -567,7 +565,7 @@ export default function Header({
                         }}
                         className="w-full flex items-center gap-3.5 px-4 py-2.5 hover:bg-yt-surface text-sm text-start font-medium text-yt-blue"
                       >
-                        <LogIn className="w-5 h-5 shrink-0" />
+                        <SignInIcon className="w-5 h-5 shrink-0" />
                         <div className="min-w-0">
                           <p>{t("signInWithGoogle")}</p>
                           <p className="text-[11px] text-yt-sub">{t("signInGoogleBenefit")}</p>
@@ -581,7 +579,7 @@ export default function Header({
                         }}
                         className="w-full flex items-center gap-3.5 px-4 py-2.5 hover:bg-yt-surface text-sm text-start font-medium text-red-400 hover:text-red-300"
                       >
-                        <LogOut className="w-5 h-5 shrink-0" />
+                        <SignOutIcon className="w-5 h-5 shrink-0" />
                         <span>{t("signOut")}</span>
                       </button>
                     )}
@@ -593,7 +591,7 @@ export default function Header({
                       }}
                       className="w-full flex items-center gap-3.5 px-4 py-2.5 hover:bg-yt-surface text-sm text-start"
                     >
-                      <RefreshCw
+                      <RefreshIcon
                         className={`w-5 h-5 text-yt-sub shrink-0 ${importingYouTube ? "animate-spin text-yt-blue" : ""}`}
                       />
                       <span>{importingYouTube ? t("syncing") : t("syncYouTube")}</span>
@@ -618,7 +616,7 @@ export default function Header({
                       className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-yt-surface text-sm text-start"
                     >
                       <div className="flex items-center gap-3.5">
-                        <Globe className="w-5 h-5 text-yt-sub shrink-0" />
+                        <GlobeIcon className="w-5 h-5 text-yt-sub shrink-0" />
                         <span>{t("language")}:</span>
                       </div>
                       <span className="text-xs font-semibold px-2 py-0.5 rounded bg-yt-surface border border-yt-border">
@@ -642,7 +640,7 @@ export default function Header({
               className="w-10 h-10 my-auto rounded-full hover:bg-yt-surface grid place-items-center"
               aria-label={t("back")}
             >
-              {isAr ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
+              {isAr ? <ForwardIcon className="w-5 h-5" /> : <BackIcon className="w-5 h-5" />}
             </button>
             <form
               onSubmit={(e) => {
@@ -662,7 +660,7 @@ export default function Header({
                 />
                 {query && (
                   <button type="button" onClick={() => setQuery("")} aria-label={t("clearSearch")}>
-                    <X className="w-5 h-5 text-yt-sub" />
+                    <CloseIcon className="w-5 h-5 text-yt-sub" />
                   </button>
                 )}
               </div>
@@ -671,7 +669,7 @@ export default function Header({
                 className="w-14 grid place-items-center rounded-e-full bg-yt-raised"
                 aria-label={t("searchTooltip")}
               >
-                <Search className="w-5 h-5" />
+                <SearchIcon className="w-5 h-5" />
               </button>
             </form>
             <button
@@ -679,7 +677,7 @@ export default function Header({
               className="w-10 h-10 my-auto rounded-full bg-yt-raised grid place-items-center"
               aria-label={t("voiceSearchTooltip")}
             >
-              <Mic className="w-5 h-5" />
+              <MicIcon className="w-5 h-5" />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-2">
@@ -692,7 +690,7 @@ export default function Header({
                 }}
                 className="w-full flex items-center gap-4 px-5 py-2.5 hover:bg-yt-surface text-start"
               >
-                <TrendingUp className="w-4 h-4 text-yt-sub" />
+                <TrendUpIcon className="w-4 h-4 text-yt-sub" />
                 <span className="text-sm">{s}</span>
               </button>
             ))}
@@ -705,7 +703,7 @@ export default function Header({
           <span className="relative">
             <span className="absolute inset-0 rounded-full bg-yt-red/30 animate-ping" />
             <span className="relative w-20 h-20 rounded-full bg-yt-red grid place-items-center">
-              <Mic className="w-9 h-9 text-white" />
+              <MicIcon className="w-9 h-9 text-white" />
             </span>
           </span>
           <p className="font-bold text-lg">{t("listening")}</p>

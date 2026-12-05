@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { PlayCircleIcon, SaveIcon, ShuffleIcon, TrashIcon } from "./yt-icons";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { ListVideo, PlayCircle, Shuffle, Trash2 } from "lucide-react";
 
 import { getPlaylist } from "../lib/api";
 import { getMeta, getCustomPlaylists, removeFromPlaylist } from "../lib/store";
@@ -134,7 +134,7 @@ export default function PlaylistPage(props: Props) {
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-black/30" />
           <div className="relative">
-            <ListVideo className="w-9 h-9 mb-4" />
+            <SaveIcon className="w-9 h-9 mb-4" />
             <h1 className="font-bold text-2xl leading-tight line-clamp-3">{title}</h1>
             <p className="mt-2 text-sm text-yt-sub">
               {uploader ? `${uploader} · ` : ""}
@@ -146,7 +146,7 @@ export default function PlaylistPage(props: Props) {
                 disabled={!list.length}
                 className="flex h-9 flex-1 items-center justify-center gap-2 rounded-full bg-yt-text text-sm font-medium text-yt-bg disabled:opacity-50"
               >
-                <PlayCircle className="w-4 h-4" /> {isAr ? "تشغيل الكل" : "Play all"}
+                <PlayCircleIcon className="w-4 h-4" /> {isAr ? "تشغيل الكل" : "Play all"}
               </button>
               <button
                 onClick={() =>
@@ -156,7 +156,7 @@ export default function PlaylistPage(props: Props) {
                 className="grid h-9 w-9 place-items-center rounded-full bg-yt-hover disabled:opacity-50"
                 aria-label={isAr ? "ترتيب عشوائي" : "Shuffle"}
               >
-                <Shuffle className="w-4 h-4" />
+                <ShuffleIcon className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -200,7 +200,7 @@ export default function PlaylistPage(props: Props) {
                     onClick={() => handleRemove(v.url.split("v=")[1])}
                     className="w-9 h-9 rounded-full hover:bg-yt-surface grid place-items-center shrink-0 text-yt-sub opacity-0 group-hover:opacity-100 transition-opacity"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <TrashIcon className="w-4 h-4" />
                   </button>
                 )}
               </div>

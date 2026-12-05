@@ -1,15 +1,15 @@
 import { useState } from "react";
 import {
-  ShieldCheck,
-  FileText,
-  Lock,
-  Scale,
-  ExternalLink,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowRight,
-  ArrowLeft,
-} from "lucide-react";
+  AlertIcon,
+  BackIcon,
+  CheckCircleIcon,
+  ExternalLinkIcon,
+  FileIcon,
+  ForwardIcon,
+  LockIcon,
+  ScaleIcon,
+  ShieldIcon,
+} from "./yt-icons";
 import { useLanguage } from "../lib/i18n";
 
 interface PoliciesPageProps {
@@ -20,7 +20,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
   const { isAr, dir } = useLanguage();
   const [activeTab, setActiveTab] = useState<"terms" | "privacy" | "copyright" | "google">("terms");
 
-  const BackIcon = isAr ? ArrowRight : ArrowLeft;
+  const Back = isAr ? ForwardIcon : BackIcon;
 
   return (
     <div
@@ -34,7 +34,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
           className="p-2 -ms-2 rounded-full hover:bg-yt-surface text-yt-sub hover:text-yt-text transition-colors flex items-center gap-1 text-sm font-medium"
           aria-label={isAr ? "الرجوع للرئيسية" : "Back to Home"}
         >
-          <BackIcon className="w-5 h-5" />
+          <Back className="w-5 h-5" />
           <span className="hidden sm:inline">{isAr ? "الرئيسية" : "Home"}</span>
         </button>
         <span className="text-yt-sub">/</span>
@@ -49,22 +49,22 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
           {
             id: "terms" as const,
             label: isAr ? "شروط الخدمة والاستخدام" : "Terms of Service",
-            icon: Scale,
+            icon: ScaleIcon,
           },
           {
             id: "privacy" as const,
             label: isAr ? "سياسة الخصوصية" : "Privacy Policy",
-            icon: Lock,
+            icon: LockIcon,
           },
           {
             id: "copyright" as const,
             label: isAr ? "حقوق الملكية الفكرية و YouTube" : "Copyright & Content",
-            icon: FileText,
+            icon: FileIcon,
           },
           {
             id: "google" as const,
             label: isAr ? "خدمات Google Cloud & API" : "Google Cloud & API Policies",
-            icon: ShieldCheck,
+            icon: ShieldIcon,
           },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -92,7 +92,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
           <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-xl p-6 md:p-8">
             <div className="border-b border-yt-border pb-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-                <Scale className="w-5 h-5 text-yt-red" />
+                <ScaleIcon className="w-5 h-5 text-yt-red" />
                 <span>{isAr ? "شروط الاستخدام والخدمة" : "Terms of Service"}</span>
               </h2>
               <p className="text-xs text-yt-sub mt-1">
@@ -152,7 +152,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                     className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:underline"
                   >
                     <span>{isAr ? "شروط خدمة YouTube الرسمية" : "YouTube Terms of Service"}</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLinkIcon className="w-3.5 h-3.5" />
                   </a>
                   <a
                     href="https://policies.google.com/privacy"
@@ -161,7 +161,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                     className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:underline"
                   >
                     <span>{isAr ? "سياسة خصوصية Google" : "Google Privacy Policy"}</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLinkIcon className="w-3.5 h-3.5" />
                   </a>
                 </div>
               </div>
@@ -173,7 +173,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
           <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-xl p-6 md:p-8">
             <div className="border-b border-yt-border pb-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-                <Lock className="w-5 h-5 text-blue-400" />
+                <LockIcon className="w-5 h-5 text-blue-400" />
                 <span>{isAr ? "سياسة الخصوصية وحماية البيانات" : "Privacy & Data Protection"}</span>
               </h2>
               <p className="text-xs text-yt-sub mt-1">
@@ -186,7 +186,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
             <div className="space-y-4 text-sm leading-relaxed text-yt-text/90">
               <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircleIcon className="w-4 h-4 text-emerald-400" />
                   <span>{isAr ? "البيانات المخزنة محلياً" : "Locally Stored Data"}</span>
                 </h3>
                 <p className="text-yt-sub">
@@ -198,7 +198,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
 
               <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircleIcon className="w-4 h-4 text-emerald-400" />
                   <span>{isAr ? "بيانات الحساب والمزامنة السحابية" : "Account & Cloud Sync"}</span>
                 </h3>
                 <p className="text-yt-sub">
@@ -210,7 +210,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
 
               <div className="p-4 rounded-xl bg-yt-surface border border-yt-border">
                 <h3 className="font-bold text-white mb-1.5 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircleIcon className="w-4 h-4 text-emerald-400" />
                   <span>{isAr ? "انعدام التتبع والإعلانات التجسسية" : "No Ad Tracking"}</span>
                 </h3>
                 <p className="text-yt-sub">
@@ -227,7 +227,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
           <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-xl p-6 md:p-8">
             <div className="border-b border-yt-border pb-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-                <FileText className="w-5 h-5 text-amber-400" />
+                <FileIcon className="w-5 h-5 text-amber-400" />
                 <span>{isAr ? "حقوق الملكية الفكرية والمحتوى" : "Copyright & IP Rights"}</span>
               </h2>
               <p className="text-xs text-yt-sub mt-1">
@@ -262,7 +262,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
 
               <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-800/40 text-amber-200 text-xs">
                 <div className="flex items-center gap-2 font-bold mb-1">
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                  <AlertIcon className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>{isAr ? "طلب إزالة محتوى (DMCA)" : "Copyright Removal Requests"}</span>
                 </div>
                 <p>
@@ -279,7 +279,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
           <section className="space-y-6 bg-yt-raised/50 border border-yt-border rounded-xl p-6 md:p-8">
             <div className="border-b border-yt-border pb-4">
               <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                <ShieldIcon className="w-5 h-5 text-emerald-400" />
                 <span>
                   {isAr ? "خدمات Google Cloud وشروط واجهات البرمجة" : "Google Cloud & API Services"}
                 </span>
@@ -328,7 +328,7 @@ export default function PoliciesPage({ onBackToHome }: PoliciesPageProps) {
                         ? "Google API Services User Data Policy"
                         : "Google API Services User Data Policy"}
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLinkIcon className="w-3.5 h-3.5" />
                   </a>
                 </div>
               </div>

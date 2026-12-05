@@ -1,27 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import {
-  ThumbsUp,
-  ThumbsDown,
-  Share2,
-  ListVideo,
-  MoreHorizontal,
-  BadgeCheck,
-  CornerDownLeft,
-  Loader2,
-  PictureInPicture2,
-  X,
-  MessageSquare,
-  ChevronDown,
-  ChevronUp,
-  Trash2,
-  Play,
-  Square,
-  Keyboard,
-  Camera,
-  Check,
-  ArrowUpDown,
-} from "lucide-react";
+  BackIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  CloseIcon,
+  CommentIcon,
+  EnterKeyIcon,
+  KeyboardIcon,
+  MoreIcon,
+  PipIcon,
+  PlayIcon,
+  SaveIcon,
+  ScreenshotIcon,
+  ShareIcon,
+  SortIcon,
+  SpinnerIcon,
+  SquareIcon,
+  ThumbDownIcon,
+  ThumbUpIcon,
+  TrashIcon,
+  VerifiedIcon,
+} from "./yt-icons";
 import KeyboardShortcutsModal from "./KeyboardShortcutsModal";
 import ScreenshotDialog from "./ScreenshotDialog";
 import { getCommentsPage, getStreams, searchPaged } from "../lib/api";
@@ -161,7 +162,7 @@ function QueuePanel({ onOpen }: { onOpen: (v: PipedVideo) => void }) {
       {/* Queue Header */}
       <div className="flex items-center justify-between px-3.5 py-2.5 bg-yt-surface border-b border-yt-border/60">
         <div className="flex items-center gap-2">
-          <ListVideo className="w-4 h-4 text-yt-blue shrink-0" />
+          <SaveIcon className="w-4 h-4 text-yt-blue shrink-0" />
           <h3 className="text-xs sm:text-sm font-bold text-yt-text">
             {isAr ? "التالي في الطابور" : "Next in queue"}
           </h3>
@@ -176,14 +177,18 @@ function QueuePanel({ onOpen }: { onOpen: (v: PipedVideo) => void }) {
             className="text-xs text-yt-sub hover:text-yt-red px-2 py-1 rounded hover:bg-yt-bg transition-colors flex items-center gap-1 font-medium cursor-pointer"
             title={isAr ? "مسح الطابور" : "Clear queue"}
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <TrashIcon className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{isAr ? "مسح" : "Clear"}</span>
           </button>
           <button
             onClick={() => setCollapsed(!collapsed)}
             className="p-1 text-yt-sub hover:text-yt-text rounded hover:bg-yt-bg transition-colors cursor-pointer"
           >
-            {collapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+            {collapsed ? (
+              <ChevronDownIcon className="w-4 h-4" />
+            ) : (
+              <ChevronUpIcon className="w-4 h-4" />
+            )}
           </button>
         </div>
       </div>
@@ -204,7 +209,7 @@ function QueuePanel({ onOpen }: { onOpen: (v: PipedVideo) => void }) {
                 {/* Index / Playing icon */}
                 <div className="w-5 text-center text-xs font-mono text-yt-sub shrink-0">
                   {isPlaying ? (
-                    <Play className="w-3.5 h-3.5 text-yt-blue fill-yt-blue mx-auto animate-pulse" />
+                    <PlayIcon className="w-3.5 h-3.5 text-yt-blue fill-yt-blue mx-auto animate-pulse" />
                   ) : (
                     <span>{idx + 1}</span>
                   )}
@@ -249,21 +254,21 @@ function QueuePanel({ onOpen }: { onOpen: (v: PipedVideo) => void }) {
                     onClick={() => moveUp(idx)}
                     className="p-1 text-yt-sub hover:text-yt-text disabled:opacity-20 hover:bg-yt-bg rounded cursor-pointer"
                   >
-                    <ChevronUp className="w-3.5 h-3.5" />
+                    <ChevronUpIcon className="w-3.5 h-3.5" />
                   </button>
                   <button
                     disabled={idx === queue.length - 1}
                     onClick={() => moveDown(idx)}
                     className="p-1 text-yt-sub hover:text-yt-text disabled:opacity-20 hover:bg-yt-bg rounded cursor-pointer"
                   >
-                    <ChevronDown className="w-3.5 h-3.5" />
+                    <ChevronDownIcon className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => appStore.removeFromQueue(idx)}
                     className="p-1 text-yt-sub hover:text-yt-red hover:bg-yt-bg rounded cursor-pointer"
                     title={isAr ? "إزالة من الطابور" : "Remove from queue"}
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <CloseIcon className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -939,7 +944,7 @@ export default function Watch({
             >
               <div className="flex items-center gap-1 text-[16px] leading-[22px] font-medium text-yt-text">
                 {data.uploader}
-                {data.uploaderVerified && <BadgeCheck className="w-4 h-4 text-yt-sub" />}
+                {data.uploaderVerified && <VerifiedIcon className="w-4 h-4 text-yt-sub" />}
               </div>
               <div className="text-[12px] leading-[18px] text-yt-sub">
                 {fmtViews(data.uploaderSubscriberCount, lang)} {t("subscribers")}
@@ -966,11 +971,10 @@ export default function Watch({
                   onToggleLike();
                   setDisliked(false);
                 }}
-                className={`flex items-center gap-1.5 h-9 ps-4 pe-3 text-sm font-medium hover:bg-yt-hover transition-colors ${
-                  liked ? "text-yt-blue" : ""
-                }`}
+                className="flex h-9 items-center gap-1.5 ps-4 pe-3 text-sm font-medium transition-colors hover:bg-yt-hover"
+                aria-pressed={liked}
               >
-                <ThumbsUp className={`w-5 h-5 ${liked ? "fill-current pop" : ""}`} />
+                <ThumbUpIcon className={`h-6 w-6 ${liked ? "yt-press" : ""}`} solid={liked} />
                 <span className="tabular-nums">
                   {data.likes > 0
                     ? fmtViews(data.likes + (liked ? 1 : 0), lang)
@@ -987,19 +991,21 @@ export default function Watch({
                   setDisliked((d) => !d);
                   if (liked) onToggleLike();
                 }}
-                className={`h-9 px-4 hover:bg-yt-hover transition-colors ${
-                  disliked ? "text-yt-blue" : ""
-                }`}
+                className="h-9 px-4 transition-colors hover:bg-yt-hover"
                 aria-label={t("dislike")}
+                aria-pressed={disliked}
               >
-                <ThumbsDown className={`w-5 h-5 ${disliked ? "fill-current pop" : ""}`} />
+                <ThumbDownIcon
+                  className={`h-6 w-6 ${disliked ? "yt-press" : ""}`}
+                  solid={disliked}
+                />
               </button>
             </div>
             <button onClick={() => notify(t("linkCopied"))} className="yt-pill cursor-pointer">
-              <Share2 className="w-6 h-6" /> {t("share")}
+              <ShareIcon className="h-6 w-6" /> {t("share")}
             </button>
             <button onClick={() => onAddToPlaylist(video)} className="yt-pill cursor-pointer">
-              <ListVideo className="w-6 h-6" />
+              <SaveIcon className="h-6 w-6" />
               <span className="hidden sm:inline">{t("save")}</span>
             </button>
             <button
@@ -1008,7 +1014,7 @@ export default function Watch({
               className="yt-pill cursor-pointer"
               title={isAr ? "لقطة من الفيديو (s)" : "Screenshot this frame (s)"}
             >
-              <Camera className="w-6 h-6" />
+              <ScreenshotIcon className="h-6 w-6" />
               <span className="hidden sm:inline">{t("screenshot")}</span>
             </button>
 
@@ -1026,7 +1032,7 @@ export default function Watch({
                 aria-haspopup="menu"
                 aria-expanded={moreOpen}
               >
-                <MoreHorizontal className="w-5 h-5" />
+                <MoreIcon className="h-5 w-5" />
               </button>
               {moreOpen && (
                 <div
@@ -1042,9 +1048,9 @@ export default function Watch({
                     }}
                     className="flex w-full items-center gap-4 px-4 py-2.5 text-start text-sm hover:bg-yt-hover cursor-pointer"
                   >
-                    <Square className="w-6 h-6 shrink-0" />
+                    <SquareIcon className="w-6 h-6 shrink-0" />
                     <span>{isAr ? "وضع المسرح" : "Theater mode"}</span>
-                    {theater && <Check className="w-4 h-4 ms-auto text-yt-sub" />}
+                    {theater && <CheckIcon className="w-4 h-4 ms-auto text-yt-sub" />}
                   </button>
                   {onMinimize && (
                     <button
@@ -1056,7 +1062,7 @@ export default function Watch({
                       }}
                       className="flex w-full items-center gap-4 px-4 py-2.5 text-start text-sm hover:bg-yt-hover cursor-pointer"
                     >
-                      <PictureInPicture2 className="w-6 h-6 shrink-0" />
+                      <PipIcon className="w-6 h-6 shrink-0" />
                       <span>{isAr ? "المشغّل المصغّر" : "Miniplayer"}</span>
                     </button>
                   )}
@@ -1069,7 +1075,7 @@ export default function Watch({
                     }}
                     className="flex w-full items-center gap-4 px-4 py-2.5 text-start text-sm hover:bg-yt-hover cursor-pointer"
                   >
-                    <Keyboard className="w-6 h-6 shrink-0" />
+                    <KeyboardIcon className="w-6 h-6 shrink-0" />
                     <span>{isAr ? "اختصارات لوحة المفاتيح" : "Keyboard shortcuts"}</span>
                   </button>
                 </div>
@@ -1087,7 +1093,7 @@ export default function Watch({
               className="w-full flex items-center justify-between p-3.5 sm:px-4 text-start font-bold text-sm hover:bg-yt-hover transition-colors cursor-pointer select-none"
             >
               <div className="flex items-center gap-2 min-w-0 flex-1 me-2">
-                <ListVideo className="w-4 h-4 text-yt-blue shrink-0" />
+                <SaveIcon className="w-4 h-4 text-yt-blue shrink-0" />
                 <span className="shrink-0">{isAr ? "فصول الفيديو" : "Chapters"}</span>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-yt-raised text-yt-sub tabular-nums shrink-0">
                   {chapters.length}
@@ -1100,9 +1106,9 @@ export default function Watch({
               </div>
               <div className="flex items-center gap-1 text-xs text-yt-sub shrink-0">
                 {chaptersCollapsed ? (
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDownIcon className="w-4 h-4" />
                 ) : (
-                  <ChevronUp className="w-4 h-4" />
+                  <ChevronUpIcon className="w-4 h-4" />
                 )}
               </div>
             </button>
@@ -1195,7 +1201,7 @@ export default function Watch({
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-yt-sub" />
+                <CommentIcon className="w-4 h-4 text-yt-sub" />
                 <span className="font-bold text-sm text-yt-text">{t("comments")}</span>
                 <span className="text-xs text-yt-sub font-semibold tabular-nums px-2 py-0.5 rounded-full bg-yt-raised">
                   {formattedCommentsCount}
@@ -1205,7 +1211,7 @@ export default function Watch({
                 <span className="hover:text-yt-text">
                   {isAr ? "فتح لوحة التعليقات" : "Open sheet"}
                 </span>
-                <ChevronDown className="w-4 h-4" />
+                <ChevronDownIcon className="w-4 h-4" />
               </div>
             </div>
 
@@ -1241,12 +1247,12 @@ export default function Watch({
             >
               {showInlineComments ? (
                 <>
-                  <ChevronUp className="w-3.5 h-3.5" />
+                  <ChevronUpIcon className="w-3.5 h-3.5" />
                   <span>{isAr ? "إخفاء التعليقات في الصفحة" : "Hide inline comments"}</span>
                 </>
               ) : (
                 <>
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <ChevronDownIcon className="w-3.5 h-3.5" />
                   <span>
                     {isAr
                       ? "أو تصفح جميع التعليقات هنا في الصفحة مباشرةً"
@@ -1293,7 +1299,7 @@ export default function Watch({
                     >
                       {loadingComments ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <SpinnerIcon className="w-4 h-4 animate-spin" />
                           <span>{isAr ? "جارٍ تحميل التعليقات..." : "Loading comments..."}</span>
                         </>
                       ) : (
@@ -1324,7 +1330,7 @@ export default function Watch({
                 aria-haspopup="menu"
                 aria-expanded={sortOpen}
               >
-                <ArrowUpDown className="w-5 h-5" />
+                <SortIcon className="w-5 h-5" />
                 <span>{isAr ? "الترتيب حسب" : "Sort by"}</span>
               </button>
               {sortOpen && (
@@ -1391,7 +1397,7 @@ export default function Watch({
                 >
                   {loadingComments ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <SpinnerIcon className="w-4 h-4 animate-spin" />
                       <span>{isAr ? "جارٍ تحميل التعليقات..." : "Loading comments..."}</span>
                     </>
                   ) : (
@@ -1447,7 +1453,7 @@ export default function Watch({
         >
           {loadingMoreRelated ? (
             <div className="flex items-center gap-2 text-xs font-medium">
-              <Loader2 className="w-5 h-5 animate-spin text-yt-text" />
+              <SpinnerIcon className="w-5 h-5 animate-spin text-yt-text" />
               <span>{isAr ? "جارٍ تحميل مقترحات أخرى..." : "Loading more suggested..."}</span>
             </div>
           ) : (
@@ -1486,7 +1492,7 @@ export default function Watch({
                 className="w-8 h-8 rounded-full hover:bg-yt-hover grid place-items-center text-yt-text transition-colors"
                 aria-label={t("close")}
               >
-                <X className="w-5 h-5" />
+                <CloseIcon className="w-5 h-5" />
               </button>
             </div>
 
@@ -1525,7 +1531,7 @@ export default function Watch({
                   >
                     {loadingComments ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <SpinnerIcon className="w-4 h-4 animate-spin" />
                         <span>{isAr ? "جارٍ التحميل..." : "Loading..."}</span>
                       </>
                     ) : (
@@ -1572,16 +1578,16 @@ function CommentRow({
             onClick={() => setLiked((l) => !l)}
             className="flex items-center gap-1.5 text-xs hover:text-yt-text"
           >
-            <ThumbsUp className={`w-4 h-4 ${liked ? "fill-current text-yt-blue pop" : ""}`} />
+            <ThumbUpIcon className={`w-4 h-4 ${liked ? "fill-current text-yt-blue pop" : ""}`} />
             {/* Compact-formatted like every other count on the site — this was
                 printing the raw integer (e.g. "48211" instead of "48K"). */}
             {fmtViews(c.likeCount + (liked ? 1 : 0)) || null}
           </button>
           <button className="hover:text-yt-text" aria-label={t("dislike")}>
-            <ThumbsDown className="w-4 h-4" />
+            <ThumbDownIcon className="w-4 h-4" />
           </button>
           <button className="flex items-center gap-1.5 text-xs font-medium hover:text-yt-text">
-            <CornerDownLeft className="w-4 h-4" /> {t("reply")}
+            <EnterKeyIcon className="w-4 h-4" /> {t("reply")}
           </button>
         </div>
       </div>

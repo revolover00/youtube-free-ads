@@ -501,8 +501,71 @@ body {
     transform: scale(1);
   }
 }
+
+/*
+ * The thumb's reaction to being pressed. The reference dips the glyph
+ * first and then overshoots slightly on the way back, which reads as the
+ * button taking the press; a single 1.25 bulge (the old `pop`) reads as a
+ * decoration played at you. Timing is ~300ms, and it respects a reduced
+ * motion preference because it is feedback, not information.
+ */
+@keyframes yt-press {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(0.86);
+  }
+  62% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.yt-press {
+  animation: yt-press 0.3s cubic-bezier(0.2, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .yt-press {
+    animation: none;
+  }
+}
 .pop {
   animation: pop 0.35s ease;
+}
+
+/*
+ * Circular icon button, the most-used control in the product: masthead
+ * actions, card overflow, the player rail. Two things were inconsistent
+ * before -- some carried Tailwind's default 0.15s colour transition and
+ * some carried none at all, so the masthead lit up at two different
+ * speeds. The reference settles its hover background in about 0.1s, the
+ * same figure already locked for `.yt-pill`.
+ */
+.yt-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  color: var(--color-yt-text);
+  transition: background-color 0.1s ease;
+}
+.yt-icon-btn:hover {
+  background-color: var(--color-yt-surface);
+}
+/* The 32px variant used inside panels and menu headers. */
+.yt-icon-btn-sm {
+  width: 32px;
+  height: 32px;
+}
+/* The filled variant: the voice-search control sits on a surface already. */
+.yt-icon-btn-filled {
+  background-color: var(--color-yt-surface);
+}
+.yt-icon-btn-filled:hover {
+  background-color: var(--color-yt-hover);
 }
 
 @keyframes progress {

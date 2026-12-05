@@ -1,25 +1,27 @@
 import {
-  Home,
-  History,
-  Clock,
-  ThumbsUp,
-  ListVideo,
-  UserRound,
-  SquarePlay,
-  ChevronDown,
-  Flame,
-  Music2,
-  Gamepad2,
-  Newspaper,
-  Trophy,
-  Settings,
-  Flag,
-  HelpCircle,
-  Globe,
-  ShieldCheck,
-  X,
-} from "lucide-react";
-import { ShortsIcon, SubscriptionsIcon, LogoIcon } from "./icons";
+  HomeIcon,
+  ShortsGlyph,
+  SubscriptionsGlyph,
+  YouAvatarIcon,
+  HistoryIcon,
+  PlaylistIcon,
+  YourVideosIcon,
+  WatchLaterIcon,
+  ThumbUpIcon,
+  TrendingIcon,
+  MusicIcon,
+  GamingIcon,
+  NewsIcon,
+  SportsIcon,
+  SettingsIcon,
+  ChevronDownIcon,
+  CloseIcon,
+  GlobeIcon,
+  ShieldIcon,
+  FlagIcon,
+  HelpIcon,
+} from "./yt-icons";
+import { LogoIcon } from "./icons";
 import type { Subscription, UserPlaylist } from "../lib/types";
 import { useLanguage } from "../lib/i18n";
 
@@ -42,14 +44,15 @@ function Item({
   active,
   onClick,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; solid?: boolean }>;
   label: string;
   active?: boolean;
   onClick?: () => void;
 }) {
   return (
     <button onClick={onClick} className="yt-guide-item" data-active={active ? "true" : "false"}>
-      <Icon className="w-6 h-6 shrink-0" />
+      {/* The selected row draws its glyph filled, not just tinted. */}
+      <Icon className="h-6 w-6 shrink-0" solid={active} />
       <span className="truncate">{label}</span>
     </button>
   );
@@ -69,26 +72,26 @@ function FullContent({
   const { t, isAr } = useLanguage();
 
   const MAIN = [
-    { icon: Home, label: t("home"), id: "home" },
-    { icon: ShortsIcon, label: t("shorts"), id: "shorts" },
-    { icon: SubscriptionsIcon, label: t("subscriptions"), id: "subs" },
+    { icon: HomeIcon, label: t("home"), id: "home" },
+    { icon: ShortsGlyph, label: t("shorts"), id: "shorts" },
+    { icon: SubscriptionsGlyph, label: t("subscriptions"), id: "subs" },
   ];
 
   const YOU = [
-    { icon: UserRound, label: t("yourChannel"), id: "channel" },
-    { icon: History, label: t("history"), id: "history" },
-    { icon: ListVideo, label: t("playlists"), id: "playlists" },
-    { icon: SquarePlay, label: t("yourVideos"), id: "videos" },
-    { icon: Clock, label: t("watchLater"), id: "watchlater" },
-    { icon: ThumbsUp, label: t("likedVideos"), id: "liked" },
+    { icon: YouAvatarIcon, label: t("yourChannel"), id: "channel" },
+    { icon: HistoryIcon, label: t("history"), id: "history" },
+    { icon: PlaylistIcon, label: t("playlists"), id: "playlists" },
+    { icon: YourVideosIcon, label: t("yourVideos"), id: "videos" },
+    { icon: WatchLaterIcon, label: t("watchLater"), id: "watchlater" },
+    { icon: ThumbUpIcon, label: t("likedVideos"), id: "liked" },
   ];
 
   const EXPLORE = [
-    { icon: Flame, label: t("trending"), id: "trending" },
-    { icon: Music2, label: t("music"), id: "music" },
-    { icon: Gamepad2, label: t("gaming"), id: "gaming" },
-    { icon: Newspaper, label: t("news"), id: "news" },
-    { icon: Trophy, label: t("sports"), id: "sports" },
+    { icon: TrendingIcon, label: t("trending"), id: "trending" },
+    { icon: MusicIcon, label: t("music"), id: "music" },
+    { icon: GamingIcon, label: t("gaming"), id: "gaming" },
+    { icon: NewsIcon, label: t("news"), id: "news" },
+    { icon: SportsIcon, label: t("sports"), id: "sports" },
   ];
 
   return (
@@ -113,7 +116,7 @@ function FullContent({
       <div className="py-1">
         <button className="flex items-center gap-1.5 px-3 h-12 text-[16px] font-medium text-yt-text">
           {t("you")}
-          <ChevronDown className="w-4 h-4" />
+          <ChevronDownIcon className="w-4 h-4" />
         </button>
         {YOU.map((y) => (
           <Item
@@ -127,7 +130,7 @@ function FullContent({
         {customPlaylists.slice(0, 5).map((p) => (
           <Item
             key={p.id}
-            icon={ListVideo}
+            icon={PlaylistIcon}
             label={p.title}
             active={active === `playlist:${p.id}`}
             onClick={() => onNavigate(`playlist:${p.id}`)}
@@ -194,20 +197,20 @@ function FullContent({
       <hr className="yt-divider" />
 
       <div className="py-1">
-        <Item icon={Settings} label={t("settings")} onClick={onOpenSettings} />
+        <Item icon={SettingsIcon} label={t("settings")} onClick={onOpenSettings} />
         <Item
-          icon={Globe}
+          icon={GlobeIcon}
           label={`${t("language")}: ${t("languageName")}`}
           onClick={onOpenSettings}
         />
         <Item
-          icon={ShieldCheck}
+          icon={ShieldIcon}
           label={isAr ? "الحقوق والسياسات" : "Terms & Policies"}
           active={active === "policies"}
           onClick={() => onNavigate("policies")}
         />
-        <Item icon={Flag} label={t("report")} onClick={() => onNavigate(t("report"))} />
-        <Item icon={HelpCircle} label={t("help")} onClick={() => onNavigate(t("help"))} />
+        <Item icon={FlagIcon} label={t("report")} onClick={() => onNavigate(t("report"))} />
+        <Item icon={HelpIcon} label={t("help")} onClick={() => onNavigate(t("help"))} />
       </div>
 
       <div className="px-6 pt-4 text-[13px] leading-[18px] text-yt-dim">
@@ -254,7 +257,7 @@ export default function Sidebar({
             className="yt-mini-item"
             data-active={active === "home" || active === t("home") ? "true" : "false"}
           >
-            <Home className="w-6 h-6" />
+            <HomeIcon className="h-6 w-6" solid={active === "home" || active === t("home")} />
             <span className="w-full truncate px-0.5 text-center">{t("home")}</span>
           </button>
           <button
@@ -262,7 +265,7 @@ export default function Sidebar({
             className="yt-mini-item"
             data-active={active === t("shorts") ? "true" : "false"}
           >
-            <ShortsIcon className="w-6 h-6" />
+            <ShortsGlyph className="h-6 w-6" solid={active === t("shorts")} />
             <span className="w-full truncate px-0.5 text-center">{t("shorts")}</span>
           </button>
           <button
@@ -270,7 +273,7 @@ export default function Sidebar({
             className="yt-mini-item"
             data-active={active === t("subscriptions") ? "true" : "false"}
           >
-            <SubscriptionsIcon className="w-6 h-6" />
+            <SubscriptionsGlyph className="h-6 w-6" solid={active === t("subscriptions")} />
             <span className="w-full truncate px-0.5 text-center">{t("subscriptions")}</span>
           </button>
           <button
@@ -278,7 +281,7 @@ export default function Sidebar({
             className="yt-mini-item"
             data-active={active === t("yourChannel") ? "true" : "false"}
           >
-            <UserRound className="w-6 h-6" />
+            <YouAvatarIcon className="h-6 w-6" solid={active === t("yourChannel")} />
             <span className="w-full truncate px-0.5 text-center">{t("you")}</span>
           </button>
         </nav>
@@ -316,7 +319,7 @@ export default function Sidebar({
               className="w-10 h-10 -ms-2 rounded-full hover:bg-yt-surface grid place-items-center"
               aria-label={t("cancel")}
             >
-              <X className="w-5 h-5" />
+              <CloseIcon className="w-5 h-5" />
             </button>
             <LogoIcon className="h-5 w-7" />
             <span className="font-bold text-lg">{t("brandName")}</span>

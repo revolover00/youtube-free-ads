@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import {
-  X,
-  Globe,
-  Moon,
-  Trash2,
-  Check,
-  AlertCircle,
-  Play,
-  PlayCircle,
-  Download,
-  Smartphone,
-  ShieldCheck,
-} from "lucide-react";
+  AlertCircleIcon,
+  CheckIcon,
+  CloseIcon,
+  DownloadIcon,
+  GlobeIcon,
+  MoonIcon,
+  PhoneIcon,
+  PlayCircleIcon,
+  PlayIcon,
+  ShieldIcon,
+  TrashIcon,
+} from "./yt-icons";
 import { useLanguage, type Language } from "../lib/i18n";
 import { setTheme, storedChoice, type ThemeChoice } from "../lib/theme";
 import { clearHistory, setBackgroundPlay as persistBackgroundPlay } from "../lib/store";
@@ -89,7 +89,7 @@ export default function SettingsDialog({
             className="w-9 h-9 rounded-full hover:bg-yt-surface grid place-items-center text-yt-sub hover:text-yt-text transition-colors"
             aria-label={t("settingsClose")}
           >
-            <X className="w-5 h-5" />
+            <CloseIcon className="w-5 h-5" />
           </button>
         </div>
 
@@ -98,7 +98,7 @@ export default function SettingsDialog({
           {/* Language section */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5 text-base font-bold text-yt-text">
-              <Globe className="w-5 h-5 text-yt-blue" />
+              <GlobeIcon className="w-5 h-5 text-yt-blue" />
               <span>{t("language")}</span>
             </div>
             <p className="text-xs text-yt-sub leading-relaxed">{t("settingsLanguageDesc")}</p>
@@ -131,7 +131,7 @@ export default function SettingsDialog({
                     </div>
                     {selected && (
                       <div className="w-6 h-6 rounded-full bg-yt-blue text-black grid place-items-center shrink-0">
-                        <Check className="w-4 h-4 stroke-[3]" />
+                        <CheckIcon className="w-4 h-4 stroke-[3]" />
                       </div>
                     )}
                   </button>
@@ -145,7 +145,7 @@ export default function SettingsDialog({
           {/* Appearance */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5 text-base font-bold text-yt-text">
-              <Moon className="w-5 h-5 text-yt-blue" />
+              <MoonIcon className="w-5 h-5 text-yt-blue" />
               <span>{t("settingsAppearance")}</span>
             </div>
             <div className="space-y-2 rounded-xl border border-yt-border bg-yt-bg p-3.5">
@@ -190,10 +190,10 @@ export default function SettingsDialog({
 
           <hr className="border-yt-border" />
 
-          {/* Background Play */}
+          {/* Background PlayIcon */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5 text-base font-bold text-yt-text">
-              <Play className="w-5 h-5 text-yt-blue" />
+              <PlayIcon className="w-5 h-5 text-yt-blue" />
               <span>{t("settingsBackgroundPlay")}</span>
             </div>
             <p className="text-xs text-yt-sub leading-relaxed">{t("settingsBackgroundPlayDesc")}</p>
@@ -223,7 +223,7 @@ export default function SettingsDialog({
           {/* Autoplay Next Video */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5 text-base font-bold text-yt-text">
-              <PlayCircle className="w-5 h-5 text-yt-blue" />
+              <PlayCircleIcon className="w-5 h-5 text-yt-blue" />
               <span>{isAr ? "التشغيل التلقائي" : "Autoplay"}</span>
             </div>
             <p className="text-xs text-yt-sub leading-relaxed">
@@ -257,14 +257,14 @@ export default function SettingsDialog({
           {/* Install App */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5 text-base font-bold text-yt-text">
-              <Smartphone className="w-5 h-5 text-yt-blue" />
+              <PhoneIcon className="w-5 h-5 text-yt-blue" />
               <span>{t("settingsInstallApp")}</span>
             </div>
             <p className="text-xs text-yt-sub leading-relaxed">{t("settingsInstallAppDesc")}</p>
 
             {isInstalled ? (
               <div className="flex items-center gap-2 p-3.5 rounded-xl bg-yt-blue/10 border border-yt-blue/20 text-yt-blue">
-                <Check className="w-4 h-4" />
+                <CheckIcon className="w-4 h-4" />
                 <span className="text-sm font-medium">{t("settingsInstalled")}</span>
               </div>
             ) : isInstallable ? (
@@ -272,7 +272,7 @@ export default function SettingsDialog({
                 onClick={install}
                 className="w-full flex items-center justify-center gap-2 p-3.5 rounded-xl bg-yt-blue hover:bg-opacity-90 text-black font-bold transition-all shadow-lg shadow-yt-blue/10"
               >
-                <Download className="w-4 h-4" />
+                <DownloadIcon className="w-4 h-4" />
                 <span>{t("install")}</span>
               </button>
             ) : isIOS ? (
@@ -280,7 +280,7 @@ export default function SettingsDialog({
                 onClick={() => setShowIOSGuide(true)}
                 className="w-full flex items-center justify-center gap-2 p-3.5 rounded-xl bg-yt-bg border border-yt-border hover:bg-yt-surface text-yt-text font-medium transition-all"
               >
-                <Download className="w-4 h-4" />
+                <DownloadIcon className="w-4 h-4" />
                 <span>{t("installIOS")}</span>
               </button>
             ) : null}
@@ -290,7 +290,7 @@ export default function SettingsDialog({
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-bold">{t("installIOSHeading")}</h4>
                   <button onClick={() => setShowIOSGuide(false)}>
-                    <X className="w-4 h-4 text-yt-sub" />
+                    <CloseIcon className="w-4 h-4 text-yt-sub" />
                   </button>
                 </div>
                 <div className="text-xs text-yt-sub space-y-2">
@@ -306,13 +306,13 @@ export default function SettingsDialog({
           {/* History & Privacy */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5 text-base font-bold text-yt-text">
-              <Trash2 className="w-5 h-5 text-yt-red" />
+              <TrashIcon className="w-5 h-5 text-yt-red" />
               <span>{t("settingsHistory")}</span>
             </div>
             {confirmClear ? (
               <div className="p-4 rounded-xl bg-red-950/30 border border-red-800/50 space-y-3">
                 <div className="flex items-start gap-2.5 text-red-300">
-                  <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                  <AlertCircleIcon className="w-5 h-5 shrink-0 mt-0.5" />
                   <p className="text-xs">{t("confirmClearHistory")}</p>
                 </div>
                 <div className="flex items-center gap-2 justify-end pt-1">
@@ -341,7 +341,7 @@ export default function SettingsDialog({
                   </span>
                   <span className="text-xs text-yt-sub">{t("clearHistorySubtitle")}</span>
                 </div>
-                <Trash2 className="w-4 h-4 text-red-400 shrink-0" />
+                <TrashIcon className="w-4 h-4 text-red-400 shrink-0" />
               </button>
             )}
           </div>
@@ -351,7 +351,7 @@ export default function SettingsDialog({
           {/* Policies & Copyrights */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5 text-base font-bold text-yt-text">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" />
+              <ShieldIcon className="w-5 h-5 text-emerald-400" />
               <span>{isAr ? "الحقوق والسياسات" : "Legal & Policies"}</span>
             </div>
             <button
@@ -371,7 +371,7 @@ export default function SettingsDialog({
                     : "View terms of service, privacy notice and Google API policy"}
                 </span>
               </div>
-              <ShieldCheck className="w-4 h-4 text-yt-sub shrink-0" />
+              <ShieldIcon className="w-4 h-4 text-yt-sub shrink-0" />
             </button>
           </div>
         </div>
