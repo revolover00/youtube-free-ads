@@ -490,6 +490,24 @@ behaviour under test is identical.
   something plausible will still pass. That is exactly how `/library` and
   `/shorts` stayed hidden through four green iterations.
 
+## Production
+
+Deployed `628ff0b` to production as `dpl_D3Cs97Zf4cM3fHU6NyiMkQtjSTkJ`,
+promoted and aliased to `youtubiy.vercel.app`.
+
+Verified live: the home feed and `/results` both render real YouTube data
+— real titles, real `i.ytimg.com` thumbnails, live badges, uploads from
+hours ago. That matters for one change in particular: adding the fixture
+guard to `searchPage()` touched a server function on the real path, and
+production search still returns mixed results including the playlist card.
+
+What I could **not** verify on production: anything requiring a DOM. The
+sandbox has no network route to the deployed site, and the database relay
+I have used before for that is currently paused — it belongs to an
+unrelated project, so I did not start it. The guide highlight, the menu
+shadow token and the miniplayer hover are verified against the same
+commit locally, under the full suite, but not against the live URL.
+
 ## Deliverables
 
 | File | What |
