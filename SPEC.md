@@ -255,6 +255,29 @@ overlapping glyph at one viewport width.
 
 ---
 
+## 3d. Saved state
+
+A label shown to a human is prose, never a key. Any mapping from a
+user-facing label to an internal value compares `trim().toLowerCase()`.
+Where the same label is written in more than one file, a test must
+cross-reference the copies.
+
+Any surface that can hold zero items renders an empty state. A heading
+with no rows and no empty state is a defect.
+
+A formatter given no data returns an empty string. It never substitutes a
+default that asserts a fact — an absent upload date is not "Just now".
+Callers join their segments and drop the separator with the segment.
+
+Grid thumbnails carry hover actions (watch later, add to queue) at the top
+inline-end corner: 32x32, `rounded-lg`, `bg-black/80`, fading in over
+0.1s. The saved badge fades out on hover so the two never overlap. Every
+hover action also exists in the card's overflow menu.
+
+Navigation is tested by clicking the control, not by visiting the URL it
+produces.
+
+
 ## 4. Brand
 
 The project's own branding, restored at the owner's request after an

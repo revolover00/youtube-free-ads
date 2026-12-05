@@ -351,12 +351,65 @@ are inside an iframe this app does not own, so their motion cannot be
 matched. Library's populated state is still unverified because it is
 state-driven rather than fixture-driven.
 
+## 9. The saved-state pass
+
+Everything up to here was audited on a feed the app had just fetched. The
+library is drawn from `localStorage`, so every earlier run saw it empty,
+and empty is the one state where none of its bugs are visible. Seeding it
+first produced three defects.
+
+**Two sidebar items were dead.** Clicking *Liked videos* or *Your videos*
+went to the home feed. The guide passes a translated label, and `App.tsx`
+looked it up in a hand-written list with `===`. i18n said `"Liked videos"`;
+the list said `"Liked Videos"`. One letter, no match, fall through to the
+final `else`, navigate home. The three other library items matched by
+luck, which is why this survived twelve route assertions — all of them
+visited `/library?k=...` directly, a URL no user ever types.
+
+**The same drift blanked two pages.** `LibraryPage`'s `normalizeKey` holds
+its own third copy of those labels. Reached by URL, *Liked videos* and
+*Your videos* rendered a correct heading, zero rows, and no empty state.
+Not an error — just nothing, which reads as a broken app.
+
+Both now compare labels as prose (`trim().toLowerCase()`). A label is
+human text; it is not a stable key, and any code that treats it as one is
+waiting for a translator to change a capital letter.
+
+**Every saved row claimed to be new.** Watch Later, Liked and History all
+captioned their videos *Just now*. The metadata cache keeps title, channel
+and duration but no upload date, and `timeAgo()` treated *absent* as
+*zero*, confidently dating videos that could be years old. It now returns
+nothing when it has no date, and the three call sites join their segments
+rather than printing a separator for a part that is not there. This is the
+same failure as `effectiveBg()` inventing twelve defects from a background
+it could not resolve: **when a function cannot know something, it must say
+nothing, not guess.**
+
+Grid thumbnails also gained the two hover actions the real product has —
+watch later and add to queue — with the *Saved* badge fading out so the
+two never contend for the same corner. Both actions already existed in the
+overflow menu and stay there, because a hover-only control does not exist
+for anyone without a pointer.
+
+The suite went from 73 to 102. The new assertions click the guide item
+instead of visiting its URL, check each shelf against a seeded store, and
+reject any row that says *Just now* without a date. Fourteen of them fail
+against the previous commit.
+
+One harness bug worth recording: the first N-FAIL reported six failures
+and stopped. An unguarded `page.click` on the deliberately-removed button
+threw, and the remaining assertions never ran — a suite that aborts looks
+exactly like a suite that passed. The same mistake, in the same file, as
+round 29. Clicks that can legitimately be missing are now guarded and
+report the absence as a failure.
+
+
 ## Gate
 
 hd-capture **55/55** · capture **4/4 + 2/2** · extract-json **18/18** ·
 storyboard **ALL PASS** · live-storyboard **29/29** · reach **28/28** ·
 route **12/12** · ui-audit **48 captures / 0 defects** ·
-fidelity **73/73** ·
+fidelity **102/102** ·
 eslint **0 errors** (7 pre-existing warnings) · tsc **0** · build clean.
 
 One reach assertion was keyed to the word "YouTube" in the blocked-player
