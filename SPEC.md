@@ -278,6 +278,28 @@ Navigation is tested by clicking the control, not by visiting the URL it
 produces.
 
 
+## 3e. Chrome
+
+The guide highlight reflects the current page and nothing else. Home,
+Shorts, Subscriptions and each library shelf light their own item;
+search, watch, channel and playlist light none. The highlight is set by
+the URL-to-state effect, not only by click handlers, so a deep link and a
+reload agree with a click.
+
+Menus, dialogs, popovers and the miniplayer take their elevation from
+`--yt-menu-shadow` via `.yt-menu-shadow`: one layer, never inlined,
+never stacked. The token is 50% black in dark and 20% in light.
+
+No `backdrop-filter` anywhere in the product.
+
+A hover state is part of the design. Text and icons must stay legible
+under the cursor in both themes; `hover:text-white` is only valid on a
+surface that is dark in both.
+
+Every server function has a fixture guard. A surface that renders empty
+under fixture cannot be audited, and will be scored clean while broken.
+
+
 ## 4. Brand
 
 The project's own branding, restored at the owner's request after an

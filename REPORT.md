@@ -404,12 +404,52 @@ round 29. Clicks that can legitimately be missing are now guarded and
 report the absence as a failure.
 
 
+## 10. Clearing the declared gaps
+
+Three of the four items this report listed as unverified are now closed,
+and closing them turned up four more defects — which is the point of
+writing the list down.
+
+**Search had never rendered.** `searchPage()` was the last server function
+without a fixture guard, so under `YT_UI_FIXTURE` both `/results` and
+`/subscriptions` returned nothing. Every audit that visited those routes
+had been photographing an empty page and scoring it clean. With a fixture
+behind it, `/results` went from 0 cards to 17, including the channel and
+playlist cards that only search produces.
+
+**And then the guide turned out to be lying.** With search finally
+visible, the sidebar showed *Home* highlighted on a search results page.
+The same on `/watch`, `/channel` and `/playlist`. The click handlers
+cleared the highlight correctly; the URL-to-state effect that runs on a
+deep link or a reload did not, and on a cold load `activeNav` starts at
+`"home"`. Four branches now own the highlight, and all eight routes are
+asserted.
+
+**The shadow token had no consumers.** `--yt-menu-shadow` was defined in
+all three palettes during the theme work and never used. Sixteen
+surfaces inlined the dark value, and nine stacked a second `shadow-black`
+on top of it, so light theme got a 50% shadow plus an extra layer where
+the spec asks for 20%. One utility class now reads the token.
+
+**The miniplayer vanished under the cursor.** Its title used
+`hover:text-white` on a themed background. In light theme that is white
+on `#f2f2f2` — contrast 1.13. No audit had caught it because no audit
+hovers, which is the same blind spot as auditing the Library empty: a
+state the harness never enters cannot be judged. The assertion now hovers.
+
+Worth stating plainly: the contract check I wrote for stacked shadows
+initially passed against a deliberately stacked value, because it only
+inspected rendered elements and no menu was open. It now counts the
+layers on the class itself. A check that can only see the easy case is
+not much better than no check.
+
+
 ## Gate
 
 hd-capture **55/55** · capture **4/4 + 2/2** · extract-json **18/18** ·
 storyboard **ALL PASS** · live-storyboard **29/29** · reach **28/28** ·
 route **12/12** · ui-audit **48 captures / 0 defects** ·
-fidelity **102/102** ·
+fidelity **121/121** ·
 eslint **0 errors** (7 pre-existing warnings) · tsc **0** · build clean.
 
 One reach assertion was keyed to the word "YouTube" in the blocked-player
@@ -428,15 +468,23 @@ behaviour under test is identical.
   edge-to-edge on a phone; this build keeps the rounded, inset card. I was
   not confident enough to change it blind, and getting it wrong is worse
   than leaving it. Flagged `[judgement]` in `SPEC.md`.
-- **The Library page still has no content to review.** It is reachable, it
-  routes correctly and its empty state reads properly, but watch-later,
-  liked and history come from user state rather than the network, so there
-  was nothing to lay out. Its populated form is unverified.
-- **Miniplayer and the search Filters panel** got the theme and token
-  fixes but not a section-by-section pass. Channel, Playlist and the
-  Shorts viewer have now had one.
+- ~~**The Library page still has no content to review.**~~ Resolved. It is
+  now seeded from `localStorage` in the suite and checked populated, which
+  is what exposed the blank-page and "Just now" defects.
+- ~~**Miniplayer and the search Filters panel**~~ Resolved. The miniplayer
+  has had its pass — hovering it in light theme turned the title white on
+  near-white, which is fixed and asserted. There is no separate Filters
+  panel; search filtering is the chip row, already covered.
 - **Channel and playlist are reviewed against fixture data**, not real
   data. The layout is verified; the behaviour of real API shapes is not.
+- **Search results are reviewed against a fixture**, like channel and
+  playlist. Layout and the three result kinds are verified; the behaviour
+  of real API shapes is not.
+- **Hover and focus states are only spot-checked.** The miniplayer case
+  showed that a state no screenshot captures can hide an invisible-text
+  defect indefinitely. Only the miniplayer title, the thumbnail actions
+  and the chip arrows are asserted hovered.
+
 - **The audit judges geometry and contrast, not identity.** It now checks
   *which* page rendered for four routes; outside those, a page that renders
   something plausible will still pass. That is exactly how `/library` and
