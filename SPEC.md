@@ -231,6 +231,30 @@ off-limits under the brief and the site is unreachable from this sandbox.
 
 ---
 
+## 3c. Motion
+
+Asserted by `tools/fidelity-test.mjs`.
+
+| Behaviour | Spec | Provenance |
+|---|---|---|
+| Press ripple | A circle from the contact point, `0.5s cubic-bezier(0.2, 0, 0.2, 1)`, `currentColor` at 0.22 alpha, scaling to cover the furthest corner and fading out. Clipped to the control via `overflow: hidden` on the host | [judgement] |
+| Ripple hosts | `.yt-icon-btn`, `.yt-pill`, `.yt-chip`, `.yt-guide-item`, `.yt-mini-item` — one delegated `pointerdown` listener, not a per-call-site wrapper | [built] |
+| Tooltip | Drawn by the app, never the OS `title`. Dark in **both** themes, 12px/500, `rgb(0 0 0 / 90%)`, 2px radius, 6px under the control, clamped into the viewport, 300ms delay, 0.1s fade | [judgement] |
+| Navigation bar | 3px, `--color-yt-red`, fixed at `top: 0`, `z-index: 60`. Fills to 90% over 3s `cubic-bezier(0, 0.6, 0.3, 1)` and **waits** — the last 10% only on arrival | [judgement] |
+| Chip overflow | A round arrow at whichever end is still scrollable, over a 60% fade of `--color-yt-bg`; gradient direction follows `[dir]` | [locked] |
+| Menus | Fade only. **No** scale-from-95% — that is a component-library idiom | [locked] |
+| Reduced motion | Ripple, press, tooltip fade and the progress bar all opt out under `prefers-reduced-motion: reduce`. They are feedback, not information | [judgement] |
+
+### A trap worth recording
+
+Component classes **must** live in `@layer components`. Unlayered CSS
+outranks every Tailwind layer, so an unlayered `.yt-icon-btn { display:
+grid }` silently defeated `sm:hidden` at its call sites and drew two
+search buttons on top of each other at 768px. The only symptom was one
+overlapping glyph at one viewport width.
+
+---
+
 ## 4. Brand
 
 The project's own branding, restored at the owner's request after an

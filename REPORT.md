@@ -268,12 +268,95 @@ avatar rather than an icon button, and the check is written to allow it.
 The light palette remains a judgement call. Typefaces still render as a
 fallback locally because Google Fonts is blocked from this sandbox.
 
+### 8. The motion — what the reference does that this did not
+
+You said it was still incomplete and the animations were different. The
+honest summary of what I found: outside the like button, this interface
+answered input by swapping a background colour and nothing else. Four
+behaviours the reference performs constantly had no equivalent here at
+all.
+
+**The press ripple.** A circle grows from where your finger or cursor
+landed and fades as it goes. It is clipped to the control's own shape, so
+a round button ripples round and a pill ripples pill-shaped without any
+per-control code — the clipping does that work. `src/lib/ripple.ts`
+attaches a single delegated `pointerdown` listener for the whole
+document rather than a wrapper component: the controls that need this
+span seventeen files and several hundred call sites, and threading a prop
+through all of them is a large diff that is easy to get half-right.
+
+**Tooltips.** The product was using the `title` attribute, which hands
+the job to the operating system — the wrong typeface, drawn at the
+cursor rather than under the control, after a delay the page does not
+control. The reference never shows an OS tooltip. `src/lib/tooltip.ts`
+draws its own. It could not be a `::after` pseudo-element, because the
+ripple had just given those same controls `overflow: hidden` and a
+pseudo-element would be clipped to the button.
+
+**The navigation progress bar.** The thin red line across the top of the
+window. It fills toward 90% and waits there rather than running to the
+end on a timer, because the bar is a claim that work is in progress and
+reaching 100% before the work finishes would be a false one. The last
+10% only happens when the content lands.
+
+**Chip row arrows.** An overflowing chip row looked like a row that
+simply ended. There is now a round arrow at whichever end is still
+scrollable, over a fade of the page background. The fade is written in
+logical directions, so an Arabic reader gets it on the correct side.
+
+Card overflow menus also stopped scaling from 95% on open. That is a
+component-library idiom; the reference fades.
+
+**Two defects found by magnifying the masthead.** Neither is an
+overflow, invisible text, or a clipped control, so the audit scored both
+clean at every viewport:
+
+| Defect | Cause |
+|---|---|
+| Two search buttons drawn on top of each other at 768 | **My own regression from the previous commit.** `.yt-icon-btn` was unlayered CSS, and unlayered rules outrank *every* Tailwind layer — so its `display: grid` silently defeated `sm:hidden` at the call site. Moved into `@layer components`. |
+| The Create button sitting on the search button's rounded end | The search form had the default `min-width: auto` and refused to shrink below its content, overflowing its parent by 31px |
+
+The first of those is worth dwelling on: adding a component class in plain
+CSS quietly disabled a responsive utility everywhere that class was used,
+and the only symptom was two glyphs on top of each other at one width.
+
+**The harness grew to 73 assertions** and gained a control-overlap pass
+at three viewports, which is what would have caught both of the above.
+
+**It also had a bug worth reporting.** During the first N-FAIL run,
+clicking a chip arrow that deliberately did not exist threw, and the
+exception aborted the whole run — so every assertion after that point,
+including all six progress-bar checks, never executed and the run
+*looked* like it had simply stopped. A harness that stops early is
+indistinguishable from a harness that passed if you only read the exit.
+It now reports a missing control as a failure and keeps going. With that
+fixed the same N-FAIL produced 17 failures instead of 11.
+
+**N-FAIL proofs for this round:**
+
+| Regression | Caught as |
+|---|---|
+| ripple listener not installed | 3 controls fail to ripple, 3 fail their clipping |
+| tooltip listener not installed | no drawn tooltip, no position, no 12px |
+| progress bar pinned off | 4 bar assertions fail |
+| chip arrows rendered off | forward arrow missing, scroll and return-arrow fail |
+| search form `min-w-0` removed | `Search/Create 15px` at 768, clean at 1440 and 390 |
+
+Sixteen N-FAIL proofs now stand across the project.
+
+**Still honest about what is not done.** Thumbnail hover actions — the
+Watch later and queue buttons the reference slides into the top-right
+corner of a thumbnail on hover — are not built. The player's own controls
+are inside an iframe this app does not own, so their motion cannot be
+matched. Library's populated state is still unverified because it is
+state-driven rather than fixture-driven.
+
 ## Gate
 
 hd-capture **55/55** · capture **4/4 + 2/2** · extract-json **18/18** ·
 storyboard **ALL PASS** · live-storyboard **29/29** · reach **28/28** ·
 route **12/12** · ui-audit **48 captures / 0 defects** ·
-fidelity **43/43** ·
+fidelity **73/73** ·
 eslint **0 errors** (7 pre-existing warnings) · tsc **0** · build clean.
 
 One reach assertion was keyed to the word "YouTube" in the blocked-player
@@ -319,5 +402,7 @@ behaviour under test is identical.
 | `tools/probe-sandbox.mjs` | Re-runnable capability probe |
 | `tools/ui-audit.mjs` | Re-runnable Playwright audit, 48 captures + defect pass |
 | `tools/route-test.mjs` | Deep links land where the navigation lands, and pages resolve to content |
-| `tools/fidelity-test.mjs` | 43 assertions that the interface is still the shape the spec names |
+| `tools/fidelity-test.mjs` | 73 assertions: geometry, motion, glyph style, broken images, control overlap |
+| `src/lib/ripple.ts`, `src/lib/tooltip.ts` | Delegated press ripple and drawn tooltips |
+| `src/components/TopProgress.tsx` | The navigation progress bar |
 | `src/components/yt-icons.tsx` | The icon set, 86 glyphs, hand-authored for this project |
