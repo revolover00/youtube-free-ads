@@ -165,11 +165,115 @@ could be, it is unreachable. Roboto loads from Google Fonts as required.
 Video data reads `VITE_YOUTUBE_API_KEY`; playback is the official IFrame
 Player API. Neither can be exercised here, since both hosts are blocked.
 
+### 7. The drawing language — why it still read as an imitation
+
+You said it was still only a resemblance: the small icons, the animation,
+buttons like Like, the spacing, every inch. You were right, and the reason
+was not geometry.
+
+Every glyph in the product came from `lucide-react`. Lucide renders
+`fill="none" stroke="currentColor" stroke-width="2"` with round caps and
+round joins — a soft, thick, uniformly rounded style. The reference draws
+crisp geometry roughly 1.5px thick with mitred corners, and fills solid for
+selected and pressed states. I dumped the live SVGs on `/watch` and all
+fourteen came back identical on that point. That is why the layout could
+measure correct to the pixel and still read as an imitation: the boxes were
+right and every mark inside them was drawn in the wrong hand.
+
+`src/components/yt-icons.tsx` is new — 86 glyphs on a 24×24 grid, with a
+`Stroke` helper (1.5px, `butt` caps, `miter` joins), a `Fill` helper, and a
+`solid` prop for the filled states. Every path is written for this project.
+Nothing is copied from the reference: its assets are off-limits under the
+brief, and the site is unreachable from here regardless.
+
+All 17 rendering surfaces were converted. The shadcn primitives under
+`src/components/ui/` still import lucide and were deliberately left alone —
+nothing in the app imports a single one of them.
+
+Three glyphs needed magnified sightings rather than a check, because at
+1× they all looked fine:
+
+| Glyph | Was | Now |
+|---|---|---|
+| Shorts | a thin pill, then still narrow at 11 wide | a 13×19 upright frame with a legible wedge |
+| Trending | a teardrop with a droplet inside it | a notched outline with an inner tongue — the notch is what makes a flame a flame |
+| Verified | the retired scalloped rosette, muddy at the 14px it renders at | a plain filled disc with the tick knocked out |
+
+One symbol was simply the wrong picture: the Share control on the watch
+page was lucide's `Share2`, a three-node network graph. Share is an arrow
+leaving a tray. That one had been sitting in the most-looked-at row on the
+site.
+
+**Pressed states.** The reference fills the thumb when you like something;
+it does not recolour the control. Both thumbs had been tinted
+`text-yt-blue` instead. They now fill, carry `aria-pressed`, and play a new
+`.yt-press` animation — a dip to 0.86 then a 1.1 overshoot over 300ms,
+which reads as the button taking the press. The old `pop` was a single 1.25
+bulge, which reads as a decoration played at you. `.yt-press` opts out
+under `prefers-reduced-motion`, because it is feedback, not information.
+
+**Three things found by sighting that no check had caught:**
+
+1. **57 broken images.** `Feed.tsx` built every thumbnail URL from the
+   video id and discarded any thumbnail the record already carried. Under
+   the UI fixture that threw away self-contained data URIs in favour of
+   `i.ytimg.com`, which is blocked here — so broken-image placeholders were
+   painting across home, watch, channel, playlist and shorts while the
+   audit scored all of them at zero defects. A caller that supplies a
+   thumbnail means it; the supplied one now wins.
+2. **The masthead lit up at three speeds** — Tailwind's 0.15s default on
+   some buttons, the locked 0.1s on others, and no transition at all on a
+   third group. New `.yt-icon-btn` with `sm` and `filled` variants settles
+   everything at 0.1s.
+3. **Five surviving `group-hover:scale-105` thumbnail zooms** in Channel,
+   Library and Feed shorts cards. The locked contract says hover changes
+   background and nothing else. These sat in code paths that never rendered
+   during an audit, which is exactly how they survived every previous round.
+
+**`tools/fidelity-test.mjs`** is new, and exists because the audit proves
+nothing is *broken* while saying nothing about whether the thing is still
+the *shape it was specified to be*. 43 assertions: control heights and
+radii, the type ramp, the motion rules, glyph drawing style and broken
+images, across all eight pages.
+
+It was wrong twice while I was writing it, and both times the product was
+right:
+
+- It read `transition-property` without reading `transition-duration`.
+  `transition-property: all` with a 0s duration is the global default here
+  and animates nothing, so it reported five cards as zooming when none
+  were. Fixed to pair each property with its own duration.
+- It selected icon buttons by the class they were *supposed* to carry, so
+  when the N-FAIL dropped that class the button vanished from its own
+  check and the check passed. Fixed to select by what the control *is* —
+  round, square, 32–48px. The strengthened version immediately exposed a
+  third speed variant I had missed on the mic button.
+
+**N-FAIL proofs for this round** (deliberate regressions, confirmed to
+fail, then reverted):
+
+| Regression | Caught as |
+|---|---|
+| lucide `Menu` back in the masthead | `lucide-menu`, `round-cap`, `2px-stroke` |
+| `group-hover:scale-105` back on a thumbnail | five zooming `img` elements named |
+| Like button recolours instead of filling | thumb `fill` stayed `none`, `aria-pressed` stuck at `false` |
+| thumbnail override restored | 78 broken images across 5 pages, URLs printed |
+| mic button back to Tailwind's 0.15s | `expected ["0.1s"], got ["0.15s","0.1s"]` |
+
+That is eleven N-FAIL proofs standing across the project.
+
+**Still on the honest list.** The account avatar is the one round control
+in the masthead with no hover transition — that is deliberate, it is an
+avatar rather than an icon button, and the check is written to allow it.
+The light palette remains a judgement call. Typefaces still render as a
+fallback locally because Google Fonts is blocked from this sandbox.
+
 ## Gate
 
 hd-capture **55/55** · capture **4/4 + 2/2** · extract-json **18/18** ·
 storyboard **ALL PASS** · live-storyboard **29/29** · reach **28/28** ·
 route **12/12** · ui-audit **48 captures / 0 defects** ·
+fidelity **43/43** ·
 eslint **0 errors** (7 pre-existing warnings) · tsc **0** · build clean.
 
 One reach assertion was keyed to the word "YouTube" in the blocked-player
@@ -215,3 +319,5 @@ behaviour under test is identical.
 | `tools/probe-sandbox.mjs` | Re-runnable capability probe |
 | `tools/ui-audit.mjs` | Re-runnable Playwright audit, 48 captures + defect pass |
 | `tools/route-test.mjs` | Deep links land where the navigation lands, and pages resolve to content |
+| `tools/fidelity-test.mjs` | 43 assertions that the interface is still the shape the spec names |
+| `src/components/yt-icons.tsx` | The icon set, 86 glyphs, hand-authored for this project |

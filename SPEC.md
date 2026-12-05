@@ -195,6 +195,39 @@ At `≤656px` the grid switches to one full-width column and row-gap drops to
 | Theme flash | Resolved in an inline `<head>` script before first paint; a `<body>` script is already too late | [judgement] |
 | Skeletons | Opacity fade only, `0.12s`, no shimmer sweep, no stagger | [locked] |
 | Player | Never reparented; iframe `src` and `key` must not change on re-render, or playback restarts | [locked] — asserted by `tools/capture-test.mjs` |
+| Pressed state | The glyph **fills**; the control is **not** recoloured. `aria-pressed` carries the state | [locked] |
+| Press feedback | `.yt-press` — scale 1 → 0.86 at 28% → 1.1 at 62% → 1, 300ms `cubic-bezier(0.2, 0, 0.2, 1)`. Opts out under `prefers-reduced-motion` | [judgement] |
+| Icon buttons | Round, 40px (`.yt-icon-btn`) or 32px in panels (`.yt-icon-btn-sm`); background settles in `0.1s ease`. The account avatar is an avatar, not an icon button, and deliberately has no hover change | [locked] — asserted by `tools/fidelity-test.mjs` |
+| Thumbnails | A thumbnail supplied on the record wins over one derived from the video id | [built] |
+
+---
+
+## 3b. Icon language
+
+The single highest-impact fidelity rule in the project, and the one that
+was wrong for the longest. Asserted by `tools/fidelity-test.mjs` on all
+eight pages.
+
+| Rule | Spec | Provenance |
+|---|---|---|
+| Grid | 24×24 `viewBox`, `aria-hidden`, `focusable="false"` | [locked] |
+| Outline weight | `stroke-width: 1.5` | [locked] |
+| Caps and joins | `butt` caps, `miter` joins — **never** round | [locked] |
+| Selected / pressed | Solid `fill="currentColor"` via the `solid` prop, not a colour change | [locked] |
+| Knockouts | Cut with `var(--color-yt-bg, #0f0f0f)` so they track the theme | [built] |
+| Source | Hand-authored in `src/components/yt-icons.tsx`. **No third-party icon package may be used in a rendering surface** | [locked] |
+
+The rule exists because `lucide-react` renders `fill="none"
+stroke-width="2"` with round caps and joins. That is a different drawing
+hand from the reference, and it reads as an imitation even when every box,
+gap and font size measures correct.
+
+`src/components/ui/*` still imports lucide. Those are shadcn primitives
+and nothing in the app imports any of them; converting dead code would be
+noise. If one is ever adopted, its glyphs must be converted first.
+
+Nothing in this file was copied from the reference. Its assets are
+off-limits under the brief and the site is unreachable from this sandbox.
 
 ---
 
