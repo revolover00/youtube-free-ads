@@ -395,7 +395,7 @@ export function YouTubeImportModal({ isOpen, onClose, onImportSuccess }: Props) 
                 type="button"
                 onClick={handleClearImportedData}
                 className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-[11px] font-medium transition-colors"
-                title={
+                data-tip={
                   isAr ? "مسح المشاهدات والبحثات المستوردة" : "Clear imported history & searches"
                 }
               >

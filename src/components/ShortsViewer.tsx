@@ -169,8 +169,62 @@ function ShortItem({
     };
   }, [active, id, video]);
 
+  /*
+    One rail, rendered in one of two places. On a phone there is no room
+    beside the video so it overlays the bottom-right, exactly like the real
+    app. On anything wider it sits outside the frame: the frame is
+    `overflow-hidden`, so an overlaid rail there does not just look wrong,
+    it covers the video and whatever the player is showing.
+  */
+  const rail = (onVideo: boolean) => (
+    <>
+      <RailBtn
+        onVideo={onVideo}
+        icon={<ThumbUpIcon className={`w-6 h-6 ${liked ? "fill-current" : ""}`} />}
+        count={fmtViews(liked ? 12000 : 11000, lang)}
+        active={liked}
+        onClick={onLike}
+        label={t("like")}
+      />
+      <RailBtn
+        onVideo={onVideo}
+        icon={<ThumbDownIcon className="w-6 h-6" />}
+        count={t("dislike")}
+        onClick={() => notify(t("thanksForFeedbackToast"))}
+        label={t("dislike")}
+      />
+      <RailBtn
+        onVideo={onVideo}
+        icon={<CommentIcon className="w-6 h-6" />}
+        count="340"
+        onClick={() => notify(t("commentsSoonToast"))}
+        label={t("comments")}
+      />
+      <RailBtn
+        onVideo={onVideo}
+        icon={<ShareIcon className="w-6 h-6" />}
+        count={t("share")}
+        onClick={() => notify(t("linkCopied"))}
+        label={t("share")}
+      />
+      {onOpenWatch && (
+        <RailBtn
+          onVideo={onVideo}
+          icon={<FullscreenIcon className="w-6 h-6" />}
+          onClick={() => onOpenWatch(video)}
+          label={t("watchFullVideo")}
+        />
+      )}
+    </>
+  );
+  const railOverlay = (
+    <div className="sm:hidden absolute end-2 bottom-3 flex flex-col items-center gap-4">
+      {rail(true)}
+    </div>
+  );
+
   return (
-    <div className="h-full snap-start flex items-center justify-center py-1">
+    <div className="h-full snap-start flex items-center justify-center gap-3 py-1">
       <div className="relative h-full max-h-[calc(100vh-8rem)] aspect-[9/16] max-w-full rounded-xl overflow-hidden bg-yt-raised">
         {active && !failed ? (
           <YouTubePlayer
@@ -186,7 +240,7 @@ function ShortItem({
         )}
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
 
-        <div className="absolute bottom-3 start-3 end-16 text-white">
+        <div className="absolute bottom-3 start-3 end-16 sm:end-3 text-white">
           <div className="flex items-center gap-2.5 mb-2">
             <Avatar src={video.uploaderAvatar} name={video.uploaderName} size="w-8 h-8 text-xs" />
             <span className="text-sm font-bold truncate">{video.uploaderName}</span>
@@ -200,40 +254,10 @@ function ShortItem({
           </div>
         </div>
 
-        <div className="absolute end-2 bottom-3 flex flex-col items-center gap-4">
-          <RailBtn
-            icon={<ThumbUpIcon className={`w-6 h-6 ${liked ? "fill-current" : ""}`} />}
-            count={fmtViews(liked ? 12000 : 11000, lang)}
-            active={liked}
-            onClick={onLike}
-            label={t("like")}
-          />
-          <RailBtn
-            icon={<ThumbDownIcon className="w-6 h-6" />}
-            onClick={() => notify(t("thanksForFeedbackToast"))}
-            label={t("dislike")}
-          />
-          <RailBtn
-            icon={<CommentIcon className="w-6 h-6" />}
-            count="340"
-            onClick={() => notify(t("commentsSoonToast"))}
-            label={t("comments")}
-          />
-          <RailBtn
-            icon={<ShareIcon className="w-6 h-6" />}
-            count={t("share")}
-            onClick={() => notify(t("linkCopied"))}
-            label={t("share")}
-          />
-          {onOpenWatch && (
-            <RailBtn
-              icon={<FullscreenIcon className="w-6 h-6" />}
-              onClick={() => onOpenWatch(video)}
-              label={t("watchFullVideo")}
-            />
-          )}
-        </div>
+        {railOverlay}
       </div>
+
+      <div className="hidden sm:flex flex-col items-center gap-4 self-end pb-3">{rail(false)}</div>
     </div>
   );
 }
@@ -244,18 +268,25 @@ function RailBtn({
   onClick,
   active,
   label,
+  onVideo,
 }: {
   icon: React.ReactNode;
   count?: string;
   onClick: () => void;
   active?: boolean;
   label: string;
+  /** True when the button is drawn over the video, false when beside it. */
+  onVideo: boolean;
 }) {
   return (
     <button onClick={onClick} className="flex flex-col items-center gap-1 group" aria-label={label}>
       <span
-        className={`w-12 h-12 rounded-full grid place-items-center transition-all group- ${
-          active ? "bg-white/20 text-yt-blue" : "bg-black/40 hover:bg-black/60 text-white"
+        className={`grid h-12 w-12 place-items-center rounded-full text-white transition-colors ${
+          active
+            ? "bg-white/20"
+            : onVideo
+              ? "bg-black/40 hover:bg-black/60"
+              : "bg-white/10 hover:bg-white/20"
         }`}
       >
         {icon}

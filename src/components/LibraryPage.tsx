@@ -243,7 +243,9 @@ export default function LibraryPage(props: Props) {
     notify: props.notify,
     onDismiss: props.onDismiss,
     onChannel: props.onChannel,
-    saved: props.isSaved(v.url.split("v=")[1]),
+    // Every row of Watch Later is, by definition, saved. Badging them all
+    // tells the reader nothing and just covers part of each thumbnail.
+    saved: normalized === "watchLater" ? false : props.isSaved(v.url.split("v=")[1]),
     onSaveLater: () => props.onSaveLater(v.url.split("v=")[1], v),
     onAddToPlaylist: props.onAddToPlaylist,
   });
@@ -464,7 +466,7 @@ export default function LibraryPage(props: Props) {
                     {i + 1}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <VideoCard {...cardProps(v, i)} layout="list" />
+                    <VideoCard {...cardProps(v, i)} layout="compact" />
                   </div>
                   {normalized === "watchLater" && (
                     <button
@@ -515,7 +517,7 @@ export default function LibraryPage(props: Props) {
       ) : (
         <div className="max-w-4xl space-y-3">
           {list.map((v, i) => (
-            <VideoCard key={v.url} {...cardProps(v, i)} layout="list" />
+            <VideoCard key={v.url} {...cardProps(v, i)} layout="compact" />
           ))}
         </div>
       )}

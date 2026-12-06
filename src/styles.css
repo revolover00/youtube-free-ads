@@ -802,3 +802,16 @@ html[data-shot-mode] body {
 [dir="rtl"] .yt-chip-fade-end {
   background: linear-gradient(to right, var(--color-yt-bg) 60%, transparent);
 }
+
+/*
+  On a phone the Shorts action rail is drawn on top of the video, because
+  there is no room beside it. Anything the player itself renders full-bleed
+  -- in practice the blocked-network panel -- has to clear that rail, the
+  same way the caption does. Above the `sm` breakpoint the rail moves
+  outside the frame and the inset is not needed.
+*/
+@media (width < 40rem) {
+  [data-shorts-viewer] [data-reach-blocked] {
+    padding-inline-end: 3.5rem;
+  }
+}

@@ -449,7 +449,7 @@ not much better than no check.
 hd-capture **55/55** · capture **4/4 + 2/2** · extract-json **18/18** ·
 storyboard **ALL PASS** · live-storyboard **29/29** · reach **28/28** ·
 route **12/12** · ui-audit **48 captures / 0 defects** ·
-fidelity **125/125** ·
+fidelity **143/143** ·
 eslint **0 errors** (7 pre-existing warnings) · tsc **0** · build clean.
 
 One reach assertion was keyed to the word "YouTube" in the blocked-player
@@ -522,6 +522,49 @@ This is the same shape as `timeAgo` inventing "Just now" and
 `effectiveBg` inventing twelve defects: **code acting on a fact it never
 established.** Here it cost the user control of their own player.
 
+
+## 12. What sighting the screenshots found that the audits did not
+
+`ui-audit` reported 48 captures and 0 defects. `fidelity-test` reported
+125 of 125. Both were telling the truth about the questions they encode,
+and the UI was still visibly wrong in six places. Every defect below was
+found by opening a screenshot and looking at it.
+
+| What was wrong | Why no audit saw it |
+| --- | --- |
+| The Shorts action rail was drawn *inside* the 9/16 frame, covering the video and running its labels through the blocked-network text | No check compared the rail's box to the frame's box; both were individually well-formed |
+| Library rows were 144px tall around ~46px of text, leaving most of each row empty | Geometry checks assert sizes are *correct*, never that space is *used* |
+| Every Watch Later row carried a "Saved" badge | A badge that is always right is indistinguishable from a badge that is never informative |
+| The watch action row wrapped on a phone, orphaning two buttons onto a second line | `h-overflow` fires on overflow, and wrapping is the opposite of overflowing |
+| Failed thumbnails painted the browser's torn-image glyph | The broken-image sweep counted `naturalWidth === 0`, which the sandbox has in abundance, so it was scoped to ignore them |
+| A `title=` attribute survived on the screenshot button after the R29 tooltip migration | The migration swept the files it knew about; nothing asserted the absence of the attribute |
+
+Fixes, in the same order: the rail renders beside the frame above `sm`
+and overlays it below, with a chrome variant for each; library rows use
+the compact 168px row; the badge is suppressed where it is tautological;
+the action row scrolls sideways with `shrink-0` children; a failed
+thumbnail hides itself and lets the tile's placeholder colour show; the
+four surviving native tooltips became `data-tip`.
+
+Seventeen assertions were added. Two of them were worthless when first
+written and are worth recording:
+
+- **The blue-pressed-state check passed against its own bug.** It looked
+  for `.text-yt-blue` without pressing anything, and the class only
+  appears once a thumb is active. Pressing first exposed it. The click
+  then had to be aimed again: both rails are always in the DOM, one
+  `display:none` for the other breakpoint, and clicking the hidden one
+  does nothing.
+- **The empty-meta-line check could not fail.** An empty block element is
+  already zero-height without a `min-height`, so the DOM could never show
+  the defect. It was replaced with a source-level assertion that all
+  three layouts guard the line.
+
+N-FAIL #20 reverts all six fixes at once: 8 failures. N-FAIL #21 reverts
+the four fixes that #20 could not isolate -- the blue state, `shrink-0`,
+the phone panel inset, and one of the three meta guards -- and produces 5
+failures, including the two checks that had been passing against their
+own bug.
 
 ## Production
 

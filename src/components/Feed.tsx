@@ -369,6 +369,18 @@ export function VideoCard({
   const watched = (id && playbackTimes[id]) || 0;
   const pct = video.duration > 0 ? Math.min(100, (watched / video.duration) * 100) : 0;
   const isWatched = pct >= 90;
+  /*
+    Views and upload date are both optional -- a video restored from the
+    local metadata cache has neither. Build the line once and let the
+    layouts skip the element entirely when it is empty, instead of
+    rendering a blank div that still reserves its line box.
+  */
+  const metaLine = [
+    fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")}`,
+    timeAgo(video.uploaded, video.uploadedDate, lang),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const remaining = Math.max(0, video.duration - watched);
   const remainingStr = fmtDuration(remaining);
@@ -459,6 +471,18 @@ export function VideoCard({
         decoding="async"
         referrerPolicy="no-referrer"
         className="w-full h-full object-cover"
+        /*
+          A thumbnail that fails to load paints the browser's torn-image
+          glyph, which reads as a broken app rather than a missing picture.
+          The tile already has a surface colour underneath, so hide the
+          image and let that show through.
+        */
+        onError={(e) => {
+          e.currentTarget.style.visibility = "hidden";
+        }}
+        onLoad={(e) => {
+          e.currentTarget.style.visibility = "";
+        }}
       />
       {isLive ? (
         <span className="yt-badge-time flex items-center gap-1.5 !bg-yt-red">
@@ -584,14 +608,7 @@ export function VideoCard({
             <span className="truncate">{video.uploaderName}</span>
             {video.uploaderVerified && <VerifiedIcon className="h-3 w-3 shrink-0 text-yt-sub" />}
           </button>
-          <div className="text-xs leading-[18px] text-yt-sub">
-            {[
-              fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")}`,
-              timeAgo(video.uploaded, video.uploadedDate, lang),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </div>
+          {metaLine && <div className="text-xs leading-[18px] text-yt-sub">{metaLine}</div>}
         </div>
         <div className="self-start">{menu}</div>
       </article>
@@ -614,14 +631,7 @@ export function VideoCard({
           >
             {video.title}
           </h3>
-          <div className="yt-meta mt-1">
-            {[
-              fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")}`,
-              timeAgo(video.uploaded, video.uploadedDate, lang),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </div>
+          {metaLine && <div className="yt-meta mt-1">{metaLine}</div>}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -679,14 +689,7 @@ export function VideoCard({
               <VerifiedIcon className="w-3.5 h-3.5 shrink-0 text-yt-sub" />
             )}
           </button>
-          <div className="yt-meta">
-            {[
-              fmtViews(video.views, lang) && `${fmtViews(video.views, lang)} ${t("views")}`,
-              timeAgo(video.uploaded, video.uploadedDate, lang),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </div>
+          {metaLine && <div className="yt-meta">{metaLine}</div>}
         </div>
         {menu}
       </div>

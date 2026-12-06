@@ -16,6 +16,8 @@ const BASE = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 let pass = 0,
   fail = 0;
 
+const { readFile } = await import("node:fs/promises");
+
 function check(what, got, want) {
   const ok = JSON.stringify(got) === JSON.stringify(want);
   ok ? pass++ : fail++;
@@ -837,6 +839,216 @@ for (const [label, state, shouldResume] of [
     check(label, res.plays > 0, shouldResume);
   }
   await pC.close();
+}
+
+/* ---------------------------------------------- sighted layout defects */
+/*
+  Everything below was found by looking at screenshots while the audits
+  reported zero defects. Each one is geometry the audits never asked about.
+*/
+
+console.log("\n[sighted layout]");
+
+// The Shorts action rail is absolutely positioned. On a desktop it has to
+// sit *beside* the 9/16 frame; the frame is `overflow-hidden`, so a rail
+// drawn inside it covers the video.
+{
+  const pS = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  await pS.addInitScript(() => localStorage.setItem("yt:theme", "dark"));
+  await pS.goto(`${BASE}/shorts`, { waitUntil: "networkidle", timeout: 45000 });
+  await pS.waitForTimeout(3500);
+  const geo = await pS.evaluate(() => {
+    const frame = document.querySelector("[data-shorts-viewer] .aspect-\\[9\\/16\\]");
+    const btns = [...document.querySelectorAll("[data-shorts-viewer] button[aria-label]")];
+    if (!frame) return { error: "no shorts frame" };
+    const f = frame.getBoundingClientRect();
+    const rail = btns
+      .map((b) => b.getBoundingClientRect())
+      .filter((r) => r.width > 40 && r.height > 40 && r.top > f.top + 40);
+    return {
+      railButtons: rail.length,
+      overlapping: rail.filter((r) => r.left < f.right - 4).length,
+    };
+  });
+  if (geo.error) {
+    check("shorts rail geometry", geo.error, "a shorts frame");
+  } else {
+    check("shorts rail has its buttons at 1440", geo.railButtons >= 4, true);
+    check("shorts rail sits beside the video, not on it", geo.overlapping, 0);
+  }
+
+  // A pressed thumb fills; it never recolours to the link blue. The state
+  // only exists once something is liked, so press the button first --
+  // checking it cold passes against the bug it is meant to catch.
+  const likeBtn = await pS.$('[data-shorts-viewer] button[aria-label="Like"]:visible');
+  check("the visible shorts like button is reachable", !!likeBtn, true);
+  if (likeBtn) {
+    await likeBtn.click();
+    await pS.waitForTimeout(500);
+  }
+  const pressed = await pS.evaluate(() => {
+    const visible = [
+      ...document.querySelectorAll('[data-shorts-viewer] button[aria-label="Like"]'),
+    ].find((b) => b.getBoundingClientRect().width > 40);
+    const badge = visible ? visible.querySelector("span") : null;
+    return {
+      anyBlue: !!document.querySelector("[data-shorts-viewer] .text-yt-blue"),
+      pressedColour: badge ? getComputedStyle(badge).color : null,
+    };
+  });
+  check("a pressed shorts thumb is not recoloured blue", pressed.anyBlue, false);
+  check("a pressed shorts thumb stays white", pressed.pressedColour, "rgb(255, 255, 255)");
+  await pS.close();
+}
+
+// On a phone there is no room beside the video, so the rail overlays it --
+// and then the caption and anything the player draws must clear the rail.
+{
+  const pS = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+  await pS.addInitScript(() => localStorage.setItem("yt:theme", "dark"));
+  await pS.goto(`${BASE}/shorts`, { waitUntil: "networkidle", timeout: 45000 });
+  await pS.waitForTimeout(3500);
+  const phone = await pS.evaluate(() => {
+    const btns = [...document.querySelectorAll("[data-shorts-viewer] button[aria-label]")]
+      .map((b) => b.getBoundingClientRect())
+      .filter((r) => r.width > 40 && r.height > 40);
+    if (!btns.length) return { error: "no rail buttons" };
+    const railLeft = Math.min(...btns.map((r) => r.left));
+    const panel = document.querySelector("[data-shorts-viewer] [data-reach-blocked]");
+    let panelClears = true;
+    if (panel) {
+      for (const el of panel.querySelectorAll("p, h3, h4, span, div")) {
+        if (!el.textContent.trim() || el.children.length) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width && r.right > railLeft + 2) panelClears = false;
+      }
+    }
+    return { railOnVideo: btns.length >= 4, panelClears };
+  });
+  if (phone.error) {
+    check("shorts phone rail", phone.error, "rail buttons");
+  } else {
+    check("shorts rail overlays the video at 390", phone.railOnVideo, true);
+    check("blocked-network text clears the phone rail", phone.panelClears, true);
+  }
+  await pS.close();
+}
+
+// The watch action row wrapped on a phone and orphaned its last buttons
+// onto a second line. It scrolls sideways instead -- and a scrolling row
+// must not let flex shrink its children.
+{
+  const pW = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+  await pW.addInitScript(() => localStorage.setItem("yt:theme", "dark"));
+  await pW.goto(`${BASE}/watch?v=fixture0`, { waitUntil: "networkidle", timeout: 45000 });
+  await pW.waitForTimeout(3500);
+  const row = await pW.evaluate(() => {
+    const share = [...document.querySelectorAll("button")].find((b) =>
+      /share/i.test(b.textContent || ""),
+    );
+    if (!share) return { error: "no share button" };
+    const bar = share.parentElement;
+    const kids = [...bar.children].map((c) => c.getBoundingClientRect());
+    const tops = new Set(kids.map((r) => Math.round(r.top)));
+    const icon = share.querySelector("svg");
+    return {
+      lines: tops.size,
+      scrolls: getComputedStyle(bar).overflowX,
+      iconW: icon ? Math.round(icon.getBoundingClientRect().width) : 0,
+      // like + divider + dislike all survive inside the pill group
+      groupKids: bar.firstElementChild ? bar.firstElementChild.children.length : 0,
+    };
+  });
+  if (row.error) {
+    check("watch action row", row.error, "a share button");
+  } else {
+    check("watch actions stay on one line at 390", row.lines, 1);
+    check("watch action row scrolls instead of wrapping", row.scrolls, "auto");
+    check("action row icons are not squeezed", row.iconW, 24);
+    check("like/dislike group keeps both halves", row.groupKids, 3);
+  }
+  await pW.close();
+}
+
+// A library row is a playlist row, not a search result: a 144px-tall row
+// holding ~46px of text left most of its width empty.
+{
+  const pL = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  await pL.addInitScript(SEED);
+  await pL.goto(`${BASE}/library?k=Watch+Later`, { waitUntil: "networkidle", timeout: 45000 });
+  await pL.waitForTimeout(3500);
+  const lib = await pL.evaluate(() => {
+    const thumb = document.querySelector("main .yt-thumb, .yt-thumb");
+    if (!thumb) return { error: "no rows" };
+    const row = thumb.closest("article");
+    return {
+      thumbW: Math.round(thumb.getBoundingClientRect().width),
+      rowH: Math.round(row.getBoundingClientRect().height),
+      // Every row of Watch Later is saved; badging them all says nothing.
+      badges: [...document.querySelectorAll(".yt-thumb span")].filter((s) =>
+        /saved|محفوظ/i.test(s.textContent || ""),
+      ).length,
+    };
+  });
+  if (lib.error) {
+    check("library row geometry", lib.error, "rows");
+  } else {
+    check("library uses the compact row thumbnail", lib.thumbW, 168);
+    check("library rows are not oversized", lib.rowH <= 100, true);
+    check("watch later does not badge every row saved", lib.badges, 0);
+  }
+  await pL.close();
+}
+
+// A meta line with neither views nor date must not reserve its line box,
+// and a thumbnail that fails to load must not paint a torn-image glyph.
+{
+  const pM = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  await pM.addInitScript(SEED);
+  await pM.goto(`${BASE}/library?k=Watch+Later`, { waitUntil: "networkidle", timeout: 45000 });
+  await pM.waitForTimeout(3500);
+  const meta = await pM.evaluate(() => {
+    const brokenShown = [...document.querySelectorAll("article img")].filter(
+      (i) => i.complete && i.naturalWidth === 0 && getComputedStyle(i).visibility !== "hidden",
+    ).length;
+    return { brokenShown };
+  });
+  check("a failed thumbnail does not paint a broken glyph", meta.brokenShown, 0);
+  await pM.close();
+}
+
+// Tooltips are app-drawn. A native `title` renders the OS tooltip, which
+// looks nothing like the reference and ignores the 300ms delay.
+{
+  const pT = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  await pT.addInitScript(() => localStorage.setItem("yt:theme", "dark"));
+  const titled = [];
+  for (const path of ["/", "/watch?v=fixture0", "/shorts"]) {
+    await pT.goto(BASE + path, { waitUntil: "networkidle", timeout: 45000 });
+    await pT.waitForTimeout(2500);
+    titled.push(
+      ...(await pT.evaluate(() =>
+        [...document.querySelectorAll("[title]")]
+          .filter((e) => !e.closest("[data-debug-panel]") && e.tagName !== "IFRAME")
+          .map((e) => e.tagName + ":" + e.getAttribute("title").slice(0, 24)),
+      )),
+    );
+  }
+  check("no native OS tooltips", titled, []);
+  await pT.close();
+}
+
+// Views and date are both optional. A rendered check cannot catch a
+// regression here -- an empty block div is already zero-height -- so pin
+// the guard at the source, in every layout that draws the line.
+{
+  const feed = await readFile(new URL("../src/components/Feed.tsx", import.meta.url), "utf8");
+  check(
+    "every meta line is guarded against being empty",
+    feed.match(/\{metaLine && </g)?.length,
+    3,
+  );
+  check("the meta line is built once", feed.match(/const metaLine =/g)?.length, 1);
 }
 
 await browser.close();

@@ -280,6 +280,16 @@ produces.
 
 ## 3e. Chrome
 
+A control rail may only overlay the media it belongs to when there is no
+room beside it. Where it overlays, everything else the frame draws --
+the caption, and anything the player renders full-bleed -- insets to
+clear it. A list row is sized by its content, not by the largest
+thumbnail available: library and playlist rows use the compact row. A
+badge that is true of every item on a surface is not shown there. A
+horizontally scrolling row's children never shrink. A failed image hides
+itself rather than painting the browser's broken-image glyph. Tooltips
+are app-drawn: no `title` attribute reaches shipped markup.
+
 The guide highlight reflects the current page and nothing else. Home,
 Shorts, Subscriptions and each library shelf light their own item;
 search, watch, channel and playlist light none. The highlight is set by

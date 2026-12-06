@@ -599,7 +599,7 @@ export default function ScreenshotDialog({
                 key={k}
                 onClick={() => onPickTier(k)}
                 disabled={k === "hd" && !hdAvailable}
-                title={k === "hd" ? t("screenshotHdHint") : undefined}
+                data-tip={k === "hd" ? t("screenshotHdHint") : undefined}
                 className={`h-8 rounded-full px-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                   tier === k ? "bg-yt-text text-yt-bg" : "text-yt-text hover:bg-yt-hover"
                 }`}

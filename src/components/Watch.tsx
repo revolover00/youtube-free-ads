@@ -266,7 +266,7 @@ function QueuePanel({ onOpen }: { onOpen: (v: PipedVideo) => void }) {
                   <button
                     onClick={() => appStore.removeFromQueue(idx)}
                     className="p-1 text-yt-sub hover:text-yt-red hover:bg-yt-bg rounded cursor-pointer"
-                    title={isAr ? "إزالة من الطابور" : "Remove from queue"}
+                    data-tip={isAr ? "إزالة من الطابور" : "Remove from queue"}
                   >
                     <CloseIcon className="w-3.5 h-3.5" />
                   </button>
@@ -933,7 +933,7 @@ export default function Watch({
         {/* Video Title & Actions */}
         <h1 className="mt-3 text-[20px] leading-[28px] font-bold text-yt-text">{data.title}</h1>
 
-        <div className="flex flex-wrap items-center gap-3 mt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-3 me-auto">
             <button onClick={() => onChannel(channelId, data.uploader)} aria-label={data.uploader}>
               <Avatar src={data.uploaderAvatar} name={data.uploader} size="w-10 h-10 text-base" />
@@ -964,8 +964,8 @@ export default function Watch({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center bg-yt-surface rounded-full overflow-hidden">
+          <div className="no-scrollbar -mx-1 flex max-w-full items-center gap-2 overflow-x-auto px-1 sm:flex-wrap">
+            <div className="flex shrink-0 items-center overflow-hidden rounded-full bg-yt-surface">
               <button
                 onClick={() => {
                   onToggleLike();
@@ -1001,20 +1001,26 @@ export default function Watch({
                 />
               </button>
             </div>
-            <button onClick={() => notify(t("linkCopied"))} className="yt-pill cursor-pointer">
-              <ShareIcon className="h-6 w-6" /> {t("share")}
+            <button
+              onClick={() => notify(t("linkCopied"))}
+              className="yt-pill shrink-0 cursor-pointer"
+            >
+              <ShareIcon className="h-6 w-6 shrink-0" /> {t("share")}
             </button>
-            <button onClick={() => onAddToPlaylist(video)} className="yt-pill cursor-pointer">
-              <SaveIcon className="h-6 w-6" />
+            <button
+              onClick={() => onAddToPlaylist(video)}
+              className="yt-pill shrink-0 cursor-pointer"
+            >
+              <SaveIcon className="h-6 w-6 shrink-0" />
               <span className="hidden sm:inline">{t("save")}</span>
             </button>
             <button
               type="button"
               onClick={() => setScreenshot({ at: currentTime })}
-              className="yt-pill cursor-pointer"
-              title={isAr ? "لقطة من الفيديو (s)" : "Screenshot this frame (s)"}
+              className="yt-pill shrink-0 cursor-pointer"
+              data-tip={isAr ? "لقطة من الفيديو (s)" : "Screenshot this frame (s)"}
             >
-              <ScreenshotIcon className="h-6 w-6" />
+              <ScreenshotIcon className="h-6 w-6 shrink-0" />
               <span className="hidden sm:inline">{t("screenshot")}</span>
             </button>
 
