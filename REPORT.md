@@ -449,7 +449,7 @@ not much better than no check.
 hd-capture **55/55** · capture **4/4 + 2/2** · extract-json **18/18** ·
 storyboard **ALL PASS** · live-storyboard **29/29** · reach **28/28** ·
 route **12/12** · ui-audit **48 captures / 0 defects** ·
-fidelity **143/143** ·
+fidelity **158/158** ·
 eslint **0 errors** (7 pre-existing warnings) · tsc **0** · build clean.
 
 One reach assertion was keyed to the word "YouTube" in the blocked-player
@@ -565,6 +565,54 @@ the four fixes that #20 could not isolate -- the blue state, `shrink-0`,
 the phone panel inset, and one of the three meta guards -- and produces 5
 failures, including the two checks that had been passing against their
 own bug.
+
+## 13. A malformed stored record took down every page
+
+Finishing the sighting sweep, `/results` rendered this and nothing else:
+
+> **This page didn't load** -- `s.channel_name is not iterable`
+
+Not a layout defect. A crash, on a surface both audits had been passing
+for rounds.
+
+`Subscription.channel_name` is declared as a required `string`. The
+records come out of `localStorage` through `JSON.parse(raw) as T`, an
+unchecked cast, so the type was a promise nothing enforced. One stored
+record without a name -- written by an older build, a partial import, or
+a changed API shape -- reached `[...s.channel_name]` in the guide and
+threw. Because the guide renders on *every* page, the error boundary
+replaced the entire app with its fallback, everywhere.
+
+Fixed at all three levels, because any one alone would have left the
+next caller exposed:
+
+1. `normalizeSubs()` in `store.ts` coerces every stored subscription at
+   the boundary, so the cast now tells the truth. Records with no
+   `channel_id` are unusable and dropped; records missing only a name are
+   kept.
+2. The shared `Avatar` guarded its `letter` but computed its `hue` from
+   an unguarded spread of the same value -- it threw on exactly the input
+   the guard existed for. Both now read one `safeName`.
+3. The guide had hand-rolled its own copy of the avatar, which had
+   drifted: no error fallback, no guard. It uses the shared component.
+
+A subscription that is merely missing its name is still a real
+subscription, so it renders as "Unnamed channel" / "قناة بلا اسم" rather
+than being dropped or left as a blank row.
+
+Two of the new checks were, again, worth nothing as first written:
+
+- **`pageerror` never fires for this crash.** A render throw caught by an
+  error boundary is not an uncaught page error, so the listener reported
+  a clean run over a fully crashed page. It now also watches `console`
+  for the swallowed `TypeError`.
+- **The avatar check re-implemented the computation inside the page and
+  tested its own copy.** It could not fail. Replaced with source-level
+  assertions on `Feed.tsx`, `Sidebar.tsx` and `store.ts`.
+
+N-FAIL #22 restores the crash against the first version of the checks: 8
+failures. N-FAIL #23 restores it against the strengthened version: 13,
+including the two that had been passing over a crashed page.
 
 ## Production
 

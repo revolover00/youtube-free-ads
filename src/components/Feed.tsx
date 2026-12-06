@@ -49,8 +49,15 @@ export function Avatar({
   size?: string;
 }) {
   const [err, setErr] = useState(false);
-  const letter = (name || "؟").trim().charAt(0);
-  const hue = [...name].reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360;
+  /*
+    `name` is typed as required, but it arrives from localStorage through
+    an unchecked cast, so it can be undefined at runtime. Guarding only
+    the letter still left the hue to throw on exactly the input the guard
+    was written for -- and a throw here takes down the whole page.
+  */
+  const safeName = typeof name === "string" ? name.trim() : "";
+  const letter = safeName.charAt(0) || "؟";
+  const hue = [...safeName].reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360;
 
   if (!src || err) {
     return (
@@ -65,7 +72,7 @@ export function Avatar({
   return (
     <img
       src={src}
-      alt={name}
+      alt={safeName}
       onError={() => setErr(true)}
       className={`${size} rounded-full object-cover shrink-0 bg-yt-surface`}
       loading="lazy"

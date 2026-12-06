@@ -150,6 +150,27 @@ export async function addNotification(notif: Omit<AppNotification, "id" | "read"
 /* Local persistence (fallback and offline cache)                     */
 /* ------------------------------------------------------------------ */
 
+/*
+  `Subscription.channel_name` is a required string in the type, but the
+  records come out of localStorage through an unchecked cast, so the
+  type is a promise nothing enforces. Records written by older builds,
+  partial imports, or a changed API shape can arrive without it -- and a
+  single such record used to throw while rendering the guide, which the
+  error boundary turned into a blank "This page didn't load" for the
+  whole app. Normalise on the way in so the cast tells the truth.
+*/
+export function normalizeSubs(raw: unknown): Subscription[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((s): s is Record<string, unknown> => !!s && typeof s === "object")
+    .map((s) => ({
+      ...s,
+      channel_id: typeof s["channel_id"] === "string" ? s["channel_id"] : "",
+      channel_name: typeof s["channel_name"] === "string" ? s["channel_name"] : "",
+    }))
+    .filter((s) => s.channel_id !== "") as Subscription[];
+}
+
 function read<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -344,7 +365,7 @@ export async function syncUserProfile(user: {
 /* ------------------------------------------------------------------ */
 
 export async function getSubscriptions(): Promise<Subscription[]> {
-  const local = read<Subscription[]>("yt.subs", []);
+  const local = normalizeSubs(read("yt.subs", []));
   const currentUser = auth.currentUser;
   if (!currentUser) return local;
 
@@ -382,7 +403,7 @@ export async function getSubscriptions(): Promise<Subscription[]> {
 }
 
 export async function batchSaveSubscriptions(subs: Subscription[]): Promise<Subscription[]> {
-  const currentSubs = read<Subscription[]>("yt.subs", []);
+  const currentSubs = normalizeSubs(read("yt.subs", []));
   const subMap = new Map<string, Subscription>();
   currentSubs.forEach((s) => subMap.set(s.channel_id, s));
   subs.forEach((s) => subMap.set(s.channel_id, s));
@@ -417,7 +438,7 @@ export async function batchSaveSubscriptions(subs: Subscription[]): Promise<Subs
 }
 
 export async function subscribe(sub: Subscription): Promise<void> {
-  const list = read<Subscription[]>("yt.subs", []);
+  const list = normalizeSubs(read("yt.subs", []));
   if (!list.some((s) => s.channel_id === sub.channel_id)) {
     list.unshift({ ...sub, added_at: new Date().toISOString() });
     write("yt.subs", list);
@@ -444,7 +465,7 @@ export async function subscribe(sub: Subscription): Promise<void> {
 export async function unsubscribe(channelId: string): Promise<void> {
   write(
     "yt.subs",
-    read<Subscription[]>("yt.subs", []).filter((s) => s.channel_id !== channelId),
+    normalizeSubs(read("yt.subs", [])).filter((s) => s.channel_id !== channelId),
   );
 
   const currentUser = auth.currentUser;

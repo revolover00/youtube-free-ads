@@ -24,6 +24,7 @@ import {
 import { LogoIcon } from "./icons";
 import type { Subscription, UserPlaylist } from "../lib/types";
 import { useLanguage } from "../lib/i18n";
+import { Avatar } from "./Feed";
 
 interface Props {
   expanded: boolean;
@@ -153,26 +154,14 @@ function FullContent({
             onClick={() => onNavigate(`channel:${s.channel_id}`)}
             className="yt-guide-item"
           >
-            {s.channel_avatar_url ? (
-              <img
-                src={s.channel_avatar_url}
-                alt={s.channel_name}
-                referrerPolicy="no-referrer"
-                className="w-6 h-6 rounded-full object-cover shrink-0 bg-yt-surface"
-              />
-            ) : (
-              <span
-                className="w-6 h-6 rounded-full grid place-items-center text-[11px] font-bold text-white shrink-0"
-                style={{
-                  background: `hsl(${
-                    [...s.channel_name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360
-                  } 55% 42%)`,
-                }}
-              >
-                {s.channel_name.charAt(0)}
-              </span>
-            )}
-            <span className="truncate text-yt-text/90">{s.channel_name}</span>
+            <Avatar
+              src={s.channel_avatar_url}
+              name={s.channel_name || t("unnamedChannel")}
+              size="w-6 h-6 text-[11px]"
+            />
+            <span className="truncate text-yt-text/90">
+              {s.channel_name || t("unnamedChannel")}
+            </span>
           </button>
         ))}
       </div>

@@ -34,6 +34,7 @@ export const TRANSLATIONS = {
     cancel: "Cancel",
     voiceNotSupported: "Voice recognition is not supported in this browser.",
     notifsEmpty: "Subscribe to channels to get notified of new videos.",
+    unnamedChannel: "Unnamed channel",
     notifsError: "Could not load notifications.",
     uploadedVideo: "uploaded:",
 
@@ -283,6 +284,7 @@ export const TRANSLATIONS = {
     cancel: "إلغاء",
     voiceNotSupported: "التعرف الصوتي غير مدعوم في هذا المتصفح",
     notifsEmpty: "اشترك في قنوات لتصلك إشعارات بآخر الفيديوهات",
+    unnamedChannel: "قناة بلا اسم",
     notifsError: "تعذّر تحميل الإشعارات",
     uploadedVideo: "رفع فيديو:",
 

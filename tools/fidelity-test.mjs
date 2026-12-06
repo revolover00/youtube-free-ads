@@ -1051,6 +1051,104 @@ console.log("\n[sighted layout]");
   check("the meta line is built once", feed.match(/const metaLine =/g)?.length, 1);
 }
 
+/* ------------------------------------------- malformed stored records */
+/*
+  `Subscription.channel_name` is a required string in the type, but the
+  records arrive from localStorage through an unchecked cast. One record
+  without a name used to throw while rendering the guide, and the error
+  boundary turned that into a blank "This page didn't load" for the whole
+  app -- on every surface, not just the guide.
+*/
+
+console.log("\n[malformed stored records]");
+
+{
+  const pX = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  await pX.addInitScript(() => {
+    localStorage.setItem("yt:theme", "dark");
+    localStorage.setItem(
+      "yt.subs",
+      JSON.stringify([
+        { channel_id: "UCgood", channel_name: "Veritasium" },
+        { channel_id: "UCnameless" }, // written by an older build
+        { channel_id: "UCnull", channel_name: null },
+        null,
+        "not an object",
+        { channel_name: "no id at all" },
+      ]),
+    );
+  });
+  const errors = [];
+  pX.on("pageerror", (e) => errors.push("pageerror: " + String(e.message).slice(0, 60)));
+  // A render throw caught by an error boundary never reaches `pageerror`,
+  // which is why watching only that reported a clean run over a crash.
+  pX.on("console", (m) => {
+    if (m.type() !== "error") return;
+    const txt = m.text();
+    if (/is not iterable|is not a function|Cannot read propert/.test(txt)) {
+      errors.push("console: " + txt.slice(0, 60));
+    }
+  });
+
+  for (const path of ["/", "/results?search_query=lofi", "/subscriptions"]) {
+    await pX.goto(BASE + path, { waitUntil: "networkidle", timeout: 45000 });
+    await pX.waitForTimeout(2500);
+    const state = await pX.evaluate(() => ({
+      crashed: /didn't load|went wrong on our end/i.test(document.body.innerText),
+      guideRows: document.querySelectorAll(".yt-guide-item").length,
+    }));
+    check(`${path} survives a malformed subscription`, state.crashed, false);
+    check(`${path} still renders its guide`, state.guideRows > 3, true);
+  }
+
+  // The usable records render; the unusable ones are dropped, and the one
+  // that is merely missing a name stays reachable with a readable label.
+  const named = await pX.evaluate(() =>
+    [...document.querySelectorAll(".yt-guide-item")]
+      .map((b) => b.textContent.trim())
+      .filter((x) => /veritasium|unnamed|قناة بلا/i.test(x)),
+  );
+  check(
+    "a named subscription renders",
+    named.some((x) => /veritasium/i.test(x)),
+    true,
+  );
+  check(
+    "a nameless subscription is labelled, not blank",
+    named.some((x) => /unnamed|قناة بلا/i.test(x)),
+    true,
+  );
+  check(
+    "no record renders as an empty row",
+    named.some((x) => x === ""),
+    false,
+  );
+  check("nothing threw while rendering", errors, []);
+  await pX.close();
+}
+
+// The same unchecked cast feeds the shared Avatar, whose hue came from an
+// unguarded spread of the name. Re-implementing that computation in the
+// page would only test the copy, so assert the real source.
+{
+  const feed = await readFile(new URL("../src/components/Feed.tsx", import.meta.url), "utf8");
+  check("the avatar spreads a guarded name", /\[\.\.\.safeName\]/.test(feed), true);
+  check("the avatar never spreads the raw name", /\[\.\.\.name\]/.test(feed), false);
+  const sidebar = await readFile(new URL("../src/components/Sidebar.tsx", import.meta.url), "utf8");
+  check("the guide does not hand-roll its own avatar", /hsl\(\$\{/.test(sidebar), false);
+  const store = await readFile(new URL("../src/lib/store.ts", import.meta.url), "utf8");
+  check(
+    "every subscription read is normalised",
+    store.match(/normalizeSubs\(read\("yt\.subs"/g)?.length,
+    4,
+  );
+  check(
+    "no raw cast of stored subscriptions survives",
+    /read<Subscription\[\]>\("yt\.subs"/.test(store),
+    false,
+  );
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

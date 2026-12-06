@@ -280,6 +280,13 @@ produces.
 
 ## 3e. Chrome
 
+Anything read from device storage is untrusted shape, whatever its
+TypeScript type says: a cast is not a check. Stored collections are
+normalised at the boundary, records that cannot be used are dropped, and
+records missing only a label still render with one. No component derives
+a value from a field it has not established is present -- a throw while
+rendering shared chrome blanks every page, not one.
+
 A control rail may only overlay the media it belongs to when there is no
 room beside it. Where it overlays, everything else the frame draws --
 the caption, and anything the player renders full-bleed -- insets to
