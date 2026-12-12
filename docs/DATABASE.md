@@ -7,6 +7,10 @@ has never seen the repo.
 Every claim below is traceable to a file and line. Where the code and the
 security rules disagree, that is called out in §8 rather than smoothed over.
 
+To hand the database to another assistant, use **`docs/DB_AGENT_PROMPT.md`** —
+a self-contained prompt that embeds the schema, the traps and the
+verification steps, so the reader needs neither this file nor the repo.
+
 ---
 
 ## 1. What the database actually is
