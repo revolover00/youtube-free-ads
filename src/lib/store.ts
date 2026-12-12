@@ -171,6 +171,20 @@ export function normalizeSubs(raw: unknown): Subscription[] {
     .filter((s) => s.channel_id !== "") as Subscription[];
 }
 
+/*
+  `Subscription.subscriber_count` is typed `number | string`, but the
+  security rules accept `subscriberCount` only as a string of at most 64
+  characters. A numeric count is therefore rejected with permission-denied:
+  silently inside the batch import, and as a thrown error out of
+  `subscribe()`. The stored value is a display string ("1.2M"), so the
+  schema is right and the write is wrong -- coerce here rather than widen
+  the rule. Falsy values keep their previous meaning of "unknown".
+*/
+function subscriberCountField(value: number | string | undefined): string {
+  if (!value) return "";
+  return String(value).slice(0, 64);
+}
+
 function read<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -424,7 +438,7 @@ export async function batchSaveSubscriptions(subs: Subscription[]): Promise<Subs
           channelId: sub.channel_id,
           channelTitle: sub.channel_name,
           avatar: sub.channel_avatar_url || "",
-          subscriberCount: sub.subscriber_count || "",
+          subscriberCount: subscriberCountField(sub.subscriber_count),
           addedAt: sub.added_at || new Date().toISOString(),
         },
         { merge: true },
@@ -454,7 +468,7 @@ export async function subscribe(sub: Subscription): Promise<void> {
       channelId: sub.channel_id,
       channelTitle: sub.channel_name,
       avatar: sub.channel_avatar_url || "",
-      subscriberCount: sub.subscriber_count || "",
+      subscriberCount: subscriberCountField(sub.subscriber_count),
       addedAt: sub.added_at || new Date().toISOString(),
     });
   } catch (error) {
