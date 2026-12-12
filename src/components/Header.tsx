@@ -276,7 +276,7 @@ export default function Header({
             </button>
 
             {showSuggestions && (
-              <div className="dropdown-in absolute top-11 inset-x-0 z-50 bg-yt-raised rounded-xl border border-yt-border py-2 yt-menu-shadow">
+              <div className="dropdown-in absolute top-11 start-0 end-16 z-50 bg-yt-raised rounded-xl border border-yt-border py-2 yt-menu-shadow">
                 {sugg.map((s, i) => (
                   <button
                     key={i}

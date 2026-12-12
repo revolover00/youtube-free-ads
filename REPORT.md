@@ -449,7 +449,7 @@ not much better than no check.
 hd-capture **55/55** · capture **4/4 + 2/2** · extract-json **18/18** ·
 storyboard **ALL PASS** · live-storyboard **29/29** · reach **28/28** ·
 route **12/12** · ui-audit **48 captures / 0 defects** ·
-fidelity **158/158** ·
+fidelity **171/171** ·
 eslint **0 errors** (7 pre-existing warnings) · tsc **0** · build clean.
 
 One reach assertion was keyed to the word "YouTube" in the blocked-player
@@ -613,6 +613,34 @@ Two of the new checks were, again, worth nothing as first written:
 N-FAIL #22 restores the crash against the first version of the checks: 8
 failures. N-FAIL #23 restores it against the strengthened version: 13,
 including the two that had been passing over a crashed page.
+
+## 14. Interactive states, Arabic, and a menu that said the wrong thing
+
+The sighting sweep so far had only covered surfaces at rest. Opening the
+controls found five more defects.
+
+| What was wrong | Why no audit saw it |
+| --- | --- |
+| The Arabic dictionary still called the product "يوتيوب" in three strings the rebrand had changed in English | Both dictionaries were complete and well-formed; nothing compared their *contents* |
+| `suggest()` and `browsePage()` had no fixture guard, so search suggestions and infinite scroll rendered nothing in fixture mode | A surface that never renders cannot fail a rendering audit |
+| The suggestion panel used `inset-x-0`, stretching it across the submit button and 65px past the pill it drops from | Geometry checks covered the page, not a panel that only exists while typing |
+| "Not interested" and "Don't recommend channel" were red, while "Remove from Watch Later" -- the one item that really deletes saved state -- was neutral | The colour was *consistent*, just backwards; no check knew which items are destructive |
+| "Add to playlist", "Play next" and "Add to queue" all drew the identical glyph, because `SaveIcon` and `ListPlusIcon` were the same drawing at different coordinates | The icon audit checked for `lucide-*`, stroke widths and caps -- never whether two glyphs were the same picture |
+
+The `danger` flag had no other consumer, so it was removed rather than
+left as a token with nothing to mark. Two new glyphs, `PlayNextIcon` and
+`QueueIcon`, give the queue actions their own marks, and `SaveIcon` now
+delegates to `ListPlusIcon` so the shared meaning has one drawing.
+
+One new check was again worthless as written: **the duplicate-icon sweep
+compared `d` strings, and the duplicate that shipped was the same drawing
+at slightly different coordinates** -- so it passed over the exact bug it
+was written for. It is now paired with a source assertion that `SaveIcon`
+delegates instead of redrawing.
+
+N-FAIL #24 restores all five defects: 7 failures. N-FAIL #25 restores the
+three that #24 could not isolate -- the redrawn `SaveIcon` and the
+stretched panel in both languages: 3 failures.
 
 ## Production
 

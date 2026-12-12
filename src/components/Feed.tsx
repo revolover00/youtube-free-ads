@@ -11,6 +11,8 @@ import {
   ListPlusIcon,
   MoreIcon,
   MoreVerticalIcon,
+  PlayNextIcon,
+  QueueIcon,
   RefreshIcon,
   SaveIcon,
   ShareIcon,
@@ -254,12 +256,12 @@ function CardMenu({
       act: () => onAddToPlaylist?.(),
     },
     {
-      icon: SaveIcon,
+      icon: PlayNextIcon,
       label: isAr ? "تشغيل بعد الحالي" : "Play next",
       act: handlePlayNext,
     },
     {
-      icon: ListPlusIcon,
+      icon: QueueIcon,
       label: t("addToQueue"),
       act: handleAddToQueue,
     },
@@ -280,7 +282,6 @@ function CardMenu({
       icon: ThumbDownIcon,
       label: t("notInterested"),
       act: onDismiss,
-      danger: true,
     },
     ...(onDismissChannel
       ? [
@@ -288,7 +289,6 @@ function CardMenu({
             icon: AlertIcon,
             label: isAr ? "عدم اقتراح القناة" : "Don't recommend channel",
             act: onDismissChannel,
-            danger: true,
           },
         ]
       : []),
@@ -327,11 +327,7 @@ function CardMenu({
               key={it.label}
               onSelect={() => it.act()}
               onClick={() => it.act()}
-              className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg cursor-pointer text-sm outline-none transition-colors select-none ${
-                it.danger
-                  ? "text-red-400 hover:text-red-300 hover:bg-yt-surface focus:bg-yt-surface focus:text-red-300"
-                  : "text-yt-text hover:bg-yt-surface hover:text-yt-text focus:bg-yt-surface focus:text-yt-text"
-              }`}
+              className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg cursor-pointer text-sm outline-none transition-colors select-none text-yt-text hover:bg-yt-surface hover:text-yt-text focus:bg-yt-surface focus:text-yt-text"
             >
               <it.icon className="w-4 h-4 shrink-0" />
               <span>{it.label}</span>

@@ -261,7 +261,7 @@ export const TRANSLATIONS = {
     countryCode: "EG",
 
     // Header
-    searchPlaceholder: "ابحث في يوتيوب",
+    searchPlaceholder: "بحث",
     searchTooltip: "بحث",
     voiceSearchTooltip: "البحث الصوتي",
     clearSearch: "مسح",
@@ -321,7 +321,7 @@ export const TRANSLATIONS = {
     arabic: "العربية",
     about: "نبذة",
     terms: "الشروط · الخصوصية · السياسة والأمان",
-    howWorks: "كيف يعمل يوتيوب · اختبار الميزات الجديدة",
+    howWorks: "كيف يعمل youtubiy · اختبار الميزات الجديدة",
     copyright: "© 2026 Google LLC — واجهة تجريبية",
 
     // Home Chips
@@ -406,7 +406,7 @@ export const TRANSLATIONS = {
     // Settings Modal
     settingsTitle: "الإعدادات",
     settingsGeneral: "عام",
-    settingsLanguageDesc: "اختر لغة العرض لواجهة يوتيوب",
+    settingsLanguageDesc: "اختر لغة العرض لواجهة youtubiy",
     settingsAppearance: "المظهر",
     settingsDarkTheme: "السمة",
     settingsThemeDesc: "سمة الجهاز بتتبع إعداد نظامك.",

@@ -341,11 +341,27 @@ export function ShareIcon(p: IconProps) {
   );
 }
 
+/** "Save to a list" -- the same mark as {@link ListPlusIcon}, one drawing. */
 export function SaveIcon(p: IconProps) {
+  return <ListPlusIcon {...p} />;
+}
+
+/** Queue this after whatever is playing now. */
+export function PlayNextIcon(p: IconProps) {
   return (
     <Stroke {...p}>
-      <path d="M3.5 6.25h12M3.5 11.25h12M3.5 16.25h7" />
-      <path d="M17.5 12.5v7M14 16h7" />
+      <path d="M3.6 6.4h16.8M3.6 11.2h16.8" />
+      <path d="M3.6 15.4v5.2l4.4-2.6z" />
+    </Stroke>
+  );
+}
+
+/** Append to the end of the queue. */
+export function QueueIcon(p: IconProps) {
+  return (
+    <Stroke {...p}>
+      <path d="M3.6 6.4h11.2M3.6 11.2h11.2M3.6 16h6.4" />
+      <path d="M14.8 12.9 20.2 16.4l-5.4 3.5z" />
     </Stroke>
   );
 }

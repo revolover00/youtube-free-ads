@@ -1149,6 +1149,144 @@ console.log("\n[malformed stored records]");
   );
 }
 
+/* ---------------------------------------- localisation and menu glyphs */
+
+console.log("\n[localisation and menu glyphs]");
+
+// The rebrand swept the English dictionary and left Arabic naming the
+// product it was renamed away from.
+{
+  const i18n = await readFile(new URL("../src/lib/i18n.ts", import.meta.url), "utf8");
+  const ar = i18n.slice(i18n.indexOf("  ar:"));
+  // Takeout/import strings genuinely mean the real YouTube and stay.
+  const leaks = [...ar.matchAll(/^\s{4}(\w+):\s*"([^"]*يوتيوب[^"]*)"/gm)]
+    .map((m) => m[1])
+    .filter((k) => !/import|sync|channels/i.test(k));
+  check("no Arabic string still names the old brand", leaks, []);
+
+  // Both dictionaries must answer the same keys, or a surface renders a
+  // raw key in one language and prose in the other.
+  const keysOf = (b) => [...b.matchAll(/^\s{4}([a-zA-Z_]\w*)\s*:/gm)].map((m) => m[1]);
+  const en = i18n.slice(i18n.indexOf("  en:"), i18n.indexOf("  ar:"));
+  const E = keysOf(en);
+  const A = new Set(keysOf(ar));
+  check(
+    "every English key has an Arabic translation",
+    E.filter((k) => !A.has(k)),
+    [],
+  );
+}
+
+// Both reach the network directly. Without a fixture they render nothing
+// in fixture mode, so the surface can never be seen or tested.
+{
+  const server = await readFile(new URL("../src/lib/youtube.server.ts", import.meta.url), "utf8");
+  for (const fn of ["suggest", "browsePage"]) {
+    const at = server.indexOf(`export async function ${fn}(`);
+    const body = server.slice(at, at + 400);
+    check(`${fn}() has a fixture guard`, /USE_FIXTURE/.test(body), true);
+  }
+}
+
+// Three different menu actions must not share one drawing.
+{
+  const icons = await readFile(new URL("../src/components/yt-icons.tsx", import.meta.url), "utf8");
+  const paths = [...icons.matchAll(/export function (\w+)\(p: IconProps\) \{([\s\S]*?)\n\}/g)].map(
+    (m) => [m[1], (m[2].match(/d="([^"]+)"/g) || []).join("|")],
+  );
+  const bySig = new Map();
+  for (const [name, sig] of paths) {
+    if (!sig) continue;
+    bySig.set(sig, [...(bySig.get(sig) || []), name]);
+  }
+  const dupes = [...bySig.values()].filter((names) => names.length > 1);
+  check("no two icons are the same drawing", dupes, []);
+  const saveBody = icons.slice(
+    icons.indexOf("export function SaveIcon"),
+    icons.indexOf("export function SaveIcon") + 180,
+  );
+  check("SaveIcon reuses one drawing instead of redrawing it", /ListPlusIcon/.test(saveBody), true);
+}
+
+{
+  const pM = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  await pM.addInitScript(() => localStorage.setItem("yt:theme", "dark"));
+  await pM.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 45000 });
+  await pM.waitForTimeout(3000);
+  const opened = await tryClick(pM, "article button[aria-haspopup]");
+  check("a card overflow menu opens", opened, true);
+  await pM.waitForTimeout(900);
+  const menu = await pM.evaluate(() => {
+    const items = [...document.querySelectorAll("[role=menuitem]")];
+    if (!items.length) return { error: "no menu items" };
+    const glyph = (el) => {
+      const svg = el.querySelector("svg");
+      return svg ? [...svg.querySelectorAll("path")].map((p) => p.getAttribute("d")).join("|") : "";
+    };
+    const sigs = items.map(glyph).filter(Boolean);
+    const colours = [...new Set(items.map((i) => getComputedStyle(i).color))];
+    return { items: items.length, distinct: new Set(sigs).size, total: sigs.length, colours };
+  });
+  if (menu.error) {
+    check("overflow menu", menu.error, "menu items");
+  } else {
+    check("every menu item has its own glyph", menu.distinct, menu.total);
+    // A colour that marks feedback as destructive while the item that
+    // really deletes saved state stays neutral says the opposite of what
+    // it means, so the menu is uniform.
+    check("menu items share one text colour", menu.colours.length, 1);
+  }
+  await pM.close();
+}
+
+// The suggestion panel drops from the search pill and must not overhang
+// it -- `inset-x-0` stretched it across the submit button too.
+{
+  for (const [lang, q] of [
+    ["en", "lofi"],
+    ["ar", "قهوة"],
+  ]) {
+    const pS = await browser.newPage({
+      viewport: { width: 1440, height: 900 },
+      colorScheme: "dark",
+    });
+    await pS.addInitScript((l) => {
+      localStorage.setItem("yt:theme", "dark");
+      localStorage.setItem("yt_lang", l);
+    }, lang);
+    await pS.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 45000 });
+    await pS.waitForTimeout(3000);
+    const input = await pS.$("input[placeholder]");
+    if (!input) {
+      check(`${lang} search input exists`, false, true);
+      await pS.close();
+      continue;
+    }
+    await input.click();
+    await pS.keyboard.type(q, { delay: 40 });
+    await pS.waitForTimeout(1200);
+    const geo = await pS.evaluate(() => {
+      const form = document.querySelector("header form");
+      const pill = form?.firstElementChild;
+      const panel = form?.querySelector(".dropdown-in");
+      if (!panel || !pill) return { error: "no suggestion panel" };
+      const pr = panel.getBoundingClientRect();
+      const br = pill.getBoundingClientRect();
+      return {
+        count: panel.querySelectorAll("button").length,
+        overhang: Math.round(Math.max(pr.right - br.right, br.left - pr.left)),
+      };
+    });
+    if (geo.error) {
+      check(`${lang} suggestions render`, geo.error, "a panel");
+    } else {
+      check(`${lang} suggestions render`, geo.count > 0, true);
+      check(`${lang} suggestion panel matches the search pill`, geo.overhang <= 2, true);
+    }
+    await pS.close();
+  }
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

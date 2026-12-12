@@ -8,14 +8,16 @@
 
 import { addressFrame, parseStoryboardSpec } from "./storyboard";
 import {
+  USE_FIXTURE,
+  fixtureBrowsePage,
   fixtureChannel,
   fixtureComments,
   fixturePlaylist,
   fixtureSearchPage,
+  fixtureSuggestions,
   fixtureVideoDetails,
   fixtureVideoFrame,
   fixtureVideos,
-  USE_FIXTURE,
 } from "./fixtures";
 import { extractJsonVar } from "./htmljson";
 import type {
@@ -771,6 +773,7 @@ export async function trending(): Promise<PipedVideo[]> {
 }
 
 export async function suggest(query: string): Promise<string[]> {
+  if (USE_FIXTURE) return fixtureSuggestions(query);
   const key = `suggest:${query}`;
   return cached(key, 60 * 60 * 1000, async () => {
     // `oe=utf-8` is required: without it YouTube answers in windows-1256 and
@@ -1367,6 +1370,10 @@ export async function channelFeed(channelId: string): Promise<PipedVideo[]> {
 
 /** Fetch a generic continuation page (works for channel tabs, playlists, etc). */
 export async function browsePage(continuation: string): Promise<Page> {
+  if (USE_FIXTURE) {
+    const page = fixtureBrowsePage(continuation);
+    return { items: page.items, continuation: page.continuation, channels: [], playlists: [] };
+  }
   const data = await innertube("browse", { continuation });
   return {
     items: extractVideos(data),

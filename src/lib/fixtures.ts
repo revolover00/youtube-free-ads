@@ -258,6 +258,42 @@ export function fixtureVideoFrame(time: number, videoId = "") {
  * all -- the same trap the shorts shelf fell into when no fixture video was
  * short enough to qualify.
  */
+/*
+  Search suggestions and continuation browsing both reach the network
+  directly. Without a fixture they are invisible in fixture mode, so the
+  suggestion panel and infinite scroll could never be seen or tested --
+  the gap audits as "clean" because nothing renders to inspect.
+*/
+export function fixtureSuggestions(query: string): string[] {
+  const q = query.trim();
+  if (!q) return [];
+  const tails = [
+    "",
+    " mix",
+    " 2026",
+    " playlist",
+    " live",
+    " for studying",
+    " 1 hour",
+    " explained",
+  ];
+  return tails.map((t) => `${q}${t}`).slice(0, 10);
+}
+
+export function fixtureBrowsePage(continuation: string): {
+  items: PipedVideo[];
+  continuation: string | null;
+} {
+  // Two further pages, then the end of the list.
+  const page = continuation === "cursor1" ? 1 : 2;
+  const items = fixtureVideos(12).map((v, i) => ({
+    ...v,
+    url: `/watch?v=fixture${page * 100 + i}`,
+    title: `${v.title} (page ${page + 1})`,
+  }));
+  return { items, continuation: page === 1 ? "cursor2" : null };
+}
+
 export function fixtureChannel(input: string): ChannelData {
   const videos = fixtureVideos(12);
   const shorts = videos.filter((v) => v.duration > 0 && v.duration <= 60);

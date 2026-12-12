@@ -280,6 +280,14 @@ produces.
 
 ## 3e. Chrome
 
+Both dictionaries say the same things about this product: a rebrand that
+sweeps one language and not the other leaves the app naming something it
+is not. Every server function has a fixture guard, including the ones
+behind transient UI -- a surface that never renders cannot be inspected.
+A panel anchored to a control matches that control's box, not its
+container's. Menu items are uniform; colour marks an item only if the
+item is genuinely destructive, and every item carries its own glyph.
+
 Anything read from device storage is untrusted shape, whatever its
 TypeScript type says: a cast is not a check. Stored collections are
 normalised at the boundary, records that cannot be used are dropped, and
